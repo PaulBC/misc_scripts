@@ -97,6 +97,7 @@
         <h2>View</h2>
         <div class="row" title="Spin the roof about the vertical before tilting it."><label for="turn">Turn</label><input type="range" id="turn" min="-180" max="180" step="1" value="0"><span class="val" id="turnv"></span></div>
         <div class="row" title="0 looks straight down; 90 looks at the roof edge-on."><label for="tilt">Tilt</label><input type="range" id="tilt" min="0" max="90" step="1" value="0"><span class="val" id="tiltv"></span></div>
+        <label class="head" title="Sway the view gently in a small circle, a few degrees around the turn and tilt you set, so the roof's depth shows. Pauses while you drag."><input type="checkbox" id="wobble"><span style="font-size:13px;color:var(--muted)">Wobble</span></label>
         <div class="btns"><button id="recenter">Recenter</button></div>
       </div>
       <div class="sec">
@@ -279,9 +280,12 @@ function layout() {
   const ex = ext || hw, ey = ext || hh;
   const raw = generate(S.cx - ex, S.cy - ey, S.cx + ex, S.cy + ey);
   const a = S.turn * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+  // the wobble leans the whole view a few degrees, nodding and swaying, after turn and tilt
+  const wa = WOB.a, wb = WOB.b, ta = Math.cos(t + wa), sa2 = Math.sin(t + wa), cb = Math.cos(wb), sb = Math.sin(wb);
   const rot = (x, y, z) => {                                   // world direction -> view direction
     const xr = x * ca - y * sa, yr = x * sa + y * ca;
-    return [xr, yr * ct + z * st, -yr * st + z * ct];
+    const y2 = yr * ta + z * sa2, z2 = -yr * sa2 + z * ta;
+    return [xr * cb + z2 * sb, y2, -xr * sb + z2 * cb];
   };
   const L = S.light, fat = hexRGB(S.fat), thin = hexRGB(S.thin);
   const shade = (n, base) => {                                 // world normal -> color; light fixed to the viewer
@@ -333,12 +337,30 @@ function layout() {
   return placed;
 }
 
+/* ---- wobble ----
+   The view direction circles the one you set: a nod (extra tilt) and a sway (a lean to the
+   side) a quarter cycle apart, 4 degrees each from straight above, shrinking smoothly with cos(tilt), once every 4.5 s. With the light fixed to the
+   viewer, the shading moves too, which is most of the effect. Off by default; it holds still
+   while you drag and picks up where it left off.                                           */
+const WOB = { on: false, a: 0, b: 0, phase: 0, last: 0 };
+function wobbleStep(now) {
+  if (!WOB.on) { WOB.a = WOB.b = 0; WOB.last = 0; return; }
+  if (WOB.last && !ptrs.size) WOB.phase += (now - WOB.last) / 4500 * 2 * Math.PI;
+  WOB.last = now;
+  // smaller when tilted: there the whole plane swings with distance, which swamps the relief
+  const A = 4 * Math.hypot(Math.cos(S.tilt * Math.PI / 180), 0.06) * Math.PI / 180;   // smooth; 0.24 deg edge-on
+  WOB.a = A * Math.sin(WOB.phase); WOB.b = A * Math.cos(WOB.phase);
+  setTimeout(() => draw(true), 0);                           // keep the frames coming
+}
+
 let pending = false;
-function draw() {
+function draw(roofOnly) {
+  if (!roofOnly) drawBall();                                 // the light ball only changes with the light
   if (pending) return;
   pending = true;
-  requestAnimationFrame(() => {
+  requestAnimationFrame((now) => {
     pending = false;
+    wobbleStep(now);
     faces = layout();
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.fillStyle = S.bg; ctx.fillRect(0, 0, W, H);
@@ -362,7 +384,6 @@ function draw() {
     }
     $("info").textContent = `${tiles} rhombi`;
   });
-  drawBall();
 }
 
 /* ---- the light sphere ---- */
@@ -482,6 +503,7 @@ $("texon").addEventListener("change", (e) => {
 knob("grain", "grain", (v) => v + "\u00d7" + v);
 for (const [id, key] of [["cfat", "fat"], ["cthin", "thin"], ["cbg", "bg"]])
   $(id).addEventListener("input", (e) => { S[key] = e.target.value; draw(); });
+$("wobble").addEventListener("change", (e) => { WOB.on = e.target.checked; draw(); });
 $("recenter").addEventListener("click", () => { S.cx = 0; S.cy = 0; draw(); });
 
 /* ---- saving ---- */
