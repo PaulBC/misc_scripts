@@ -62,7 +62,7 @@
 <div class="wrap">
   <header>
     <h1>Penrose Roof</h1>
-    <p class="sub">A Penrose rhomb tiling lifted to a Wieringa roof and lit by a lamp you can move. Drag to pan, scroll or pinch to zoom.</p>
+    <p class="sub">A Penrose rhomb tiling lifted to a Wieringa roof and lit by a lamp you can move. Drag to pan, right-drag (or shift-drag) to turn and tilt, scroll or pinch to zoom.</p>
   </header>
   <div class="main">
     <div id="view"><canvas id="canvas"></canvas><span id="info"></span></div>
@@ -252,7 +252,12 @@ function cellsOf(f, g) {
     for (let di = -2; di <= 2 && poly.length > 2; di++) for (let dj = -2; dj <= 2 && poly.length > 2; dj++) {
       if ((di || dj) && Math.abs(di) + Math.abs(dj) < 4) poly = clipHalf(poly, p, seed(i + di, j + dj, s));
     }
-    if (poly.length > 2) got.push({ poly, dir: texDir(p[0], p[1], g) });
+    const dir = poly.length > 2 ? texDir(p[0], p[1], g) : null;
+    if (dir) {                                                 // unleaned cells are just the plain tile
+      let grp = got.find((q) => q.dir === dir);
+      if (!grp) got.push(grp = { dir, polys: [] });
+      grp.polys.push(poly);
+    }
   }
   if (CELLS.size > 30000) CELLS.clear();
   CELLS.set(key, got);
@@ -299,8 +304,10 @@ function layout() {
     let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
     const nl = Math.hypot(...n) * (n[2] < 0 ? -1 : 1); n = n.map((c) => c / nl);
     const base = f.thin ? thin : fat, depth = (v[0][2] + v[2][2]) / 2;
-    if (ng === 1) { placed.push({ sx, sy, depth, col: shade(n, base) }); continue; }
-    const flat = shade(n, base), cache = new Map();
+    const item = { sx, sy, depth, col: shade(n, base), groups: [] };
+    placed.push(item);
+    if (ng === 1) continue;
+
     // world (x, y) -> screen is affine on a flat face: fit it from three corners
     const ax = sx[1] - sx[0], bx = sx[3] - sx[0], ay = sy[1] - sy[0], by = sy[3] - sy[0];
     const det = u[0] * w[1] - u[1] * w[0];
@@ -309,23 +316,14 @@ function layout() {
       const a1 = (dx * w[1] - dy * w[0]) / det, a2 = (u[0] * dy - u[1] * dx) / det;
       return [sx[0] + a1 * ax + a2 * bx, sy[0] + a1 * ay + a2 * by];
     };
-    for (const c of cellsOf(f, ng)) {
-      const d = c.dir;
-      let col = flat;
-      if (d) {
-        if (!cache.has(d)) {
-          const dot = d[0] * n[0] + d[1] * n[1];                // lean within the face's tangent plane
-          const tx = d[0] - dot * n[0], ty = d[1] - dot * n[1], tz = -dot * n[2];
-          const m = [n[0] + lean * tx, n[1] + lean * ty, n[2] + lean * tz], ml = Math.hypot(...m);
-          cache.set(d, shade(m.map((q) => q / ml), base));
-        }
-        col = cache.get(d);
-      }
-      const pts = c.poly.map((q) => toS(q[0], q[1]));
-      placed.push({ sx: pts.map((q) => q[0]), sy: pts.map((q) => q[1]), depth, col });
+    for (const { dir: d, polys } of cellsOf(f, ng)) {        // one fill per tilt: at most six per tile
+      const dot = d[0] * n[0] + d[1] * n[1];                  // lean within the face's tangent plane
+      const tx = d[0] - dot * n[0], ty = d[1] - dot * n[1], tz = -dot * n[2];
+      const m = [n[0] + lean * tx, n[1] + lean * ty, n[2] + lean * tz], ml = Math.hypot(...m);
+      item.groups.push({ col: shade(m.map((q) => q / ml), base), polys: polys.map((poly) => poly.map((q) => toS(q[0], q[1]))) });
     }
   }
-  placed.sort((a, b) => a.depth - b.depth);                  // far faces first (stable: facets stay together)
+  placed.sort((a, b) => a.depth - b.depth);                  // far tiles first
   return placed;
 }
 
@@ -342,10 +340,19 @@ function draw() {
     for (const f of faces) {
       ctx.beginPath();
       ctx.moveTo(f.sx[0], f.sy[0]);
-      for (let k = 1; k < f.sx.length; k++) ctx.lineTo(f.sx[k], f.sy[k]);
+      for (let k = 1; k < 4; k++) ctx.lineTo(f.sx[k], f.sy[k]);
       ctx.closePath();
       ctx.fillStyle = f.col; ctx.fill();
       ctx.strokeStyle = f.col; ctx.stroke();                 // same color: hides hairline seams
+      for (const g of f.groups) {                            // leaned facets on top, one path per tilt
+        ctx.beginPath();
+        for (const q of g.polys) {
+          ctx.moveTo(q[0][0], q[0][1]);
+          for (let k = 1; k < q.length; k++) ctx.lineTo(q[k][0], q[k][1]);
+          ctx.closePath();
+        }
+        ctx.fillStyle = g.col; ctx.fill();
+      }
     }
     $("info").textContent = `${tiles} rhombi`;
   });
@@ -407,14 +414,27 @@ view.addEventListener("wheel", (e) => {
   const r = view.getBoundingClientRect();
   zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015));
 }, { passive: false });
+/* Right-drag (or shift-drag, for trackpads) turns and tilts instead of panning, as if
+   taking hold of the roof: sideways turns it, up and down tilts it. The sliders follow.  */
+let orbit = false;
+view.addEventListener("contextmenu", (e) => e.preventDefault());
 view.addEventListener("pointerdown", (e) => {
   view.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  orbit = ptrs.size === 1 && (e.button === 2 || e.shiftKey);
   view.classList.add("drag"); last = null;
 });
+function setView(turn, tilt) {
+  S.turn = ((turn + 180) % 360 + 360) % 360 - 180;
+  S.tilt = Math.max(0, Math.min(65, tilt));
+  for (const k of ["turn", "tilt"]) { $(k).value = Math.round(S[k]); $(k + "v").textContent = Math.round(S[k]) + "\u00b0"; }
+  draw();
+}
 view.addEventListener("pointermove", (e) => {
   if (!ptrs.has(e.pointerId)) return;
   const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-  if (ptrs.size === 1) {
+  if (ptrs.size === 1 && orbit) {
+    setView(S.turn + 0.4 * (e.clientX - prev[0]), S.tilt + 0.3 * (e.clientY - prev[1]));
+  } else if (ptrs.size === 1) {
     const [dx, dy] = screenToWorld(e.clientX - prev[0], e.clientY - prev[1]);
     S.cx -= dx; S.cy -= dy;
     draw();
@@ -425,7 +445,7 @@ view.addEventListener("pointermove", (e) => {
     last = d;
   }
 });
-const lift = (e) => { ptrs.delete(e.pointerId); last = null; if (!ptrs.size) view.classList.remove("drag"); };
+const lift = (e) => { ptrs.delete(e.pointerId); last = null; orbit = false; if (!ptrs.size) view.classList.remove("drag"); };
 view.addEventListener("pointerup", lift); view.addEventListener("pointercancel", lift);
 
 /* ---- controls ---- */
@@ -466,8 +486,11 @@ $("savesvg").addEventListener("click", () => {
   const out = [`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`,
                `<rect width="${w}" height="${h}" fill="${S.bg}"/>`,
                `<g stroke-width="0.6" stroke-linejoin="round">`];
-  for (const p of faces)
+  for (const p of faces) {
     out.push(`<polygon points="${p.sx.map((x, k) => f(x) + "," + f(p.sy[k])).join(" ")}" fill="${p.col}" stroke="${p.col}"/>`);
+    for (const g of p.groups)
+      out.push(`<path d="${g.polys.map((q) => "M" + q.map(([x, y]) => f(x) + "," + f(y)).join("L") + "Z").join("")}" fill="${g.col}" stroke="none"/>`);
+  }
   out.push("</g></svg>");
   download("penrose-roof.svg", new Blob([out.join("\n")], { type: "image/svg+xml" }));
 });
