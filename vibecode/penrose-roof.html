@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penrose Roof</title>
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root { --ink: #10242e; --muted: #5d7480; --line: #d7e3ea; --paper: #fbfdfe;
+          --blue: #5b9bd5; --accent: #0f6ea8; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         color: var(--ink); background: var(--paper); }
+  .wrap { height: 100vh; height: 100dvh; max-width: 1240px; margin: 0 auto; padding: 14px 18px 12px;
+          display: flex; flex-direction: column; gap: 10px; }
+  header { flex: none; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 17px; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0; }
+  .main { flex: 1 1 auto; display: flex; gap: 16px; min-height: 0; }
+  #view { flex: 1 1 auto; min-width: 0; min-height: 200px; position: relative;
+          border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff;
+          touch-action: none; cursor: grab; }
+  #view.drag { cursor: grabbing; }
+  #canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #info { position: absolute; left: 10px; bottom: 8px; font-size: 12px; color: var(--muted);
+          background: rgba(255,255,255,.8); padding: 1px 6px; border-radius: 5px; pointer-events: none; }
+  .bar { flex: none; width: 250px; align-self: flex-start; max-height: 100%; overflow-y: auto;
+         border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .sec { display: flex; flex-direction: column; gap: 8px; padding: 11px 13px; }
+  .sec + .sec { border-top: 1px solid var(--line); }
+  .sec h2 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0;
+            text-transform: uppercase; letter-spacing: .05em; }
+  .row { display: flex; align-items: center; gap: 9px; }
+  .row label { font-size: 13px; color: var(--muted); min-width: 4.6em; }
+  .row input[type=range] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
+  .row .val { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: right; }
+  input[type=color] { width: 44px; height: 26px; padding: 0 2px; border: 1px solid var(--line);
+                      border-radius: 6px; background: #fff; cursor: pointer; }
+  .sphere { display: flex; align-items: center; gap: 12px; }
+  #ball { width: 112px; height: 112px; touch-action: none; cursor: crosshair; flex: none; }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.35; }
+  button { font: inherit; font-size: 13px; padding: 5px 11px; cursor: pointer; border: 1px solid var(--line);
+           border-radius: 7px; background: #fff; color: var(--ink); }
+  button:hover { border-color: var(--blue); color: var(--accent); }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  footer { flex: none; font-size: 13px; color: var(--muted); }
+  summary { cursor: pointer; color: var(--accent); }
+  details p { margin: 7px 0 0; max-width: 80ch; }
+  details[open] { max-height: 32vh; overflow: auto; }
+  @media (max-width: 760px) {
+    .wrap { height: auto; min-height: 100dvh; }
+    .main { flex-direction: column; }
+    #view { flex: none; aspect-ratio: 1 / 1; }
+    .bar { width: auto; align-self: stretch; max-height: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Penrose Roof</h1>
+    <p class="sub">A Penrose rhomb tiling lifted to a Wieringa roof and lit by a lamp you can move. Drag to pan, scroll or pinch to zoom.</p>
+  </header>
+  <div class="main">
+    <div id="view"><canvas id="canvas"></canvas><span id="info"></span></div>
+    <aside class="bar">
+      <div class="sec">
+        <h2>Colors</h2>
+        <div class="row"><label for="cfat">Fat</label><input type="color" id="cfat" value="#2e8cff"></div>
+        <div class="row"><label for="cthin">Thin</label><input type="color" id="cthin" value="#ff4640"></div>
+        <div class="row"><label for="cbg">Background</label><input type="color" id="cbg" value="#ffffff"></div>
+      </div>
+      <div class="sec">
+        <h2>Light</h2>
+        <div class="sphere">
+          <canvas id="ball" width="224" height="224" title="Drag to aim the light: the bright spot faces it."></canvas>
+          <span class="note" id="lightnote"></span>
+        </div>
+        <div class="row" title="Light on faces turned away from the lamp."><label for="amb">Ambient</label><input type="range" id="amb" min="0" max="0.9" step="0.01" value="0.3"><span class="val" id="ambv"></span></div>
+        <div class="row" title="How strongly the lamp brightens faces turned toward it."><label for="dif">Contrast</label><input type="range" id="dif" min="0" max="1.4" step="0.01" value="0.8"><span class="val" id="difv"></span></div>
+      </div>
+      <div class="sec">
+        <h2>View</h2>
+        <div class="row" title="0 looks straight down; more shows the roof's relief."><label for="tilt">Tilt</label><input type="range" id="tilt" min="0" max="65" step="1" value="0"><span class="val" id="tiltv"></span></div>
+        <div class="btns"><button id="recenter">Recenter</button></div>
+      </div>
+      <div class="sec">
+        <h2>Tiling</h2>
+        <div class="note">The pentagrid offsets &gamma;. The fifth is set so the five add to a whole number, which keeps it a Penrose tiling.</div>
+        <div class="row"><label for="g0">&gamma;<sub>1</sub></label><input type="range" id="g0" min="0" max="1" step="0.001"><span class="val" id="g0v"></span></div>
+        <div class="row"><label for="g1">&gamma;<sub>2</sub></label><input type="range" id="g1" min="0" max="1" step="0.001"><span class="val" id="g1v"></span></div>
+        <div class="row"><label for="g2">&gamma;<sub>3</sub></label><input type="range" id="g2" min="0" max="1" step="0.001"><span class="val" id="g2v"></span></div>
+        <div class="row"><label for="g3">&gamma;<sub>4</sub></label><input type="range" id="g3" min="0" max="1" step="0.001"><span class="val" id="g3v"></span></div>
+        <div class="row"><label>&gamma;<sub>5</sub></label><span class="val" id="g4v" style="text-align:left"></span></div>
+        <div class="btns"><button id="grand">Random</button><button id="gsym" title="All five offsets equal: a tiling with five-fold symmetry about the center.">Five-fold</button></div>
+      </div>
+      <div class="sec">
+        <h2>Save</h2>
+        <div class="btns"><button id="savepng">PNG</button><button id="savesvg">SVG</button></div>
+      </div>
+    </aside>
+  </div>
+  <footer><details>
+    <summary>How it works</summary>
+    <p>Five families of parallel lines, one for each direction e<sub>j</sub> = (cos 72&deg;j, sin 72&deg;j)
+      and shifted by &gamma;<sub>j</sub>, make de Bruijn's pentagrid. Every crossing of two lines
+      becomes one rhombus, and every vertex gets five whole-number indices k<sub>j</sub> and sits at
+      &Sigma;k<sub>j</sub>e<sub>j</sub>. Lines 72&deg; apart give fat rhombi, 144&deg; apart thin ones.</p>
+    <p>The roof lifts each vertex to height &frac12;&Sigma;k<sub>j</sub>. Crossing an edge changes one
+      index by one, so every edge climbs or drops by half its length and every face stays flat: a golden
+      rhombus, the same shape whether fat or thin underneath. Fat faces slope at 31.7&deg; (tan&nbsp;=&nbsp;1/&phi;),
+      thin ones at 58.3&deg; (tan&nbsp;=&nbsp;&phi;), and since &Sigma;k<sub>j</sub> takes only a few values the
+      roof never climbs away: it is a bounded, endlessly varied surface. Each face is lit by how directly it
+      faces the lamp (matte, Lambert shading), so the light shows the roof even when you look straight down.</p>
+  </details></footer>
+</div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const E = [0, 1, 2, 3, 4].map((j) => [Math.cos(2 * Math.PI * j / 5), Math.sin(2 * Math.PI * j / 5)]);
+
+const S = {
+  gamma: [0.11, 0.23, 0.17, 0.29, 0.20],
+  cx: 0, cy: 0, scale: 34,                 // world point at the view center; pixels per unit edge
+  tilt: 0, light: [-0.35, 0.35, 0.87], amb: 0.3, dif: 0.8,
+  fat: "#2e8cff", thin: "#ff4640", bg: "#ffffff",
+};
+let faces = [];
+
+/* ---- the tiling ----
+   For every pair of families (r, s) and every pair of line numbers, the crossing point P
+   gives the indices K_j = ceil(P.e_j + gamma_j) of the other families; the rhombus has
+   corners sum_j k_j e_j with (k_r, k_s) stepped through (0,0) (1,0) (1,1) (0,1), and the
+   roof puts each at height sum_j k_j / 2. Vertices land near 2.5 P, so a world rectangle
+   needs the grid rectangle about 1/2.5 its size, with a margin.                          */
+function gammaUsed() {
+  // tiny distinct nudges keep three lines from ever meeting at a point (the symmetric choice does)
+  const eps = [3.1e-7, -1.7e-7, 2.3e-7, -2.9e-7, 1.2e-7];
+  return S.gamma.map((g, j) => g + eps[j]);
+}
+function generate(x0, y0, x1, y1) {
+  const g = gammaUsed(), out = [];
+  const m = 2.2;
+  const gx0 = x0 / 2.5 - m, gx1 = x1 / 2.5 + m, gy0 = y0 / 2.5 - m, gy1 = y1 / 2.5 + m;
+  const corners = [[gx0, gy0], [gx1, gy0], [gx0, gy1], [gx1, gy1]];
+  const range = (j) => {
+    let lo = Infinity, hi = -Infinity;
+    for (const [x, y] of corners) { const v = x * E[j][0] + y * E[j][1] + g[j]; lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    return [Math.floor(lo), Math.ceil(hi)];
+  };
+  const R = [0, 1, 2, 3, 4].map(range);
+  for (let r = 0; r < 5; r++) for (let s = r + 1; s < 5; s++) {
+    const a = E[r][0], b = E[r][1], c = E[s][0], d = E[s][1], det = a * d - b * c;
+    const thin = (s - r) % 5 === 2 || (s - r) % 5 === 3;
+    for (let kr = R[r][0]; kr <= R[r][1]; kr++) for (let ks = R[s][0]; ks <= R[s][1]; ks++) {
+      const u = kr - g[r], v = ks - g[s];
+      const px = (u * d - b * v) / det, py = (a * v - u * c) / det;
+      if (px < gx0 || px > gx1 || py < gy0 || py > gy1) continue;
+      const K = [0, 0, 0, 0, 0];
+      for (let j = 0; j < 5; j++) K[j] = Math.ceil(px * E[j][0] + py * E[j][1] + g[j]);
+      K[r] = kr; K[s] = ks;
+      const pts = [];
+      for (const [dr, ds] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
+        let x = 0, y = 0, z = 0;
+        for (let j = 0; j < 5; j++) {
+          const k = K[j] + (j === r ? dr : 0) + (j === s ? ds : 0);
+          x += k * E[j][0]; y += k * E[j][1]; z += k;
+        }
+        pts.push([x, y, z * 0.5]);
+      }
+      out.push({ pts, thin });
+    }
+  }
+  return out;
+}
+
+/* ---- drawing ---- */
+const canvas = $("canvas"), ctx = canvas.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  const r = $("view").getBoundingClientRect();
+  DPR = window.devicePixelRatio || 1; W = r.width; H = r.height;
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  draw();
+}
+const hexRGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const toHex = (c) => "#" + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+
+// faces placed on screen: view space is the roof turned about the x axis by the tilt
+function layout() {
+  const t = S.tilt * Math.PI / 180, ct = Math.cos(t), st = Math.sin(t);
+  // world region in view, generously taller when tilted
+  const hw = W / 2 / S.scale + 2, hh = H / 2 / S.scale / Math.max(ct, 0.35) + 3;
+  const raw = generate(S.cx - hw, S.cy - hh, S.cx + hw, S.cy + hh);
+  const L = S.light, fat = hexRGB(S.fat), thin = hexRGB(S.thin);
+  const placed = [];
+  for (const f of raw) {
+    const v = f.pts.map(([x, y, z]) => {
+      x -= S.cx; y -= S.cy; z -= 1.75;                     // centre the four heights (1 to 2.5) about zero
+      return [x, y * ct + z * st, -y * st + z * ct];
+    });
+    // view-space normal, turned toward the viewer; light is fixed relative to the viewer
+    const ux = v[1][0] - v[0][0], uy = v[1][1] - v[0][1], uz = v[1][2] - v[0][2];
+    const wx = v[3][0] - v[0][0], wy = v[3][1] - v[0][1], wz = v[3][2] - v[0][2];
+    let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+    const nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl;
+    if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+    const I = S.amb + S.dif * Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+    const base = f.thin ? thin : fat;
+    const sx = v.map((p) => W / 2 + p[0] * S.scale), sy = v.map((p) => H / 2 - p[1] * S.scale);
+    if (Math.max(...sx) < -5 || Math.min(...sx) > W + 5 || Math.max(...sy) < -5 || Math.min(...sy) > H + 5) continue;
+    placed.push({ sx, sy, depth: (v[0][2] + v[2][2]) / 2, col: toHex(base.map((c) => c * I)) });
+  }
+  placed.sort((a, b) => a.depth - b.depth);                  // far faces first
+  return placed;
+}
+
+let pending = false;
+function draw() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => {
+    pending = false;
+    faces = layout();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = S.bg; ctx.fillRect(0, 0, W, H);
+    ctx.lineJoin = "round"; ctx.lineWidth = 0.6;
+    for (const f of faces) {
+      ctx.beginPath();
+      ctx.moveTo(f.sx[0], f.sy[0]);
+      for (let k = 1; k < 4; k++) ctx.lineTo(f.sx[k], f.sy[k]);
+      ctx.closePath();
+      ctx.fillStyle = f.col; ctx.fill();
+      ctx.strokeStyle = f.col; ctx.stroke();                 // same color: hides hairline seams
+    }
+    $("info").textContent = `${faces.length} rhombi`;
+  });
+  drawBall();
+}
+
+/* ---- the light sphere ---- */
+const ball = $("ball"), bctx = ball.getContext("2d");
+function drawBall() {
+  const n = ball.width, r = n / 2 - 4, img = bctx.createImageData(n, n), L = S.light;
+  const fat = hexRGB(S.fat);
+  for (let py = 0; py < n; py++) for (let px = 0; px < n; px++) {
+    const x = (px - n / 2) / r, y = -(py - n / 2) / r, rr = x * x + y * y, o = 4 * (py * n + px);
+    if (rr > 1) { img.data[o + 3] = 0; continue; }
+    const z = Math.sqrt(1 - rr);
+    const I = S.amb + S.dif * Math.max(0, x * L[0] + y * L[1] + z * L[2]);
+    img.data[o] = Math.min(255, fat[0] * I); img.data[o + 1] = Math.min(255, fat[1] * I);
+    img.data[o + 2] = Math.min(255, fat[2] * I); img.data[o + 3] = 255;
+  }
+  bctx.putImageData(img, 0, 0);
+  // a ring where the light points
+  bctx.beginPath(); bctx.arc(n / 2 + L[0] * r, n / 2 - L[1] * r, 7, 0, 2 * Math.PI);
+  bctx.lineWidth = 3; bctx.strokeStyle = "#fff"; bctx.stroke();
+  bctx.lineWidth = 1.5; bctx.strokeStyle = "#10242e"; bctx.stroke();
+  const el = Math.asin(Math.min(1, L[2])) * 180 / Math.PI;
+  let az = Math.atan2(L[1], L[0]) * 180 / Math.PI; if (az < 0) az += 360;
+  $("lightnote").textContent = L[2] > 0.999 ? "Straight overhead." : `From ${Math.round(az)}°, ${Math.round(el)}° above the horizon.`;
+}
+function aimLight(e) {
+  const r = ball.getBoundingClientRect(), rad = r.width / 2 - 2;
+  let x = (e.clientX - r.left - r.width / 2) / rad, y = -(e.clientY - r.top - r.height / 2) / rad;
+  const d = Math.hypot(x, y);
+  if (d > 0.985) { x *= 0.985 / d; y *= 0.985 / d; }
+  S.light = [x, y, Math.sqrt(Math.max(0, 1 - x * x - y * y))];
+  draw();
+}
+ball.addEventListener("pointerdown", (e) => { ball.setPointerCapture(e.pointerId); aimLight(e); });
+ball.addEventListener("pointermove", (e) => { if (ball.hasPointerCapture(e.pointerId)) aimLight(e); });
+
+/* ---- pan and zoom ---- */
+const view = $("view"), ptrs = new Map();
+let last = null;
+function zoomAt(px, py, f) {
+  const ns = Math.min(240, Math.max(4, S.scale * f));
+  f = ns / S.scale;
+  // keep the world point under (px, py) fixed (exact when not tilted)
+  const ct = Math.cos(S.tilt * Math.PI / 180);
+  const wx = (px - W / 2) / S.scale, wy = -(py - H / 2) / S.scale / ct;
+  S.cx += wx - wx / f; S.cy += wy - wy / f; S.scale = ns;
+  draw();
+}
+view.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const r = view.getBoundingClientRect();
+  zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015));
+}, { passive: false });
+view.addEventListener("pointerdown", (e) => {
+  view.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  view.classList.add("drag"); last = null;
+});
+view.addEventListener("pointermove", (e) => {
+  if (!ptrs.has(e.pointerId)) return;
+  const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  const ct = Math.cos(S.tilt * Math.PI / 180);
+  if (ptrs.size === 1) {
+    S.cx -= (e.clientX - prev[0]) / S.scale; S.cy += (e.clientY - prev[1]) / S.scale / ct;
+    draw();
+  } else if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const r = view.getBoundingClientRect();
+    if (last) zoomAt((a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, d / last);
+    last = d;
+  }
+});
+const lift = (e) => { ptrs.delete(e.pointerId); last = null; if (!ptrs.size) view.classList.remove("drag"); };
+view.addEventListener("pointerup", lift); view.addEventListener("pointercancel", lift);
+
+/* ---- controls ---- */
+function syncGamma() {
+  const s = S.gamma.slice(0, 4).reduce((a, b) => a + b, 0);
+  S.gamma[4] = ((1 - s) % 1 + 1) % 1;                        // the five add to a whole number
+  for (let j = 0; j < 4; j++) { $("g" + j).value = S.gamma[j]; $("g" + j + "v").textContent = S.gamma[j].toFixed(3); }
+  $("g4v").textContent = S.gamma[4].toFixed(3);
+}
+for (let j = 0; j < 4; j++) $("g" + j).addEventListener("input", (e) => { S.gamma[j] = +e.target.value; syncGamma(); draw(); });
+$("grand").addEventListener("click", () => { for (let j = 0; j < 4; j++) S.gamma[j] = Math.round(Math.random() * 1000) / 1000; syncGamma(); draw(); });
+$("gsym").addEventListener("click", () => { S.gamma = [0.2, 0.2, 0.2, 0.2, 0.2]; S.cx = 0; S.cy = 0; syncGamma(); draw(); });
+const knob = (id, key, fmt) => {
+  const show = () => { $(id + "v").textContent = fmt(S[key]); };
+  $(id).value = S[key]; show();
+  $(id).addEventListener("input", (e) => { S[key] = +e.target.value; show(); draw(); });
+};
+knob("amb", "amb", (v) => v.toFixed(2));
+knob("dif", "dif", (v) => v.toFixed(2));
+knob("tilt", "tilt", (v) => v + "°");
+for (const [id, key] of [["cfat", "fat"], ["cthin", "thin"], ["cbg", "bg"]])
+  $(id).addEventListener("input", (e) => { S[key] = e.target.value; draw(); });
+$("recenter").addEventListener("click", () => { S.cx = 0; S.cy = 0; draw(); });
+
+/* ---- saving ---- */
+function download(name, blob) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$("savepng").addEventListener("click", () => canvas.toBlob((b) => download("penrose-roof.png", b), "image/png"));
+$("savesvg").addEventListener("click", () => {
+  const w = Math.round(W), h = Math.round(H), f = (v) => v.toFixed(2);
+  const out = [`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`,
+               `<rect width="${w}" height="${h}" fill="${S.bg}"/>`,
+               `<g stroke-width="0.6" stroke-linejoin="round">`];
+  for (const p of faces)
+    out.push(`<polygon points="${p.sx.map((x, k) => f(x) + "," + f(p.sy[k])).join(" ")}" fill="${p.col}" stroke="${p.col}"/>`);
+  out.push("</g></svg>");
+  download("penrose-roof.svg", new Blob([out.join("\n")], { type: "image/svg+xml" }));
+});
+
+syncGamma();
+window.addEventListener("resize", resize);
+resize();
+</script>
+</body>
+</html>
