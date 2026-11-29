@@ -125,7 +125,7 @@
       </div>
       <div class="sec">
         <h2>Save</h2>
-        <div class="btns"><button id="savepng">PNG</button><button id="savesvg">SVG</button></div>
+        <div class="btns"><button id="savepng">PNG</button><button id="savesvg">SVG</button><button id="savegif" title="One full wobble loop of this view as an animated GIF: 45 frames, 4.5 s, at most 480 px wide, usually several MB. Takes a few seconds.">GIF</button></div>
       </div>
     </aside>
   </div>
@@ -384,14 +384,47 @@ function layout() {
    viewer, the shading moves too, which is most of the effect. Off by default; it holds still
    while you drag and picks up where it left off.                                           */
 const WOB = { on: false, a: 0, b: 0, phase: 0, last: 0, levels: [2, 3, 4, 6, 8, 12], level: 2 };
+// smaller when tilted: there the whole plane swings with distance, which swamps the relief
+function wobbleAmp() {                                         // radians; smooth, 0.24 deg x level/4 edge-on
+  return WOB.levels[WOB.level] * Math.hypot(Math.cos(S.tilt * Math.PI / 180), 0.06) * Math.PI / 180;
+}
 function wobbleStep(now) {
   if (!WOB.on) { WOB.a = WOB.b = 0; WOB.last = 0; return; }
   if (WOB.last && !ptrs.size) WOB.phase += (now - WOB.last) / 4500 * 2 * Math.PI;
   WOB.last = now;
-  // smaller when tilted: there the whole plane swings with distance, which swamps the relief
-  const A = WOB.levels[WOB.level] * Math.hypot(Math.cos(S.tilt * Math.PI / 180), 0.06) * Math.PI / 180;   // smooth; 0.24 deg edge-on
+  const A = wobbleAmp();
   WOB.a = A * Math.sin(WOB.phase); WOB.b = A * Math.cos(WOB.phase);
   setTimeout(() => draw(true), 0);                           // keep the frames coming
+}
+
+// the roof's polygons onto a 2D context, in CSS pixels
+function paint(c, faces, w, h) {
+  c.fillStyle = S.bg; c.fillRect(0, 0, w, h);
+  c.lineJoin = "round"; c.lineWidth = 0.6;
+  for (const f of faces) {
+    c.beginPath();
+    c.moveTo(f.sx[0], f.sy[0]);
+    for (let k = 1; k < 4; k++) c.lineTo(f.sx[k], f.sy[k]);
+    c.closePath();
+    c.fillStyle = f.col; c.fill();
+    c.strokeStyle = f.col; c.stroke();                 // same color: hides hairline seams
+    for (const g of f.groups) {                            // blotches on top, one path per shade
+      c.beginPath();
+      for (const q of g.polys) {
+        c.moveTo(q[0][0], q[0][1]);
+        for (let k = 1; k < q.length; k++) c.lineTo(q[k][0], q[k][1]);
+        c.closePath();
+      }
+      c.fillStyle = g.col; c.fill();
+    }
+    for (const g of f.walls) {                             // this tile's side of each edge groove
+      c.beginPath();
+      c.moveTo(g.pts[0][0], g.pts[0][1]);
+      for (let k = 1; k < 4; k++) c.lineTo(g.pts[k][0], g.pts[k][1]);
+      c.closePath();
+      c.fillStyle = g.col; c.fill();
+    }
+  }
 }
 
 let pending = false;
@@ -404,32 +437,7 @@ function draw(roofOnly) {
     wobbleStep(now);
     faces = layout();
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.fillStyle = S.bg; ctx.fillRect(0, 0, W, H);
-    ctx.lineJoin = "round"; ctx.lineWidth = 0.6;
-    for (const f of faces) {
-      ctx.beginPath();
-      ctx.moveTo(f.sx[0], f.sy[0]);
-      for (let k = 1; k < 4; k++) ctx.lineTo(f.sx[k], f.sy[k]);
-      ctx.closePath();
-      ctx.fillStyle = f.col; ctx.fill();
-      ctx.strokeStyle = f.col; ctx.stroke();                 // same color: hides hairline seams
-      for (const g of f.groups) {                            // blotches on top, one path per shade
-        ctx.beginPath();
-        for (const q of g.polys) {
-          ctx.moveTo(q[0][0], q[0][1]);
-          for (let k = 1; k < q.length; k++) ctx.lineTo(q[k][0], q[k][1]);
-          ctx.closePath();
-        }
-        ctx.fillStyle = g.col; ctx.fill();
-      }
-      for (const g of f.walls) {                             // this tile's side of each edge groove
-        ctx.beginPath();
-        ctx.moveTo(g.pts[0][0], g.pts[0][1]);
-        for (let k = 1; k < 4; k++) ctx.lineTo(g.pts[k][0], g.pts[k][1]);
-        ctx.closePath();
-        ctx.fillStyle = g.col; ctx.fill();
-      }
-    }
+    paint(ctx, faces, W, H);
     $("info").textContent = `${tiles} rhombi`;
   });
 }
@@ -588,6 +596,123 @@ $("savesvg").addEventListener("click", () => {
   out.push("</g></svg>");
   download("penrose-roof.svg", new Blob([out.join("\n")], { type: "image/svg+xml" }));
 });
+
+/* ---- animated GIF of one wobble loop ----
+   45 frames at evenly spaced points of the 4.5 s loop (a tenth of a second each, adding to
+   exactly 4.5 s), drawn off screen at most 480 px wide. One 256-color palette for
+   every frame, chosen by median cut from sampled pixels, no dithering; LZW-coded by hand.  */
+function medianCut(hist, n) {                                  // hist: Map rgb -> count
+  const cols = [...hist].map(([k, c]) => [k >> 16 & 255, k >> 8 & 255, k & 255, c]);
+  let boxes = [cols];
+  while (boxes.length < n) {
+    let bi = -1, best = 0, ch = 0;
+    boxes.forEach((b, i) => {
+      if (b.length < 2) return;
+      for (let k = 0; k < 3; k++) {
+        let lo = 255, hi = 0, wsum = 0;
+        for (const c of b) { lo = Math.min(lo, c[k]); hi = Math.max(hi, c[k]); wsum += c[3]; }
+        const score = (hi - lo) * Math.sqrt(wsum);
+        if (score > best) { best = score; bi = i; ch = k; }
+      }
+    });
+    if (bi < 0) break;
+    const b = boxes[bi].sort((p, q) => p[ch] - q[ch]);
+    let tot = 0; for (const c of b) tot += c[3];
+    let acc = 0, cut = 1;
+    for (; cut < b.length - 1; cut++) { acc += b[cut - 1][3]; if (acc >= tot / 2) break; }
+    boxes.splice(bi, 1, b.slice(0, cut), b.slice(cut));
+  }
+  return boxes.map((b) => {
+    let r = 0, g = 0, bl = 0, w = 0;
+    for (const c of b) { r += c[0] * c[3]; g += c[1] * c[3]; bl += c[2] * c[3]; w += c[3]; }
+    return [Math.round(r / w), Math.round(g / w), Math.round(bl / w)];
+  });
+}
+function lzw(indices, out) {                                   // GIF LZW, 8-bit minimum code size
+  const clear = 256, eoi = 257;
+  let size = 9, next = 258, dict = new Map(), buf = 0, nb = 0, block = [];
+  const put = (code) => {
+    buf |= code << nb; nb += size;
+    while (nb >= 8) { block.push(buf & 255); buf >>>= 8; nb -= 8; if (block.length === 255) { out.push(255, ...block); block = []; } }
+  };
+  out.push(8);
+  put(clear);
+  let prefix = indices[0];
+  for (let i = 1; i < indices.length; i++) {
+    const k = indices[i], key = prefix * 256 + k, hit = dict.get(key);
+    if (hit !== undefined) { prefix = hit; continue; }
+    put(prefix);
+    if (next < 4096) { dict.set(key, next++); if (next > (1 << size) && size < 12) size++; }
+    else { put(clear); dict = new Map(); next = 258; size = 9; }
+    prefix = k;
+  }
+  put(prefix); put(eoi);
+  if (nb > 0) block.push(buf & 255);
+  for (let i = 0; i < block.length; i += 255) { const part = block.slice(i, i + 255); out.push(part.length, ...part); }
+  out.push(0);
+}
+const GIF = { frames: 45, width: 480 };
+async function saveGif() {
+  const btn = $("savegif"), label = btn.textContent;
+  btn.disabled = true;
+  const N = GIF.frames, k = Math.min(1, GIF.width / W), gw = Math.round(W * k), gh = Math.round(H * k);
+  const off = document.createElement("canvas"); off.width = gw; off.height = gh;
+  const oc = off.getContext("2d", { willReadFrequently: true });
+  const keep = { W, H, scale: S.scale, a: WOB.a, b: WOB.b };
+  const frames = [];
+  try {
+    W = gw; H = gh; S.scale = keep.scale * k;
+    const A = wobbleAmp();
+    for (let f = 0; f < N; f++) {
+      const ph = 2 * Math.PI * f / N;
+      WOB.a = A * Math.sin(ph); WOB.b = A * Math.cos(ph);
+      oc.setTransform(1, 0, 0, 1, 0, 0);
+      paint(oc, layout(), gw, gh);
+      frames.push(oc.getImageData(0, 0, gw, gh).data);
+      if (f % 6 === 5) { btn.textContent = `${Math.round(50 * (f + 1) / N)}%`; await new Promise((r) => setTimeout(r, 0)); }
+    }
+  } finally {
+    W = keep.W; H = keep.H; S.scale = keep.scale; WOB.a = keep.a; WOB.b = keep.b;
+  }
+  // one palette for all frames
+  const hist = new Map();
+  for (const d of frames) for (let i = 0; i < d.length; i += 4 * 7) {
+    const key = d[i] << 16 | d[i + 1] << 8 | d[i + 2]; hist.set(key, (hist.get(key) || 0) + 1);
+  }
+  const pal = medianCut(hist, 256);
+  while (pal.length < 256) pal.push([0, 0, 0]);
+  const near = new Map();
+  const index = (key) => {
+    let v = near.get(key);
+    if (v !== undefined) return v;
+    const r = key >> 16 & 255, g = key >> 8 & 255, b = key & 255;
+    let bd = Infinity;
+    for (let j = 0; j < 256; j++) {
+      const p = pal[j], dd = (p[0] - r) ** 2 * 3 + (p[1] - g) ** 2 * 4 + (p[2] - b) ** 2 * 2;
+      if (dd < bd) { bd = dd; v = j; }
+    }
+    near.set(key, v); return v;
+  };
+  const out = [];
+  const str = (t) => { for (const ch of t) out.push(ch.charCodeAt(0)); };
+  const u16 = (v) => out.push(v & 255, v >> 8 & 255);
+  str("GIF89a"); u16(gw); u16(gh); out.push(0xf7, 0, 0);       // global table of 256 colors
+  for (const p of pal) out.push(p[0], p[1], p[2]);
+  out.push(0x21, 0xff, 11); str("NETSCAPE2.0"); out.push(3, 1, 0, 0, 0);   // loop forever
+  for (let f = 0; f < N; f++) {
+    const delay = Math.round(450 * (f + 1) / N) - Math.round(450 * f / N);   // hundredths, adding to 4.5 s
+    out.push(0x21, 0xf9, 4, 0); u16(delay); out.push(0, 0);
+    out.push(0x2c); u16(0); u16(0); u16(gw); u16(gh); out.push(0);
+    const d = frames[f], ix = new Uint8Array(gw * gh);
+    for (let i = 0, j = 0; j < ix.length; i += 4, j++) ix[j] = index(d[i] << 16 | d[i + 1] << 8 | d[i + 2]);
+    lzw(ix, out);
+    if (f % 6 === 5) { btn.textContent = `${50 + Math.round(50 * (f + 1) / N)}%`; await new Promise((r) => setTimeout(r, 0)); }
+  }
+  out.push(0x3b);
+  btn.textContent = label; btn.disabled = false;
+  download("penrose-roof.gif", new Blob([new Uint8Array(out)], { type: "image/gif" }));
+}
+$("savegif").addEventListener("click", saveGif);
 
 syncGamma();
 window.addEventListener("resize", resize);
