@@ -175,12 +175,17 @@
   summary { cursor: pointer; color: var(--accent); }
   details p { margin: 7px 0 0; max-width: 78ch; }
   details[open] { max-height: 34vh; overflow: auto; }
+
+  /* link back to the Math Toys index, a breadcrumb in front of the title */
+  a.home { font-size: max(12px, 0.6em); font-weight: 400; letter-spacing: 0; color: inherit; opacity: 0.55;
+           text-decoration: none; margin-right: 0.45em; vertical-align: 0.12em; white-space: nowrap; }
+  a.home:hover, a.home:focus-visible { opacity: 0.9; text-decoration: underline; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>Hex Connect</h1>
+    <h1><a class="home" href="./" title="All the math toys">Math Toys&nbsp;&rsaquo;</a>Hex Connect</h1>
     <p class="sub">Click a hexagon to flip its tile. Join every curve into one loop, in as few flips as you can.</p>
   </header>
 

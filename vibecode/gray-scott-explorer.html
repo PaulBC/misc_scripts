@@ -191,13 +191,18 @@
   @media (max-width: 640px){
     .status-content{flex-direction:column;align-items:flex-start;}
   }
+
+  /* link back to the Math Toys index, a breadcrumb in front of the title */
+  a.home { font-size: max(12px, 0.6em); font-weight: 400; letter-spacing: 0; color: inherit; opacity: 0.55;
+           text-decoration: none; margin-right: 0.45em; vertical-align: 0.12em; white-space: nowrap; }
+  a.home:hover, a.home:focus-visible { opacity: 0.9; text-decoration: underline; }
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <header>
-    <h1>Gray-Scott <span>Explorer</span></h1>
+    <h1><a class="home" href="./" title="All the math toys">Math Toys&nbsp;&rsaquo;</a>Gray-Scott <span>Explorer</span></h1>
     <div class="subtitle">
       Each tile runs its own live reaction-diffusion simulation at a different <b>(f, k)</b> point.
       <b>Click a tile</b> to zoom into the region around it and re-sweep at higher resolution.
