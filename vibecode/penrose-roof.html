@@ -35,6 +35,14 @@
   .head input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; cursor: pointer; }
   .texopts { display: flex; flex-direction: column; gap: 8px; transition: opacity .15s; }
   .texopts.off { opacity: 0.4; pointer-events: none; }
+  .stepper { display: inline-flex; align-items: center; margin-left: auto; transition: opacity .15s; }
+  .stepper button { width: 28px; padding: 2px 0; line-height: 1.2; }
+  .stepper button:first-child { border-radius: 7px 0 0 7px; }
+  .stepper button:last-child { border-radius: 0 7px 7px 0; }
+  .stepper span { min-width: 3em; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums;
+                  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 2px 0; line-height: 1.2; }
+  .stepper button:disabled { opacity: 0.4; cursor: default; }
+  .stepper.off { opacity: 0.4; }
   .sec h2 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0;
             text-transform: uppercase; letter-spacing: .05em; }
   .row { display: flex; align-items: center; gap: 9px; }
@@ -97,7 +105,12 @@
         <h2>View</h2>
         <div class="row" title="Spin the roof about the vertical before tilting it."><label for="turn">Turn</label><input type="range" id="turn" min="-180" max="180" step="1" value="0"><span class="val" id="turnv"></span></div>
         <div class="row" title="0 looks straight down; 90 looks at the roof edge-on."><label for="tilt">Tilt</label><input type="range" id="tilt" min="0" max="90" step="1" value="0"><span class="val" id="tiltv"></span></div>
-        <label class="head" title="Sway the view gently in a small circle, a few degrees around the turn and tilt you set, so the roof's depth shows. Pauses while you drag."><input type="checkbox" id="wobble"><span style="font-size:13px;color:var(--muted)">Wobble</span></label>
+        <div class="row">
+          <label class="head" title="Sway the view gently in a small circle, a few degrees around the turn and tilt you set, so the roof's depth shows. Pauses while you drag."><input type="checkbox" id="wobble"><span style="font-size:13px;color:var(--muted)">Wobble</span></label>
+          <span class="stepper off" id="wobstep" title="How far the view sways, looking straight down. It sways less as you tilt.">
+            <button id="wobdown" aria-label="Less wobble">&minus;</button><span id="wobv"></span><button id="wobup" aria-label="More wobble">+</button>
+          </span>
+        </div>
         <div class="btns"><button id="recenter">Recenter</button></div>
       </div>
       <div class="sec">
@@ -339,16 +352,16 @@ function layout() {
 
 /* ---- wobble ----
    The view direction circles the one you set: a nod (extra tilt) and a sway (a lean to the
-   side) a quarter cycle apart, 4 degrees each from straight above, shrinking smoothly with cos(tilt), once every 4.5 s. With the light fixed to the
+   side) a quarter cycle apart, 4 degrees each from straight above by default (2 to 12 with the stepper), shrinking smoothly with cos(tilt), once every 4.5 s. With the light fixed to the
    viewer, the shading moves too, which is most of the effect. Off by default; it holds still
    while you drag and picks up where it left off.                                           */
-const WOB = { on: false, a: 0, b: 0, phase: 0, last: 0 };
+const WOB = { on: false, a: 0, b: 0, phase: 0, last: 0, levels: [2, 3, 4, 6, 8, 12], level: 2 };
 function wobbleStep(now) {
   if (!WOB.on) { WOB.a = WOB.b = 0; WOB.last = 0; return; }
   if (WOB.last && !ptrs.size) WOB.phase += (now - WOB.last) / 4500 * 2 * Math.PI;
   WOB.last = now;
   // smaller when tilted: there the whole plane swings with distance, which swamps the relief
-  const A = 4 * Math.hypot(Math.cos(S.tilt * Math.PI / 180), 0.06) * Math.PI / 180;   // smooth; 0.24 deg edge-on
+  const A = WOB.levels[WOB.level] * Math.hypot(Math.cos(S.tilt * Math.PI / 180), 0.06) * Math.PI / 180;   // smooth; 0.24 deg edge-on
   WOB.a = A * Math.sin(WOB.phase); WOB.b = A * Math.cos(WOB.phase);
   setTimeout(() => draw(true), 0);                           // keep the frames coming
 }
@@ -503,7 +516,19 @@ $("texon").addEventListener("change", (e) => {
 knob("grain", "grain", (v) => v + "\u00d7" + v);
 for (const [id, key] of [["cfat", "fat"], ["cthin", "thin"], ["cbg", "bg"]])
   $(id).addEventListener("input", (e) => { S[key] = e.target.value; draw(); });
-$("wobble").addEventListener("change", (e) => { WOB.on = e.target.checked; draw(); });
+function syncWobble() {
+  $("wobv").textContent = WOB.levels[WOB.level] + "\u00b0";
+  $("wobdown").disabled = WOB.level === 0; $("wobup").disabled = WOB.level === WOB.levels.length - 1;
+  $("wobstep").classList.toggle("off", !WOB.on);
+}
+$("wobble").addEventListener("change", (e) => { WOB.on = e.target.checked; syncWobble(); draw(); });
+for (const [id, d] of [["wobdown", -1], ["wobup", 1]])
+  $(id).addEventListener("click", () => {
+    WOB.level = Math.max(0, Math.min(WOB.levels.length - 1, WOB.level + d));
+    if (!WOB.on) { WOB.on = true; $("wobble").checked = true; draw(); }   // adjusting it means you want it
+    syncWobble();
+  });
+syncWobble();
 $("recenter").addEventListener("click", () => { S.cx = 0; S.cy = 0; draw(); });
 
 /* ---- saving ---- */
