@@ -95,10 +95,9 @@
         <div class="row" title="How strongly the lamp brightens faces turned toward it."><label for="dif">Contrast</label><input type="range" id="dif" min="0" max="1.4" step="0.01" value="0.8"><span class="val" id="difv"></span></div>
       </div>
       <div class="sec">
-        <label class="head" title="Small leaning facets on every tile. Turn off for faster drawing, especially when tilting or zoomed out."><input type="checkbox" id="texon" checked><h2>Texture</h2></label>
+        <label class="head" title="Faint blotches on every tile, slightly lighter or darker patches of finish. Turn off for faster drawing, especially when tilting or zoomed out."><input type="checkbox" id="texon" checked><h2>Texture</h2></label>
         <div class="texopts" id="texopts">
-        <div class="row" title="How far each small facet leans from its tile's face. 0 turns the texture off."><label for="tex">Lean</label><input type="range" id="tex" min="0" max="20" step="0.5"><span class="val" id="texv"></span></div>
-        <div class="row" title="Facets along each tile edge."><label for="grain">Grain</label><input type="range" id="grain" min="2" max="8" step="1"><span class="val" id="grainv"></span></div>
+        <div class="row" title="How fine the blotches are: roughly this many patches along each tile edge."><label for="grain">Grain</label><input type="range" id="grain" min="2" max="8" step="1"><span class="val" id="grainv"></span></div>
         </div>
         <label class="head" title="A narrow V-groove along every tile edge. Its two walls catch the light differently, so the edges read even where neighbouring tiles are the same shade."><input type="checkbox" id="groove" checked><span style="font-size:13px;color:var(--muted)">Grooves</span></label>
       </div>
@@ -152,7 +151,7 @@ const E = [0, 1, 2, 3, 4].map((j) => [Math.cos(2 * Math.PI * j / 5), Math.sin(2 
 const S = {
   gamma: [0.11, 0.23, 0.17, 0.29, 0.20],
   cx: 0, cy: 0, scale: 34,                 // world point at the view center; pixels per unit edge
-  tilt: 0, turn: 0, texOn: true, groove: true, tex: 8, grain: 4, light: [-0.35, 0.35, 0.87], amb: 0.3, dif: 0.8,
+  tilt: 0, turn: 0, texOn: true, groove: true, grain: 4, light: [-0.35, 0.35, 0.87], amb: 0.3, dif: 0.8,
   fat: "#2e8cff", thin: "#e05652", bg: "#ffffff",
 };
 let faces = [], tiles = 0;
@@ -218,11 +217,11 @@ const toHex = (c) => "#" + c.map((v) => Math.max(0, Math.min(255, Math.round(v))
 
 // faces placed on screen: view space is the roof turned about the x axis by the tilt
 /* ---- texture ----
-   Each rhombus is cut into grain x grain small facets, parallel to its edges. A smooth noise
-   field, fixed to the roof, picks for each facet one of six slight tilts (or none): the face's
-   normal leans by the Texture angle toward one of six directions 60 degrees apart. Neighbours
-   often draw the same choice, so the facets clump into patches, like hammered metal.       */
-const TEX_DIRS = [0, 1, 2, 3, 4, 5].map((k) => [Math.cos((60 * k + 15) * Math.PI / 180), Math.sin((60 * k + 15) * Math.PI / 180)]);
+   Blotches in the finish, not in the shape: each small patch of a tile is a little lighter or
+   darker (its albedo scaled by 1 + 0.045 k, k from -2 to 2), and is lit by the tile's own
+   normal. So the blotches hold still when the view or the light moves; only the overall
+   shading changes. A smooth noise field fixed to the roof picks k, so patches clump.       */
+const TEX_STEP = 0.045;
 function hash(i, j, c) {
   let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(c + 1, 2246822519);
   h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
@@ -234,12 +233,10 @@ function noise(x, y, c) {                                      // smooth value n
   const a = hash(i, j, c), b = hash(i + 1, j, c), d = hash(i, j + 1, c), e = hash(i + 1, j + 1, c);
   return (a + (b - a) * sx) + ((d + (e - d) * sx) - (a + (b - a) * sx)) * sy;
 }
-function texDir(x, y, g) {                                     // null, or one of the six directions
+function texLevel(x, y, g) {                                   // 0 (plain), or -2 .. 2
   const sp = 1.6 / g, xr = (0.8 * x - 0.6 * y) / sp, yr = (0.6 * x + 0.8 * y) / sp;  // turned off the axes
-  const u = noise(xr, yr, 0), v = noise(xr, yr, 1);
-  if (Math.hypot(u, v) < 0.28) return null;
-  let k = Math.round(Math.atan2(v, u) / (Math.PI / 3) - 0.25);
-  return TEX_DIRS[((k % 6) + 6) % 6];
+  const u = noise(xr, yr, 0) + 0.35 * noise(2.3 * xr + 7.1, 2.3 * yr - 3.7, 1);     // a finer second octave
+  return Math.max(-2, Math.min(2, Math.round(u * 2.6)));
 }
 
 /* Irregular facets: seed points on a jittered square lattice of spacing 1/g, fixed to the
@@ -273,10 +270,10 @@ function cellsOf(f, g) {
     for (let di = -2; di <= 2 && poly.length > 2; di++) for (let dj = -2; dj <= 2 && poly.length > 2; dj++) {
       if ((di || dj) && Math.abs(di) + Math.abs(dj) < 4) poly = clipHalf(poly, p, seed(i + di, j + dj, s));
     }
-    const dir = poly.length > 2 ? texDir(p[0], p[1], g) : null;
-    if (dir) {                                                 // unleaned cells are just the plain tile
-      let grp = got.find((q) => q.dir === dir);
-      if (!grp) got.push(grp = { dir, polys: [] });
+    const level = poly.length > 2 ? texLevel(p[0], p[1], g) : 0;
+    if (level) {                                               // level-0 cells are just the plain tile
+      let grp = got.find((q) => q.level === level);
+      if (!grp) got.push(grp = { level, polys: [] });
       grp.polys.push(poly);
     }
   }
@@ -340,8 +337,9 @@ function layout() {
     return toHex(base.map((c) => c * I));
   };
   // facets drawn at least ~4 px across; fewer when zoomed out
-  // facets at least ~5 px across; coarser, then none, when zoomed out
-  let ng = S.texOn && S.tex > 0 ? Math.min(S.grain, Math.floor(S.scale / 5)) : 0;
+  // The blotch pattern depends only on Grain, so it never rearranges. When patches would be
+  // under ~3 px, or too many to draw quickly, the texture is left out rather than coarsened.
+  let ng = S.texOn && S.scale / S.grain >= 3 ? S.grain : 1;
   const vis = [];
   for (const f of raw) {
     const v = f.pts.map(([x, y, z]) => rot(x - S.cx, y - S.cy, z - 1.75));   // heights 1 to 2.5, centred
@@ -350,9 +348,7 @@ function layout() {
     vis.push({ f, v, sx, sy });
   }
   tiles = vis.length;
-  while (ng > 1 && tiles * ng * ng > 16000) ng--;           // keep a frame quick when zoomed out
-  if (ng < 2) ng = 1;
-  const lean = Math.tan(S.tex * Math.PI / 180);
+  if (ng > 1 && tiles * ng * ng > 30000) ng = 1;            // keep a frame quick when zoomed out
   const placed = [];
   for (const { f, v, sx, sy } of vis) {
     // the face's own normal, in the world, pointing up
@@ -373,11 +369,9 @@ function layout() {
       const a1 = (dx * w[1] - dy * w[0]) / det, a2 = (u[0] * dy - u[1] * dx) / det;
       return [sx[0] + a1 * ax + a2 * bx, sy[0] + a1 * ay + a2 * by];
     };
-    for (const { dir: d, polys } of cellsOf(f, ng)) {        // one fill per tilt: at most six per tile
-      const dot = d[0] * n[0] + d[1] * n[1];                  // lean within the face's tangent plane
-      const tx = d[0] - dot * n[0], ty = d[1] - dot * n[1], tz = -dot * n[2];
-      const m = [n[0] + lean * tx, n[1] + lean * ty, n[2] + lean * tz], ml = Math.hypot(...m);
-      item.groups.push({ col: shade(m.map((q) => q / ml), base), polys: polys.map((poly) => poly.map((q) => toS(q[0], q[1]))) });
+    for (const { level, polys } of cellsOf(f, ng)) {         // one fill per shade: at most four per tile
+      const tint = base.map((c) => c * (1 + TEX_STEP * level));
+      item.groups.push({ col: shade(n, tint), polys: polys.map((poly) => poly.map((q) => toS(q[0], q[1]))) });
     }
   }
   placed.sort((a, b) => a.depth - b.depth);                  // far tiles first
@@ -419,7 +413,7 @@ function draw(roofOnly) {
       ctx.closePath();
       ctx.fillStyle = f.col; ctx.fill();
       ctx.strokeStyle = f.col; ctx.stroke();                 // same color: hides hairline seams
-      for (const g of f.groups) {                            // leaned facets on top, one path per tilt
+      for (const g of f.groups) {                            // blotches on top, one path per shade
         ctx.beginPath();
         for (const q of g.polys) {
           ctx.moveTo(q[0][0], q[0][1]);
@@ -550,7 +544,6 @@ knob("amb", "amb", (v) => v.toFixed(2));
 knob("dif", "dif", (v) => v.toFixed(2));
 knob("tilt", "tilt", (v) => v + "°");
 knob("turn", "turn", (v) => v + "°");
-knob("tex", "tex", (v) => v + "°");
 $("texon").addEventListener("change", (e) => {
   S.texOn = e.target.checked; $("texopts").classList.toggle("off", !S.texOn); draw();
 });
