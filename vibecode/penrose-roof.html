@@ -100,6 +100,7 @@
         <div class="row" title="How far each small facet leans from its tile's face. 0 turns the texture off."><label for="tex">Lean</label><input type="range" id="tex" min="0" max="20" step="0.5"><span class="val" id="texv"></span></div>
         <div class="row" title="Facets along each tile edge."><label for="grain">Grain</label><input type="range" id="grain" min="2" max="8" step="1"><span class="val" id="grainv"></span></div>
         </div>
+        <label class="head" title="A narrow V-groove along every tile edge. Its two walls catch the light differently, so the edges read even where neighbouring tiles are the same shade."><input type="checkbox" id="groove" checked><span style="font-size:13px;color:var(--muted)">Grooves</span></label>
       </div>
       <div class="sec">
         <h2>View</h2>
@@ -151,7 +152,7 @@ const E = [0, 1, 2, 3, 4].map((j) => [Math.cos(2 * Math.PI * j / 5), Math.sin(2 
 const S = {
   gamma: [0.11, 0.23, 0.17, 0.29, 0.20],
   cx: 0, cy: 0, scale: 34,                 // world point at the view center; pixels per unit edge
-  tilt: 0, turn: 0, texOn: true, tex: 8, grain: 4, light: [-0.35, 0.35, 0.87], amb: 0.3, dif: 0.8,
+  tilt: 0, turn: 0, texOn: true, groove: true, tex: 8, grain: 4, light: [-0.35, 0.35, 0.87], amb: 0.3, dif: 0.8,
   fat: "#2e8cff", thin: "#e05652", bg: "#ffffff",
 };
 let faces = [], tiles = 0;
@@ -284,6 +285,38 @@ function cellsOf(f, g) {
   return got;
 }
 
+/* ---- grooves ----
+   Each tile edge is a narrow V-groove. On screen it is a strip along the inside of every
+   edge; the strip is that tile's wall of the groove, sloping down toward the edge at 45
+   degrees, so its normal is the face normal leaned outward across the edge. Lit like
+   everything else, one wall of a groove catches the lamp and the other falls in shadow.
+   Width: 0.035 of an edge, kept between 0.7 and 2.5 px so it stays a fine line.          */
+function grooveWalls(P, n, sx, sy, base, shade) {
+  const wpx = Math.max(0.7, Math.min(2.5, 0.035 * S.scale));
+  const out = [], ins = [];
+  for (let i = 0; i < 4; i++) {                                // inset corner: w from both edges
+    const p = [sx[i], sy[i]], a = [sx[(i + 1) % 4] - p[0], sy[(i + 1) % 4] - p[1]], b = [sx[(i + 3) % 4] - p[0], sy[(i + 3) % 4] - p[1]];
+    const la = Math.hypot(...a), lb = Math.hypot(...b);
+    if (la < 1e-6 || lb < 1e-6) return out;
+    const ah = [a[0] / la, a[1] / la], bh = [b[0] / lb, b[1] / lb];
+    const sinp = Math.abs(ah[0] * bh[1] - ah[1] * bh[0]);
+    if (sinp < 0.05) return out;                               // seen edge-on: no room for a groove
+    const t = Math.min(wpx / sinp, 0.3 * Math.min(la, lb));
+    ins.push([p[0] + t * (ah[0] + bh[0]), p[1] + t * (ah[1] + bh[1])]);
+  }
+  const cx = (P[0][0] + P[2][0]) / 2, cy = (P[0][1] + P[2][1]) / 2, cz = (P[0][2] + P[2][2]) / 2;
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4, A = P[i], B = P[j];
+    const d = [B[0] - A[0], B[1] - A[1], B[2] - A[2]];
+    let m = [d[1] * n[2] - d[2] * n[1], d[2] * n[0] - d[0] * n[2], d[0] * n[1] - d[1] * n[0]];
+    const mid = [(A[0] + B[0]) / 2 - cx, (A[1] + B[1]) / 2 - cy, (A[2] + B[2]) / 2 - cz];
+    if (m[0] * mid[0] + m[1] * mid[1] + m[2] * mid[2] < 0) m = m.map((c) => -c);   // point out of the tile
+    const ml = Math.hypot(...m), wn = [0, 1, 2].map((k) => n[k] + m[k] / ml), wl = Math.hypot(...wn);
+    out.push({ pts: [[sx[i], sy[i]], [sx[j], sy[j]], ins[j], ins[i]], col: shade(wn.map((c) => c / wl), base) });
+  }
+  return out;
+}
+
 // faces placed on screen: the roof is turned about the vertical, then tilted toward the viewer
 function layout() {
   const t = S.tilt * Math.PI / 180, ct = Math.cos(t), st = Math.sin(t);
@@ -327,8 +360,9 @@ function layout() {
     let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
     const nl = Math.hypot(...n) * (n[2] < 0 ? -1 : 1); n = n.map((c) => c / nl);
     const base = f.thin ? thin : fat, depth = (v[0][2] + v[2][2]) / 2;
-    const item = { sx, sy, depth, col: shade(n, base), groups: [] };
+    const item = { sx, sy, depth, col: shade(n, base), groups: [], walls: [] };
     placed.push(item);
+    if (S.groove) item.walls = grooveWalls(P, n, sx, sy, base, shade);
     if (ng === 1) continue;
 
     // world (x, y) -> screen is affine on a flat face: fit it from three corners
@@ -392,6 +426,13 @@ function draw(roofOnly) {
           for (let k = 1; k < q.length; k++) ctx.lineTo(q[k][0], q[k][1]);
           ctx.closePath();
         }
+        ctx.fillStyle = g.col; ctx.fill();
+      }
+      for (const g of f.walls) {                             // this tile's side of each edge groove
+        ctx.beginPath();
+        ctx.moveTo(g.pts[0][0], g.pts[0][1]);
+        for (let k = 1; k < 4; k++) ctx.lineTo(g.pts[k][0], g.pts[k][1]);
+        ctx.closePath();
         ctx.fillStyle = g.col; ctx.fill();
       }
     }
@@ -521,6 +562,7 @@ function syncWobble() {
   $("wobdown").disabled = WOB.level === 0; $("wobup").disabled = WOB.level === WOB.levels.length - 1;
   $("wobstep").classList.toggle("off", !WOB.on);
 }
+$("groove").addEventListener("change", (e) => { S.groove = e.target.checked; draw(); });
 $("wobble").addEventListener("change", (e) => { WOB.on = e.target.checked; syncWobble(); draw(); });
 for (const [id, d] of [["wobdown", -1], ["wobup", 1]])
   $(id).addEventListener("click", () => {
@@ -547,6 +589,8 @@ $("savesvg").addEventListener("click", () => {
     out.push(`<polygon points="${p.sx.map((x, k) => f(x) + "," + f(p.sy[k])).join(" ")}" fill="${p.col}" stroke="${p.col}"/>`);
     for (const g of p.groups)
       out.push(`<path d="${g.polys.map((q) => "M" + q.map(([x, y]) => f(x) + "," + f(y)).join("L") + "Z").join("")}" fill="${g.col}" stroke="none"/>`);
+    for (const g of p.walls)
+      out.push(`<polygon points="${g.pts.map(([x, y]) => f(x) + "," + f(y)).join(" ")}" fill="${g.col}"/>`);
   }
   out.push("</g></svg>");
   download("penrose-roof.svg", new Blob([out.join("\n")], { type: "image/svg+xml" }));
