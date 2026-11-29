@@ -43,6 +43,8 @@
                   border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 2px 0; line-height: 1.2; }
   .stepper button:disabled { opacity: 0.4; cursor: default; }
   .stepper.off { opacity: 0.4; }
+  .hidebox { display: flex; align-items: center; gap: 5px; margin-left: auto; min-width: 0; font-size: 12px; cursor: pointer; }
+  .hidebox input { accent-color: var(--accent); margin: 0; cursor: pointer; }
   .sec h2 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0;
             text-transform: uppercase; letter-spacing: .05em; }
   .row { display: flex; align-items: center; gap: 9px; }
@@ -74,15 +76,27 @@
 <div class="wrap">
   <header>
     <h1>Penrose Roof</h1>
-    <p class="sub">A Penrose rhomb tiling lifted to a Wieringa roof and lit by a lamp you can move. Drag to pan, right-drag (or shift-drag) to turn and tilt, scroll or pinch to zoom.</p>
+    <p class="sub">A Penrose rhomb tiling lifted to a Wieringa roof and lit by a lamp you can move. Drag to pan, right-drag (or shift-drag) to turn and tilt, scroll or pinch to zoom. On a touch screen, twist two fingers to turn and slide them up or down to tilt.</p>
   </header>
   <div class="main">
     <div id="view"><canvas id="canvas"></canvas><span id="info"></span></div>
     <aside class="bar">
       <div class="sec">
+        <h2>View</h2>
+        <div class="row" title="Spin the roof about the vertical before tilting it."><label for="turn">Turn</label><input type="range" id="turn" min="-180" max="180" step="1" value="0"><span class="val" id="turnv"></span></div>
+        <div class="row" title="0 looks straight down; 90 looks at the roof edge-on."><label for="tilt">Tilt</label><input type="range" id="tilt" min="0" max="90" step="1" value="0"><span class="val" id="tiltv"></span></div>
+        <div class="row">
+          <label class="head" title="Sway the view gently in a small circle, a few degrees around the turn and tilt you set, so the roof's depth shows. Pauses while you drag."><input type="checkbox" id="wobble"><span style="font-size:13px;color:var(--muted)">Wobble</span></label>
+          <span class="stepper off" id="wobstep" title="How far the view sways, looking straight down. It sways less as you tilt.">
+            <button id="wobdown" aria-label="Less wobble">&minus;</button><span id="wobv"></span><button id="wobup" aria-label="More wobble">+</button>
+          </span>
+        </div>
+        <div class="btns"><button id="recenter">Recenter</button></div>
+      </div>
+      <div class="sec">
         <h2>Colors</h2>
-        <div class="row"><label for="cfat">Fat</label><input type="color" id="cfat" value="#2e8cff"></div>
-        <div class="row"><label for="cthin">Thin</label><input type="color" id="cthin" value="#e05652"></div>
+        <div class="row"><label for="cfat">Fat</label><input type="color" id="cfat" value="#2e8cff"><label class="hidebox" title="Leave the fat rhombi out."><input type="checkbox" id="hidefat">Hide</label></div>
+        <div class="row"><label for="cthin">Thin</label><input type="color" id="cthin" value="#e05652"><label class="hidebox" title="Leave the thin rhombi out."><input type="checkbox" id="hidethin">Hide</label></div>
         <div class="row"><label for="cbg">Background</label><input type="color" id="cbg" value="#ffffff"></div>
       </div>
       <div class="sec">
@@ -100,18 +114,6 @@
         <div class="row" title="How fine the blotches are: roughly this many patches along each tile edge."><label for="grain">Grain</label><input type="range" id="grain" min="2" max="8" step="1"><span class="val" id="grainv"></span></div>
         </div>
         <label class="head" title="A narrow V-groove along every tile edge. Its two walls catch the light differently, so the edges read even where neighbouring tiles are the same shade."><input type="checkbox" id="groove" checked><span style="font-size:13px;color:var(--muted)">Grooves</span></label>
-      </div>
-      <div class="sec">
-        <h2>View</h2>
-        <div class="row" title="Spin the roof about the vertical before tilting it."><label for="turn">Turn</label><input type="range" id="turn" min="-180" max="180" step="1" value="0"><span class="val" id="turnv"></span></div>
-        <div class="row" title="0 looks straight down; 90 looks at the roof edge-on."><label for="tilt">Tilt</label><input type="range" id="tilt" min="0" max="90" step="1" value="0"><span class="val" id="tiltv"></span></div>
-        <div class="row">
-          <label class="head" title="Sway the view gently in a small circle, a few degrees around the turn and tilt you set, so the roof's depth shows. Pauses while you drag."><input type="checkbox" id="wobble"><span style="font-size:13px;color:var(--muted)">Wobble</span></label>
-          <span class="stepper off" id="wobstep" title="How far the view sways, looking straight down. It sways less as you tilt.">
-            <button id="wobdown" aria-label="Less wobble">&minus;</button><span id="wobv"></span><button id="wobup" aria-label="More wobble">+</button>
-          </span>
-        </div>
-        <div class="btns"><button id="recenter">Recenter</button></div>
       </div>
       <div class="sec">
         <h2>Tiling</h2>
@@ -151,7 +153,7 @@ const E = [0, 1, 2, 3, 4].map((j) => [Math.cos(2 * Math.PI * j / 5), Math.sin(2 
 const S = {
   gamma: [0.11, 0.23, 0.17, 0.29, 0.20],
   cx: 0, cy: 0, scale: 34,                 // world point at the view center; pixels per unit edge
-  tilt: 0, turn: 0, texOn: true, groove: true, grain: 4, light: [-0.35, 0.35, 0.87], amb: 0.3, dif: 0.8,
+  tilt: 0, turn: 0, texOn: true, groove: true, hideFat: false, hideThin: false, grain: 4, light: [-0.35, 0.35, 0.87], amb: 0.3, dif: 0.8,
   fat: "#2e8cff", thin: "#e05652", bg: "#ffffff",
 };
 let faces = [], tiles = 0;
@@ -342,6 +344,7 @@ function layout() {
   let ng = S.texOn && S.scale / S.grain >= 3 ? S.grain : 1;
   const vis = [];
   for (const f of raw) {
+    if (f.thin ? S.hideThin : S.hideFat) continue;         // hidden: the background shows through
     const v = f.pts.map(([x, y, z]) => rot(x - S.cx, y - S.cy, z - 1.75));   // heights 1 to 2.5, centred
     const sx = v.map((p) => W / 2 + p[0] * S.scale), sy = v.map((p) => H / 2 - p[1] * S.scale);
     if (Math.max(...sx) < -5 || Math.min(...sx) > W + 5 || Math.max(...sy) < -5 || Math.min(...sy) > H + 5) continue;
@@ -503,7 +506,8 @@ view.addEventListener("wheel", (e) => {
 let orbit = false;
 view.addEventListener("contextmenu", (e) => e.preventDefault());
 view.addEventListener("pointerdown", (e) => {
-  view.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  try { view.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ }
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
   orbit = ptrs.size === 1 && (e.button === 2 || e.shiftKey);
   view.classList.add("drag"); last = null;
 });
@@ -523,10 +527,23 @@ view.addEventListener("pointermove", (e) => {
     S.cx -= dx; S.cy -= dy;
     draw();
   } else if (ptrs.size === 2) {
+    /* Two fingers, as in map apps: pinch zooms and twisting turns; sliding both fingers up
+       or down together tilts. The first ~12 px of movement decide which, until a finger lifts. */
     const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), my = (a[1] + b[1]) / 2;
     const r = view.getBoundingClientRect();
-    if (last) zoomAt((a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, d / last);
-    last = d;
+    if (!last) { last = { d, ang, my, d0: d, ang0: ang, my0: my, mode: null }; return; }
+    if (!last.mode) {
+      const dd = Math.abs(d - last.d0), da = Math.abs(ang - last.ang0) * d / 2, dy = Math.abs(my - last.my0);
+      if (Math.max(dd, da, dy) > 12) last.mode = dy > 2 * Math.max(dd, da) ? "tilt" : "pinch";
+    }
+    if (last.mode === "tilt") setView(S.turn, S.tilt - 0.3 * (my - last.my));
+    else if (last.mode === "pinch") {
+      let da = ang - last.ang; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
+      zoomAt((a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, d / last.d);
+      setView(S.turn - da * 180 / Math.PI, S.tilt);
+    }
+    Object.assign(last, { d, ang, my });
   }
 });
 const lift = (e) => { ptrs.delete(e.pointerId); last = null; orbit = false; if (!ptrs.size) view.classList.remove("drag"); };
@@ -563,6 +580,8 @@ function syncWobble() {
   $("wobdown").disabled = WOB.level === 0; $("wobup").disabled = WOB.level === WOB.levels.length - 1;
   $("wobstep").classList.toggle("off", !WOB.on);
 }
+$("hidefat").addEventListener("change", (e) => { S.hideFat = e.target.checked; draw(); });
+$("hidethin").addEventListener("change", (e) => { S.hideThin = e.target.checked; draw(); });
 $("groove").addEventListener("change", (e) => { S.groove = e.target.checked; draw(); });
 $("wobble").addEventListener("change", (e) => { WOB.on = e.target.checked; syncWobble(); draw(); });
 for (const [id, d] of [["wobdown", -1], ["wobup", 1]])
