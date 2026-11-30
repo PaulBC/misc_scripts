@@ -1,1 +1,61 @@
 A place for keeping (mostly) throwaway experiments made using AI. The code is not the interesting part to me, but the results, usually mathematically based images.
+
+## Math Toys (web pages)
+
+Single-file pages served by GitHub Pages. `index.html` is the landing page that lists them.
+
+| File | What it is |
+|---|---|
+| `index.html` | The "Math Toys" index, newest first. |
+| `penrose-roof.html` | A Penrose rhomb tiling lifted into a 3D Wieringa roof and lit by a movable lamp. Saves PNG, SVG and an animated GIF. |
+| `hex-connect.html` | Hex Connect, a puzzle game: flip hex Truchet tiles until the arcs form a single loop, in as few flips as possible. Includes a walkthrough. Loads `hex-connect-r4.bin` and `hex-connect-levels.txt`. |
+| `hex-truchet.html` | Hex Truchet Loops, the older explorer for single-loop hex Truchet patterns (kept alongside Hex Connect). |
+| `gray-scott-explorer.html` | Interactive Gray-Scott reaction-diffusion explorer. |
+| `flexagon-strip.html` | Flexagon strip generator: turns an RPN tree string into a printable hexaflexagon strip, laid out on Letter or A4 pages. A port of the 1990 C programs in [`../flexagon.shar`](../flexagon.shar). |
+
+Shared files: `favicon.svg`, `favicon-32.png` and `apple-touch-icon.png` are the site's tab icon (a five-fold pit of the Penrose roof).
+
+## Data files
+
+| File | What it is |
+|---|---|
+| `hex-connect-r4.bin` | Every single-loop hex Truchet board at radius 4 (61 hexagons), packed. Hex Connect uses it to score boards exactly. Built by `hextable.py`. |
+| `hex-connect-levels.txt` | Hex Connect's puzzle library: one board per line (61 characters of 0 and 1) and its best score. Mined by `hexlevels.py`. |
+| `spheres_heightmap.png` | A 3000 × 3000 grayscale heightmap of domed Voronoi cells, the kind of image `voronoi_spheres.py` makes. |
+
+## Python scripts
+
+### Hex Truchet loops (Hex Connect)
+
+| File | What it is |
+|---|---|
+| `hex_truchet.py` | Generates single-loop Truchet curves on a hexagonal board and exports SVG with exact circular arcs; can also write heightmaps. |
+| `hextable.py` | Enumerates every single-loop tiling at radius 4 (1,848,868 of them) and packs the table that Hex Connect loads. |
+| `hexlevels.py` | Mines hard Hex Connect puzzles, especially ones where greedy play is a trap, and scores them against the table. |
+
+### Penrose roof
+
+| File | What it is |
+|---|---|
+| `wieringa_tiles.py` | Writes STL files for the four physical Wieringa roof tiles (fat and thin rhombi, each in a low and a high version) for 3D printing. |
+
+### Reaction-diffusion
+
+| File | What it is |
+|---|---|
+| `gray_scott.py` | Simulates Gray-Scott reaction-diffusion (with Pearson's named presets: mitosis, coral, solitons, maze) and renders images, or sweeps feed and kill values into a contact sheet. |
+| `gray_scott_examples.py` | Builds a labeled thumbnail grid from Gray-Scott PNGs, reading the parameters from each file's metadata. |
+| `bz_hex_tileset.py` | Makes a set of hexagonal Belousov-Zhabotinsky (BZ) pattern tiles with matching edges and different interiors, by branching one warmed-up master tile. An earlier approach, kept for comparison. |
+| `bz_hex_pinned_tileset.py` | The replacement for `bz_hex_tileset.py`: pins every tile's border to a closed-form fit of the BZ oscillation, so edges match exactly and permanently. (Both refer to `bz_hex.py`, which isn't in this folder.) |
+
+### Voronoi surfaces and caustics
+
+| File | What it is |
+|---|---|
+| `voronoi_spheres.py` | Domed Voronoi tiles: the upper envelope of equal spheres on a set of points, trimmed by a plane, written as a heightmap. |
+| `voronoi_cluster_surface3.py` | An earlier Voronoi surface heightmap: per-cell clipping with quarter-circle fillets. Its default points are a fivefold, Penrose-like cluster. |
+| `caustic_heightmap.py` | Simulates the caustic a heightmap would cast if cast in clear resin and held in sunlight (exact refraction), and can rescale each cell's relief so all cells focus at the same distance. |
+
+## `hex_convolution/`
+
+Winding, coral-like path patterns on a hexagonal grid, joined into one continuous path and rendered, including heightmaps for casting a coaster. It has its own detailed [README](hex_convolution/README.md). In short: `hex_walksat.py` solves a pattern, `hex_connect.py` joins its loops, `hex_render.py` draws it, `hex_regen.py` reruns a result from the history stored in its PNG, and `example_sequence.py` runs the whole pipeline from Python.
