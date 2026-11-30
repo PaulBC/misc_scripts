@@ -45,6 +45,7 @@ pre{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8p
 .pages{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
 .pages svg{display:block;width:230px;height:auto;background:#fff;border:1px solid var(--bd)}
 .how p{color:var(--fg)}
+.howh{margin:12px 0 2px;font-size:.95rem}.howto{margin:0;padding-left:1.4em;font-size:.93rem}.howto li{margin:3px 0}.howto b{font-variant-numeric:tabular-nums}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.board{grid-row:1;grid-column:1}.ctl{grid-row:2;grid-column:1;flex-direction:row;flex-wrap:wrap;align-items:center}.ctl button{width:auto}#status{flex:1 1 220px;margin:0}.side{grid-row:3;grid-column:1}.mores{grid-row:4;grid-column:1}}
 
   /* link back to the Math Toys index, a breadcrumb in front of the title */
@@ -91,6 +92,8 @@ pre{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8p
 <details class="more" id="stripbox"><summary>Strip to print</summary>
   <p style="color:var(--mut);margin:8px 0 0">The same strip as the <a href="flexagon-strip.html" style="color:inherit">strip generator</a> makes, 40&nbsp;mm triangles on Letter paper. <button id="dpdf">Download PDF</button></p>
   <div class="pages" id="pages"></div>
+  <h4 class="howh">Making it</h4>
+  <ol class="howto" id="howto"></ol>
 </details>
 <details class="more"><summary>Table</summary><pre id="tab"></pre></details>
 <details class="more how"><summary>How it works</summary>
@@ -1228,6 +1231,55 @@ function drawStrip() {
   const rpn = serialize().replace(/\s+/g, ' '), pg = R.win.pages;
   G.pages = { prims: pg.map((p, i) => pagePrims(R, p, i, pg.length, rpn)), PW: R.PW, PH: R.PH };
   $('pages').innerHTML = G.pages.prims.map(p => pageSVG(p, R.PW, R.PH)).join('');
+  $('howto').innerHTML = howTo(R);
+}
+// ---- making it: Madachy's folding rule, worked out for this strip.  A number on both triangles of
+// neighboring pairs, and not on the first triangle, is folded away by folding each pair face to face.
+// Numbers whose pairs don't overlap go in the same step.  The strip starts where the layout starts it.
+// Checked to end in seven triangles showing two faces for every flexagon up to 10 faces and every start.
+function foldOrder(rows, s0) {
+  let S = walkAll(rows, s0 + 3 * rows.length + 1).slice(s0).map(t => [t.top, t.bottom]);
+  const first = new Set(S[0]), steps = [];
+  for (;;) {
+    const cand = new Set();
+    for (let i = 0; i + 1 < S.length; i++) for (const x of S[i]) if (!first.has(x) && S[i + 1].includes(x)) cand.add(x);
+    if (!cand.size) break;
+    const used = new Set(), step = [];
+    for (const x of [...cand].sort((a, b) => a - b)) {
+      const pairs = []; let ok = true;
+      for (let i = 0; i + 1 < S.length; i++) if (S[i].includes(x) && S[i + 1].includes(x)) { if (used.has(i) || used.has(i + 1)) ok = false; pairs.push(i); }
+      if (S.filter(t => t.includes(x)).length !== 2 * pairs.length) ok = false;
+      if (ok) { step.push(x); for (const i of pairs) { used.add(i); used.add(i + 1); } }
+    }
+    if (!step.length) return null;
+    const T = [];
+    for (let i = 0; i < S.length; i++) {
+      const x = used.has(i) && used.has(i + 1) ? step.find(x => S[i].includes(x) && S[i + 1].includes(x)) : undefined;
+      if (x !== undefined) { T.push([S[i].find(y => y !== x), S[i + 1].find(y => y !== x)]); i++; } else T.push(S[i]);
+    }
+    S = T; steps.push(step);
+  }
+  return { steps, left: S.length, faces: S[0] };
+}
+function howTo(R) {
+  const pieces = R.win.segs.length, red = G.pages.prims.some(p => p.some(q => q.stroke === '#e02020'));
+  const F = foldOrder(G.lrows, R.win.segs[0][0]), b = x => `<b>${x}</b>`;
+  const list = a => a.length === 1 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const li = [];
+  li.push('Print the PDF at actual size (100%, not &ldquo;fit to page&rdquo;).');
+  li.push(`Cut out ${pieces > 1 ? `the ${pieces} pieces` : 'the strip'} along the outline.` + (red ? ' Cut along the red dashed lines too: the strip touches itself there but is not joined.' : ''));
+  if (pieces > 1) li.push('Glue each shaded tab under the edge with the same blue letter, to make one long strip.');
+  li.push('Crease every line between triangles firmly, both ways.');
+  li.push('If you like, copy each number in parentheses onto the back of its triangle, so both sides are numbered.');
+  if (F && F.left === 7) {
+    const one = F.steps.length === 1 && F.steps[0].length === 1;
+    li.push((one ? `Fold away face ${b(F.steps[0][0])}: find every pair of neighboring triangles that both carry it, and fold each pair together face to face so the number is hidden.`
+      : 'Fold away the faces in this order: ' + F.steps.map(s => list(s.map(b))).join(', then ') +
+      '. For each one, find every pair of neighboring triangles that both carry the number, and fold the pair together face to face so the number is hidden.') +
+      (F.steps.some(s => s.length > 1) ? ' Numbers listed together can be done in either order.' : ''));
+    li.push(`That leaves seven triangles showing only ${b(F.faces[0])} and ${b(F.faces[1])}. Glue the last triangle onto the first (they carry the same two numbers), and you have the hexagon: ${b(F.faces[0])} on one side, ${b(F.faces[1])} on the other.`);
+  } else li.push('Fold away the faces by Madachy&rsquo;s rule (see the <a href="madachy.html">write-up</a>), then glue the last triangle onto the first.');
+  return li.map(s => `<li>${s}</li>`).join('');
 }
 
 const hexSvg = $('hex');
