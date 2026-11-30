@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The flexagon string format</title>
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#fafaf7;--fg:#1d1d1b;--mut:#6b6b66;--card:#fff;--bd:#d8d8d0;--ac:#b5451b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--fg:#ececE6;--mut:#99998f;--card:#222220;--bd:#3a3a36;--ac:#e8794a}}
+:root[data-theme="dark"]{--bg:#171716;--fg:#ececE6;--mut:#99998f;--card:#222220;--bd:#3a3a36;--ac:#e8794a}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 50px}
+h1{font-size:1.6rem;margin:0 0 4px;line-height:1.2}
+h2{font-size:1.15rem;margin:30px 0 6px}
+p{margin:8px 0}
+.lede{color:var(--mut)}
+a{color:inherit}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;white-space:nowrap}
+figure{margin:16px 0;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:12px;color:#222}
+figure svg{display:block;max-width:100%;height:auto;margin:0 auto}
+figcaption{font-size:.9rem;color:#5d5a52;margin-top:8px}
+.pair{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-end}
+.pair>div{text-align:center;font-size:.9rem;color:#5d5a52}
+code.fs{font-size:1.05rem;color:#222;display:inline-block;margin-top:4px}
+.arrow{align-self:center;font-size:1.6rem;color:#8a877e}
+ul{padding-left:1.3em}li{margin:4px 0}
+
+  /* link back to the Math Toys index, a breadcrumb in front of the title */
+  a.home { font-size: max(12px, 0.6em); font-weight: 400; letter-spacing: 0; color: inherit; opacity: 0.55;
+           text-decoration: none; margin-right: 0.45em; vertical-align: 0.12em; white-space: nowrap; }
+  a.home:hover, a.home:focus-visible { opacity: 0.9; text-decoration: underline; }
+</style></head><body><main>
+<h1><a class="home" href="./" title="All the math toys">Math Toys&nbsp;&rsaquo;</a>The flexagon string format</h1>
+<p class="lede">How the <a href="flexagon.html">interactive flexagon</a> writes a flexagon as a line of numbers and brackets, and how to read one back as a polygon cut into triangles.</p>
+
+<h2>The polygon</h2>
+<p>Each face of a hexaflexagon is a corner of a polygon, and the polygon is cut into triangles by diagonals that don't cross. Each side or diagonal is a pair of faces that can show at the same time, one in front and one behind, and a pinch flex moves between the sides of one triangle. This is the polygon drawn on the right of the interactive page. The simplest flexagon has three faces and no diagonals at all:</p>
+<figure><div class="pair"><div><svg viewBox="0 0 208 208" width="208" height="208" role="img" aria-label="Polygon for 0 1 2">
+<polygon points="36.5,65.0 104.0,182.0 171.5,65.0" fill="rgba(127,127,127,.06)" stroke="#8a877e" stroke-width="1.3"/>
+<line x1="171.5" y1="65.0" x2="36.5" y2="65.0" stroke="#1d1d1b" stroke-width="3" stroke-linecap="round"/>
+<circle cx="36.5" cy="65.0" r="11" fill="hsl(20.000 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="36.5" y="69.5" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">0</text>
+<circle cx="104.0" cy="182.0" r="11" fill="hsl(157.508 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="104.0" y="186.5" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">1</text>
+<circle cx="171.5" cy="65.0" r="11" fill="hsl(295.016 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="171.5" y="69.5" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">2</text>
+</svg><br><code class="fs">0 1 2</code></div></div>
+<figcaption>Three faces, one triangle. The string just lists the corners in order around the polygon. The heavy side across the top, from the last corner back to the first, is the one the string starts and ends on.</figcaption></figure>
+
+<h2>Brackets are diagonals</h2>
+<p>Every diagonal cuts the polygon in two. The string lists the corners in order around the polygon, and wraps the corners that a diagonal cuts off, on the side away from the heavy top side, in one pair of brackets. The corners just outside the brackets are the diagonal's two ends. A square can be cut two ways:</p>
+<figure><div class="pair"><div><svg viewBox="0 0 208 208" width="208" height="208" role="img" aria-label="Polygon for 0 (1) 2 3">
+<polygon points="48.8,48.8 48.8,159.2 159.2,159.2 159.2,48.8" fill="rgba(127,127,127,.06)" stroke="#8a877e" stroke-width="1.3"/>
+<polygon points="48.8,48.8 48.8,159.2 159.2,159.2" fill="#b5451b" fill-opacity=".08" stroke="none"/>
+<line x1="159.2" y1="48.8" x2="48.8" y2="48.8" stroke="#1d1d1b" stroke-width="3" stroke-linecap="round"/>
+<line x1="48.8" y1="48.8" x2="159.2" y2="159.2" stroke="#b5451b" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="48.8" cy="48.8" r="11" fill="hsl(20.000 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="48.8" y="53.3" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">0</text>
+<circle cx="48.8" cy="159.2" r="11" fill="hsl(157.508 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="48.8" y="163.7" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">1</text>
+<circle cx="159.2" cy="159.2" r="11" fill="hsl(295.016 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="159.2" y="163.7" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">2</text>
+<circle cx="159.2" cy="48.8" r="11" fill="hsl(72.524 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="159.2" y="53.3" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">3</text>
+</svg><br><code class="fs">0 <b style="color:#b5451b">(</b>1<b style="color:#b5451b">)</b> 2 3</code></div><div><svg viewBox="0 0 208 208" width="208" height="208" role="img" aria-label="Polygon for 0 1 (2) 3">
+<polygon points="48.8,48.8 48.8,159.2 159.2,159.2 159.2,48.8" fill="rgba(127,127,127,.06)" stroke="#8a877e" stroke-width="1.3"/>
+<polygon points="48.8,159.2 159.2,159.2 159.2,48.8" fill="#b5451b" fill-opacity=".08" stroke="none"/>
+<line x1="159.2" y1="48.8" x2="48.8" y2="48.8" stroke="#1d1d1b" stroke-width="3" stroke-linecap="round"/>
+<line x1="48.8" y1="159.2" x2="159.2" y2="48.8" stroke="#b5451b" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="48.8" cy="48.8" r="11" fill="hsl(20.000 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="48.8" y="53.3" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">0</text>
+<circle cx="48.8" cy="159.2" r="11" fill="hsl(157.508 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="48.8" y="163.7" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">1</text>
+<circle cx="159.2" cy="159.2" r="11" fill="hsl(295.016 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="159.2" y="163.7" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">2</text>
+<circle cx="159.2" cy="48.8" r="11" fill="hsl(72.524 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="159.2" y="53.3" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">3</text>
+</svg><br><code class="fs">0 1 <b style="color:#b5451b">(</b>2<b style="color:#b5451b">)</b> 3</code></div></div>
+<figcaption>Left: the diagonal from 0 to 2 cuts off corner 1. Right: the diagonal from 1 to 3 cuts off corner 2. Each bracket pair is drawn in its diagonal's color.</figcaption></figure>
+<p>So a polygon with <i>n</i> corners has <i>n</i>&nbsp;&minus;&nbsp;3 diagonals and the same number of bracket pairs. When one diagonal is inside the part cut off by another, its brackets are nested inside the other's. The hexahexaflexagon, six faces from a straight strip, has three diagonals: two cut off one corner each, and the third cuts off both of those along with corner 2 between them.</p>
+<figure><div class="pair"><div><svg viewBox="0 0 242 242" width="242" height="242" role="img" aria-label="Polygon for 0 ((1) 2 (3)) 4 5">
+<polygon points="73.5,38.7 26.0,121.0 73.5,203.3 168.5,203.3 216.0,121.0 168.5,38.7" fill="rgba(127,127,127,.06)" stroke="#8a877e" stroke-width="1.3"/>
+<polygon points="73.5,38.7 26.0,121.0 73.5,203.3 168.5,203.3 216.0,121.0" fill="#b5451b" fill-opacity=".08" stroke="none"/>
+<polygon points="73.5,38.7 26.0,121.0 73.5,203.3" fill="#1f6fb2" fill-opacity=".08" stroke="none"/>
+<polygon points="73.5,203.3 168.5,203.3 216.0,121.0" fill="#0f6e56" fill-opacity=".08" stroke="none"/>
+<line x1="168.5" y1="38.7" x2="73.5" y2="38.7" stroke="#1d1d1b" stroke-width="3" stroke-linecap="round"/>
+<line x1="73.5" y1="38.7" x2="216.0" y2="121.0" stroke="#b5451b" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="73.5" y1="38.7" x2="73.5" y2="203.3" stroke="#1f6fb2" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="73.5" y1="203.3" x2="216.0" y2="121.0" stroke="#0f6e56" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="73.5" cy="38.7" r="11" fill="hsl(20.000 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="73.5" y="43.2" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">0</text>
+<circle cx="26.0" cy="121.0" r="11" fill="hsl(157.508 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="26.0" y="125.5" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">1</text>
+<circle cx="73.5" cy="203.3" r="11" fill="hsl(295.016 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="73.5" y="207.8" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">2</text>
+<circle cx="168.5" cy="203.3" r="11" fill="hsl(72.524 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="168.5" y="207.8" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">3</text>
+<circle cx="216.0" cy="121.0" r="11" fill="hsl(210.032 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="216.0" y="125.5" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">4</text>
+<circle cx="168.5" cy="38.7" r="11" fill="hsl(347.540 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="168.5" y="43.2" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">5</text>
+</svg><br><code class="fs">0 <b style="color:#b5451b">(</b><b style="color:#1f6fb2">(</b>1<b style="color:#1f6fb2">)</b> 2 <b style="color:#0f6e56">(</b>3<b style="color:#0f6e56">)</b><b style="color:#b5451b">)</b> 4 5</code></div></div>
+<figcaption>The hexahexaflexagon. <code>(1)</code> is the diagonal from 0 to 2, <code>(3)</code> the one from 2 to 4, and the outer pair, around <code>(1) 2 (3)</code>, is the one from 0 to 4.</figcaption></figure>
+
+<h2>One bare face at each level</h2>
+<p>Inside each pair of brackets, and between the first and last face of the whole string, there is exactly one face that isn't in a deeper bracket, with at most one bracketed group on each side of it. That bare face is the third corner of the triangle standing on that diagonal (or on the top side, for the whole string). In <code>0 ((1) 2 (3)) 4 5</code>, the top side 5&ndash;0 carries the triangle 0&nbsp;4&nbsp;5, the outer brackets' diagonal 0&ndash;4 carries 0&nbsp;2&nbsp;4, and the two inner ones carry 0&nbsp;1&nbsp;2 and 2&nbsp;3&nbsp;4. That is why a string like <code>0 (1 2) 3 4</code> is refused: two bare faces in one pair of brackets don't make a triangle.</p>
+<p>Brackets around a single face, like <code>(1)</code>, are needed too: they say there is a diagonal across that corner. Without them, <code>0 1 2 3</code> would leave the square without a diagonal, which isn't a triangulation.</p>
+
+<h2>Unfolding a face</h2>
+<p>When a pinch won't open, the two faces showing are the ends of a side of the polygon. Unfolding a new face there adds a corner on that side, so the side becomes a diagonal and the new corner is the only thing it cuts off. In the string, the new face appears between the two in a bracket of its own. The other faces keep their numbers, so they may no longer be in order:</p>
+<figure><div class="pair"><div><svg viewBox="0 0 176 176" width="176" height="176" role="img" aria-label="Polygon for 0 1 2">
+<polygon points="34.3,57.0 88.0,150.0 141.7,57.0" fill="rgba(127,127,127,.06)" stroke="#8a877e" stroke-width="1.3"/>
+<line x1="141.7" y1="57.0" x2="34.3" y2="57.0" stroke="#1d1d1b" stroke-width="3" stroke-linecap="round"/>
+<circle cx="34.3" cy="57.0" r="11" fill="hsl(20.000 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="34.3" y="61.5" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">0</text>
+<circle cx="88.0" cy="150.0" r="11" fill="hsl(157.508 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="88.0" y="154.5" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">1</text>
+<circle cx="141.7" cy="57.0" r="11" fill="hsl(295.016 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="141.7" y="61.5" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">2</text>
+</svg><br><code class="fs">0 1 2</code></div><div class="arrow">&rarr;</div><div><svg viewBox="0 0 176 176" width="176" height="176" role="img" aria-label="Polygon for 0 (3) 1 2">
+<polygon points="44.2,44.2 44.2,131.8 131.8,131.8 131.8,44.2" fill="rgba(127,127,127,.06)" stroke="#8a877e" stroke-width="1.3"/>
+<polygon points="44.2,44.2 44.2,131.8 131.8,131.8" fill="#b5451b" fill-opacity=".08" stroke="none"/>
+<line x1="131.8" y1="44.2" x2="44.2" y2="44.2" stroke="#1d1d1b" stroke-width="3" stroke-linecap="round"/>
+<line x1="44.2" y1="44.2" x2="131.8" y2="131.8" stroke="#b5451b" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="44.2" cy="44.2" r="11" fill="hsl(20.000 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="44.2" y="48.7" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">0</text>
+<circle cx="44.2" cy="131.8" r="11" fill="hsl(72.524 62% 80%)" stroke="#1f6fb2" stroke-width="2" stroke-dasharray="3 2"/>
+<text x="44.2" y="136.3" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">3</text>
+<circle cx="131.8" cy="131.8" r="11" fill="hsl(157.508 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="131.8" y="136.3" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">1</text>
+<circle cx="131.8" cy="44.2" r="11" fill="hsl(295.016 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="131.8" y="48.7" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">2</text>
+</svg><br><code class="fs">0 <b style="color:#b5451b">(</b>3<b style="color:#b5451b">)</b> 1 2</code></div></div>
+<figcaption>Unfolding face 3 between faces 0 and 1. The side from 0 to 1 is now a diagonal cutting off corner 3.</figcaption></figure>
+<p><b>Renumber</b> in the interactive page numbers the faces 0, 1, 2, &hellip; in order around the polygon again, which would make this <code>0 (1) 2 3</code>, the first square above.</p>
+
+<h2>Flipping a diagonal</h2>
+<p>Flip diagonal in the interactive page swaps the diagonal you are on for the other diagonal of the four-sided piece made by its two triangles. In the string, a bracket moves: the hexahexaflexagon's diagonal from 2 to 4 becomes one from 0 to 3, so the inner <code>(3)</code> goes away and a new bracket wraps <code>(1) 2</code>.</p>
+<figure><div class="pair"><div><svg viewBox="0 0 192 192" width="192" height="192" role="img" aria-label="Polygon for 0 ((1) 2 (3)) 4 5">
+<polygon points="61.0,35.4 26.0,96.0 61.0,156.6 131.0,156.6 166.0,96.0 131.0,35.4" fill="rgba(127,127,127,.06)" stroke="#8a877e" stroke-width="1.3"/>
+<polygon points="61.0,35.4 26.0,96.0 61.0,156.6 131.0,156.6 166.0,96.0" fill="#b5451b" fill-opacity=".08" stroke="none"/>
+<polygon points="61.0,35.4 26.0,96.0 61.0,156.6" fill="#1f6fb2" fill-opacity=".08" stroke="none"/>
+<polygon points="61.0,156.6 131.0,156.6 166.0,96.0" fill="#0f6e56" fill-opacity=".08" stroke="none"/>
+<line x1="131.0" y1="35.4" x2="61.0" y2="35.4" stroke="#1d1d1b" stroke-width="3" stroke-linecap="round"/>
+<line x1="61.0" y1="35.4" x2="166.0" y2="96.0" stroke="#b5451b" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="61.0" y1="35.4" x2="61.0" y2="156.6" stroke="#1f6fb2" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="61.0" y1="156.6" x2="166.0" y2="96.0" stroke="#0f6e56" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="61.0" cy="35.4" r="11" fill="hsl(20.000 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="61.0" y="39.9" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">0</text>
+<circle cx="26.0" cy="96.0" r="11" fill="hsl(157.508 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="26.0" y="100.5" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">1</text>
+<circle cx="61.0" cy="156.6" r="11" fill="hsl(295.016 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="61.0" y="161.1" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">2</text>
+<circle cx="131.0" cy="156.6" r="11" fill="hsl(72.524 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="131.0" y="161.1" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">3</text>
+<circle cx="166.0" cy="96.0" r="11" fill="hsl(210.032 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="166.0" y="100.5" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">4</text>
+<circle cx="131.0" cy="35.4" r="11" fill="hsl(347.540 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="131.0" y="39.9" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">5</text>
+</svg><br><code class="fs">0 <b style="color:#b5451b">(</b><b style="color:#1f6fb2">(</b>1<b style="color:#1f6fb2">)</b> 2 <b style="color:#0f6e56">(</b>3<b style="color:#0f6e56">)</b><b style="color:#b5451b">)</b> 4 5</code></div><div class="arrow">&rarr;</div><div><svg viewBox="0 0 192 192" width="192" height="192" role="img" aria-label="Polygon for 0 (((1) 2) 3) 4 5">
+<polygon points="61.0,35.4 26.0,96.0 61.0,156.6 131.0,156.6 166.0,96.0 131.0,35.4" fill="rgba(127,127,127,.06)" stroke="#8a877e" stroke-width="1.3"/>
+<polygon points="61.0,35.4 26.0,96.0 61.0,156.6 131.0,156.6 166.0,96.0" fill="#b5451b" fill-opacity=".08" stroke="none"/>
+<polygon points="61.0,35.4 26.0,96.0 61.0,156.6 131.0,156.6" fill="#8a4fb5" fill-opacity=".08" stroke="none"/>
+<polygon points="61.0,35.4 26.0,96.0 61.0,156.6" fill="#1f6fb2" fill-opacity=".08" stroke="none"/>
+<line x1="131.0" y1="35.4" x2="61.0" y2="35.4" stroke="#1d1d1b" stroke-width="3" stroke-linecap="round"/>
+<line x1="61.0" y1="35.4" x2="166.0" y2="96.0" stroke="#b5451b" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="61.0" y1="35.4" x2="131.0" y2="156.6" stroke="#8a4fb5" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="61.0" y1="35.4" x2="61.0" y2="156.6" stroke="#1f6fb2" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="61.0" cy="35.4" r="11" fill="hsl(20.000 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="61.0" y="39.9" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">0</text>
+<circle cx="26.0" cy="96.0" r="11" fill="hsl(157.508 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="26.0" y="100.5" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">1</text>
+<circle cx="61.0" cy="156.6" r="11" fill="hsl(295.016 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="61.0" y="161.1" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">2</text>
+<circle cx="131.0" cy="156.6" r="11" fill="hsl(72.524 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="131.0" y="161.1" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">3</text>
+<circle cx="166.0" cy="96.0" r="11" fill="hsl(210.032 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="166.0" y="100.5" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">4</text>
+<circle cx="131.0" cy="35.4" r="11" fill="hsl(347.540 62% 80%)" stroke="#55534c" stroke-width="1"/>
+<text x="131.0" y="39.9" text-anchor="middle" font-size="13" font-weight="700" fill="#222" font-family="Helvetica,Arial,sans-serif">5</text>
+</svg><br><code class="fs">0 <b style="color:#b5451b">(</b><b style="color:#8a4fb5">(</b><b style="color:#1f6fb2">(</b>1<b style="color:#1f6fb2">)</b> 2<b style="color:#8a4fb5">)</b> 3<b style="color:#b5451b">)</b> 4 5</code></div></div>
+<figcaption>Flipping the green diagonal from 2 to 4 (left) to the purple one from 0 to 3 (right); the other two diagonals stay. The faces are the same, but the flexagon is a different one.</figcaption></figure>
+
+<h2>Writing and pasting strings</h2>
+<ul>
+<li>Spaces, commas and semicolons all work as separators, so <code>0,((1),2,(3)),4,5</code> is the same flexagon as the hexahexaflexagon above.</li>
+<li>Faces added just to give the strip a better shape (by <b>Fit on one page</b>) are letters instead of numbers: <code>0 (A) 1 2</code>.</li>
+<li>A star after a number, like <code>0 (3*) 1 2</code>, marks a face glued shut: it is part of the paper but not of the flexagon you flex. A glued face has to come off as a corner with one triangle, once any glued faces outside it are gone.</li>
+<li>The face numbers can be any numbers, as long as no two are the same. Copy a string to save a flexagon with its numbers, and paste it back to get the same one.</li>
+<li>The polygon can start anywhere. Starting on a different side gives a different string for the same flexagon, but it flexes the same way.</li>
+<li>The <a href="flexagon-strip.html">strip generator</a> uses an older format of dots and <code>t</code>s, which reads the same tree in a different order. Pasting one of those into the interactive page works too, with the faces numbered in order.</li>
+</ul>
+<p>Bracketings and triangulations are one of the classic pairs counted by the Catalan numbers: a polygon with <i>n</i> corners can be cut into triangles in as many ways as a product of <i>n</i>&nbsp;&minus;&nbsp;1 terms can be bracketed. <a href="madachy.html">Madachy's recipe</a> shows how the same polygon gives the strip to fold.</p>
+</main></body></html>
