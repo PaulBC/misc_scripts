@@ -31,7 +31,7 @@ button{font:inherit;font-size:.95rem;padding:5px 11px;border:1px solid var(--bd)
 button:hover{border-color:var(--ac);color:var(--ac)}
 button:disabled{opacity:.45;cursor:default;border-color:var(--bd);color:var(--fg)}
 input[type=text]{width:100%;box-sizing:border-box;font:.95rem ui-monospace,Menlo,Consolas,monospace;padding:7px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg)}
-.ex{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.ex button{font-size:.82rem;padding:3px 8px}
+.ex{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.ex button{font-size:.82rem;padding:3px 8px}h3 a.about{font-size:.8rem;font-weight:400;color:var(--mut);margin-left:6px;text-transform:none;letter-spacing:0}.ex a{font-size:.82rem;align-self:center;margin-left:auto;color:inherit}
 .err{color:#c0392b;font-size:.88rem;min-height:1.2em}
 .chips{display:flex;gap:6px;align-items:center;font-size:.9rem;color:var(--mut)}
 .chip{display:inline-block;min-width:1.6em;text-align:center;border-radius:6px;padding:0 6px;color:#222;font-weight:600;border:1px solid rgba(0,0,0,.15)}
@@ -68,16 +68,15 @@ pre{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8p
       <svg id="poly" viewBox="0 0 260 260" aria-label="The triangulated polygon of faces"></svg>
     </div>
     <div class="sec">
-      <h3>Flexagon</h3>
+      <h3>Flexagon <a class="about" href="flexagon-format.html" target="_blank" title="What the numbers and brackets mean, with pictures">about the format</a></h3>
       <div style="display:flex;gap:6px"><input type="text" id="rpn" spellcheck="false" autocomplete="off" aria-label="The flexagon as a string" title="The faces in order around the polygon, with brackets for the diagonals. Copy it to save this flexagon; paste one in to load it."><button id="copy" title="Copy the string">Copy</button></div>
       <div class="err" id="err"></div>
+      <div class="ex"><button id="paste" title="Load a flexagon string from the clipboard (or click the field and press Ctrl+V)">Paste</button><button id="renum" title="Number the faces 0, 1, 2, ... in order around the polygon">Renumber</button><a id="stripgen" href="flexagon-strip.html" target="_blank" title="Open this flexagon in the strip generator, as its dot-and-t string">Strip generator&nbsp;&#8599;</a></div>
       <div class="ex">
-        <button data-r="..t" title="Three faces">tri</button>
-        <button data-r="..t..tt.t" title="Six faces, from a straight strip">hexahexa</button>
-        <button data-r=".....t.tt.tt.tt" title="Ten faces">flx1</button>
-        <button data-r="...t..ttt" title="Six faces">flx2</button>
+        <button data-r="..t" title="Three faces">Example 1</button>
+        <button data-r="..t..tt.t" title="Six faces, the hexahexaflexagon">Example 2</button>
+        <button data-r=".....t.tt.tt.tt" title="Ten faces">Example 3</button>
       </div>
-      <div class="ex"><button id="renum" title="Number the faces 0, 1, 2, ... in order around the polygon">Renumber</button></div>
     </div>
     <div class="sec">
       <h3>Look</h3>
@@ -87,13 +86,13 @@ pre{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8p
 </div>
 <details class="more"><summary>Table</summary><pre id="tab"></pre></details>
 <details class="more" id="stripbox"><summary>Strip to print</summary>
-  <p style="color:var(--mut);margin:8px 0 0">The same strip as the <a href="flexagon-strip.html" style="color:inherit">strip generator</a> makes, 40&nbsp;mm triangles on Letter paper. <button id="dpdf">Download PDF</button> <a id="stripgen" href="flexagon-strip.html" style="color:inherit;font-size:.9rem" title="Open this strip in the strip generator, for other paper sizes and layouts (faces numbered in order around the polygon)">Open in the strip generator</a></p>
+  <p style="color:var(--mut);margin:8px 0 0">The same strip as the <a href="flexagon-strip.html" style="color:inherit">strip generator</a> makes, 40&nbsp;mm triangles on Letter paper. <button id="dpdf">Download PDF</button></p>
   <div class="pages" id="pages"></div>
 </details>
 <details class="more how"><summary>How it works</summary>
 <p>A hexaflexagon with n faces is a strip of 3n paper triangles, folded into six stacks ("pats") around the center. The faces are the corners of a polygon cut into triangles, and the tree string describes that cutting. In any position you see two faces, front and back, and they are always the two ends of an edge of the polygon. A pinch flex brings out the third face of a triangle on that edge, so it moves the highlighted edge to another edge of that triangle. The two sets of alternate corners flex into the two triangles on either side of the edge. When the edge is on the outside of the polygon, there is no triangle on one side, and the flexagon will not open there.</p>
 <p>Every pinch can be undone by the same kind of pinch done from the back, at the other three corners: on paper you push the centre the other way. So from any position there are up to four flexes, one from the front and one from the back into each triangle on the current edge. The dashed edges on the polygon show where they lead, red for a pinch from the front and blue for one from the back.</p>
-<p>Where a pinch will not open, the edge you are looking at is on the outside of the polygon. Forcing the pinch anyway unfolds a new face: on paper it means splitting the triangles there and gluing in new ones, and on the polygon it adds a triangle outside that edge, with the new face as its far corner. The new face gets the next number, so the faces you already know keep theirs. The string under Flexagon lists the faces in order around the polygon, with a bracket around each run of faces cut off by a diagonal: the three-face flexagon is <code>0 1 2</code>, and after unfolding face 3 on the edge from 0 to 1 it is <code>0 (3) 1 2</code>. Copy it to save the flexagon and paste it back to rebuild it, numbers and all (the strip generator's dot-and-t strings can be pasted too). Renumber numbers the faces 0, 1, 2, &hellip; around the polygon. The table and the printed strip use the same numbers.</p>
+<p>Where a pinch will not open, the edge you are looking at is on the outside of the polygon. Forcing the pinch anyway unfolds a new face: on paper it means splitting the triangles there and gluing in new ones, and on the polygon it adds a triangle outside that edge, with the new face as its far corner. The new face gets the next number, so the faces you already know keep theirs. The string under Flexagon lists the faces in order around the polygon, with a bracket around each run of faces cut off by a diagonal: the three-face flexagon is <code>0 1 2</code>, and after unfolding face 3 on the edge from 0 to 1 it is <code>0 (3) 1 2</code>. Copy it to save the flexagon and paste it back to rebuild it, numbers and all (the strip generator's dot-and-t strings can be pasted too). Renumber numbers the faces 0, 1, 2, &hellip; around the polygon. <a href="flexagon-format.html">More about the format</a>, with pictures. The table and the printed strip use the same numbers.</p>
 <p>The animation treats the six visible triangles as rigid paper meeting at the center. In a pinch from the front, the three radial lines at the pinched corners fold away from you until they meet, while the other three follow so that each triangle keeps its 60&deg; angle at the center (one equation ties the two tilts together). The back faces fold together inside, so all you see is the face on top, squeezing into a three-armed star. It closes completely and carries on through, opening like a flower from the middle: the face that was folded inside comes out as the new front. The pinched corners are always where the top layers are not hinged together, so that is where the paper can open. Add <code>?speed=2</code> to the address to make flexes twice as fast, or <code>?speed=0.5</code> for half as fast.</p>
 <p>The strip, the table and the face polygon are Joseph Madachy's construction from <i>Mathematics on Vacation</i> (1966); <a href="madachy.html" style="color:inherit">Madachy's flexagon recipe</a> explains it step by step.</p>
 <p>The paper is modeled with Scott Sherman's pat notation: each pat is a nested stack of leaves, and the pinch flex is his rewrite rule. The flexagon is built by flexing, starting from a ring of six triangles with two faces and forcing a flex wherever a new face is needed. The strip that comes out is checked to be the same as the one the strip generator makes. Each visible triangle is placed by following the hinges around the strip, which fixes which paper corner is at the center and which way its number faces. Neighboring triangles are joined by a crease when they are hinged together, and separated by a slit when they are not.</p>
@@ -1199,6 +1198,9 @@ $('copy').onclick = () => { const v = $('rpn').value, ok = () => { $('copy').tex
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, () => { $('rpn').select(); document.execCommand('copy'); ok(); });
   else { $('rpn').select(); document.execCommand('copy'); ok(); } };
 $('renum').onclick = renumber;
+$('paste').onclick = () => {
+  const fail = () => { $('err').textContent = 'The browser would not hand over the clipboard here. Click the field and press Ctrl+V (Cmd+V on a Mac).'; $('rpn').focus(); };
+  if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(s => { $('err').textContent = ''; load(s); }, fail); else fail(); };
 document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const err = build(b.dataset.r); if (err) $('err').textContent = err; });
 $('stripbox').addEventListener('toggle', drawStrip);
 $('dpdf').onclick = () => { if (G.pages) { const b = makePDF(G.pages.prims, G.pages.PW, G.pages.PH), a = document.createElement('a');
