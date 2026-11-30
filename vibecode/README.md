@@ -12,7 +12,7 @@ Single-file pages served by GitHub Pages. `index.html` is the landing page that 
 | `hex-truchet.html` | Hex Truchet Loops, the older explorer for single-loop hex Truchet patterns (kept alongside Hex Connect). |
 | `gray-scott-explorer.html` | Interactive Gray-Scott reaction-diffusion explorer. |
 | `madachy.html` | Madachy's flexagon recipe: a short illustrated write-up of the 1966 method for turning a triangulated polygon into a flexagon strip, which the strip generator implements. |
-| `flexagon.html` | Interactive Flexagon: flex a paper hexaflexagon on screen, with a map of its faces; where a pinch won't open, unfold a new face. Uses Scott Sherman's pat notation for the paper. |
+| `flexagon.html` | Interactive Flexagon: flex a paper hexaflexagon on screen, with a map of its faces; where a pinch won't open, unfold a new face, or flip a diagonal to change the structure. Uses Scott Sherman's pat notation for the paper. |
 | `flexagon-format.html` | The flexagon string format: how the interactive flexagon's strings of numbers and brackets describe a triangulated polygon, with pictures. |
 | `flexagon-strip.html` | Flexagon strip generator: turns an RPN tree string into a printable hexaflexagon strip, laid out on Letter or A4 pages. A port of the 1990 C programs in [`../flexagon.shar`](../flexagon.shar). |
 

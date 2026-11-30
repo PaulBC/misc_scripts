@@ -57,6 +57,7 @@ pre{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8p
     <div class="pop" id="confirm" hidden><span id="cmsg"></span><button class="yes" id="cyes" title="Force the flex and unfold the new face">Unfold</button><button id="cno">Cancel</button></div>
     <div class="under">
       <button id="turn" title="Turn the flexagon over, to see the other face">Turn over</button>
+      <button id="flip">Flip diagonal</button>
       <button id="undo" title="Undo the last flex or turn">Undo</button>
       <span id="status"></span>
     </div>
@@ -92,7 +93,7 @@ pre{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8p
 <details class="more how"><summary>How it works</summary>
 <p>A hexaflexagon with n faces is a strip of 3n paper triangles, folded into six stacks ("pats") around the center. The faces are the corners of a polygon cut into triangles, and the tree string describes that cutting. In any position you see two faces, front and back, and they are always the two ends of an edge of the polygon. A pinch flex brings out the third face of a triangle on that edge, so it moves the highlighted edge to another edge of that triangle. The two sets of alternate corners flex into the two triangles on either side of the edge. When the edge is on the outside of the polygon, there is no triangle on one side, and the flexagon will not open there.</p>
 <p>Every pinch can be undone by the same kind of pinch done from the back, at the other three corners: on paper you push the centre the other way. So from any position there are up to four flexes, one from the front and one from the back into each triangle on the current edge. The dashed edges on the polygon show where they lead, red for a pinch from the front and blue for one from the back.</p>
-<p>Where a pinch will not open, the edge you are looking at is on the outside of the polygon. Forcing the pinch anyway unfolds a new face: on paper it means splitting the triangles there and gluing in new ones, and on the polygon it adds a triangle outside that edge, with the new face as its far corner. The new face gets the next number, so the faces you already know keep theirs. The string under Flexagon lists the faces in order around the polygon, with a bracket around each run of faces cut off by a diagonal: the three-face flexagon is <code>0 1 2</code>, and after unfolding face 3 on the edge from 0 to 1 it is <code>0 (3) 1 2</code>. Copy it to save the flexagon and paste it back to rebuild it, numbers and all (the strip generator's dot-and-t strings can be pasted too). Renumber numbers the faces 0, 1, 2, &hellip; around the polygon. <a href="flexagon-format.html">More about the format</a>, with pictures. The table and the printed strip use the same numbers.</p>
+<p>Where a pinch will not open, the edge you are looking at is on the outside of the polygon. Forcing the pinch anyway unfolds a new face: on paper it means splitting the triangles there and gluing in new ones, and on the polygon it adds a triangle outside that edge, with the new face as its far corner. The new face gets the next number, so the faces you already know keep theirs. Flip diagonal does something no paper flexagon can: when the edge you are looking at is a diagonal, it has a triangle on each side, and the flip swaps it for the other diagonal of the four-sided piece they make. The faces keep their numbers, but the structure changes, so it is a different flexagon with a different strip, and you are left looking at the two faces at the ends of the new diagonal. The string under Flexagon lists the faces in order around the polygon, with a bracket around each run of faces cut off by a diagonal: the three-face flexagon is <code>0 1 2</code>, and after unfolding face 3 on the edge from 0 to 1 it is <code>0 (3) 1 2</code>. Copy it to save the flexagon and paste it back to rebuild it, numbers and all (the strip generator's dot-and-t strings can be pasted too). Renumber numbers the faces 0, 1, 2, &hellip; around the polygon. <a href="flexagon-format.html">More about the format</a>, with pictures. The table and the printed strip use the same numbers.</p>
 <p>The animation treats the six visible triangles as rigid paper meeting at the center. In a pinch from the front, the three radial lines at the pinched corners fold away from you until they meet, while the other three follow so that each triangle keeps its 60&deg; angle at the center (one equation ties the two tilts together). The back faces fold together inside, so all you see is the face on top, squeezing into a three-armed star. It closes completely and carries on through, opening like a flower from the middle: the face that was folded inside comes out as the new front. The pinched corners are always where the top layers are not hinged together, so that is where the paper can open. Add <code>?speed=2</code> to the address to make flexes twice as fast, or <code>?speed=0.5</code> for half as fast.</p>
 <p>The strip, the table and the face polygon are Joseph Madachy's construction from <i>Mathematics on Vacation</i> (1966); <a href="madachy.html" style="color:inherit">Madachy's flexagon recipe</a> explains it step by step.</p>
 <p>The paper is modeled with Scott Sherman's pat notation: each pat is a nested stack of leaves, and the pinch flex is his rewrite rule. The flexagon is built by flexing, starting from a ring of six triangles with two faces and forcing a flex wherever a new face is needed. The strip that comes out is checked to be the same as the one the strip generator makes. Each visible triangle is placed by following the hinges around the strip, which fixes which paper corner is at the center and which way its number faces. Neighboring triangles are joined by a crease when they are hinged together, and separated by a slit when they are not.</p>
@@ -916,8 +917,16 @@ function drawPoly() {
   const edges = new Set();
   for (const t of G.tris) for (const [p, q] of [[t[0], t[1]], [t[1], t[2]], [t[2], t[0]]]) edges.add(edgeKey(p, q));
   for (let i = 0; i < n; i++) edges.add(edgeKey(O[i], O[(i + 1) % n]));
+  if (flipSwing) edges.delete(edgeKey(...flipSwing.to));
   for (const k of edges) { const [p, q] = k.split('-').map(Number), [a, b] = [V(p), V(q)];
     el('line', { x1: fx(a[0]), y1: fx(a[1]), x2: fx(b[0]), y2: fx(b[1]), stroke: 'currentColor', 'stroke-opacity': 0.45, 'stroke-width': 1 }, svg); }
+  // flipping a diagonal: the new one previewed, or the old one swinging over to it
+  if (flipSwing) { const { from, to, t } = flipSwing, [a0, b0, a1, b1] = [...from, ...to].map(V), L = (p, q) => p + (q - p) * t;
+    el('line', { x1: fx(L(a0[0], a1[0])), y1: fx(L(a0[1], a1[1])), x2: fx(L(b0[0], b1[0])), y2: fx(L(b0[1], b1[1])), stroke: '#7a4fb0', 'stroke-width': 3, 'stroke-linecap': 'round' }, svg); }
+  const FI = flipHover && !animating ? flipInfo() : null;
+  if (FI) { const [a, b, c, d] = [FI.fr, FI.bk, FI.x, FI.y].map(V);
+    el('line', { x1: fx(a[0]), y1: fx(a[1]), x2: fx(b[0]), y2: fx(b[1]), stroke: '#7a4fb0', 'stroke-width': 3, 'stroke-opacity': 0.35, 'stroke-linecap': 'round' }, svg);
+    el('line', { x1: fx(c[0]), y1: fx(c[1]), x2: fx(d[0]), y2: fx(d[1]), stroke: '#7a4fb0', 'stroke-width': 3, 'stroke-dasharray': '6 4', 'stroke-linecap': 'round' }, svg); }
   // a face waiting to be unfolded: shown only while pointing at corners where the pinch will not open
   if (hover && !hover.result.ok) {
     const [a, b] = [V(fr), V(bk)], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, len = Math.hypot(mx - C, my - C) || 1;
@@ -991,6 +1000,59 @@ function extendAt(parity) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !$('anim').checked) { redraw(); return; }
   animating = true; drawPoly(); status();
   animatePinch(vis0, sides(G.f), parity, 'front', () => { animating = false; redraw(); });
+}
+
+// ---- flipping a diagonal: something paper can't do.  The diagonal you're on (front and back faces) has a
+// triangle on each side; swap it for the other diagonal of their quadrilateral.  The face numbers stay, the
+// flexagon is rebuilt with the new structure, and you end up on the new diagonal.
+let flipHover = false, flipSwing = null;
+function flipInfo() {
+  if (!G) return null;
+  const fr = G.map.get(G.f.front()[0]), bk = G.map.get(G.f.back()[0]);
+  const two = G.tris.filter(t => t.includes(fr) && t.includes(bk));
+  if (two.length !== 2) return null;
+  const [x, y] = two.map(t => t.find(v => v !== fr && v !== bk));
+  return { fr, bk, x, y };
+}
+function flipDiagonal() {
+  if (animating || pending) return;
+  const F = flipInfo(); if (!F) return;
+  const { fr, bk, x, y } = F;
+  const tris = G.tris.filter(t => !(t.includes(fr) && t.includes(bk))).concat([[x, y, fr], [x, y, bk]]);
+  const g = makeG(triRPN(G.order, tris), G.order.slice()); if (g.err) { $('status').textContent = g.err; return; }
+  // find the new flexagon showing the new diagonal, the far corner of the front's side in front if it can
+  const want = [[x, y], [y, x]], q = [g.f.clone()], seen = new Set([key(g.f.st)]); let found = null;
+  for (let qi = 0; qi < q.length; qi++) {
+    const h = q[qi], a = g.map.get(h.front()[0]), b = g.map.get(h.back()[0]);
+    if (a === want[0][0] && b === want[0][1]) { found = h; break; }
+    if (!found && a === want[1][0] && b === want[1][1]) found = h;
+    for (const op of 'RTP') {
+      const k = h.clone();
+      if (op === 'R') k.rotate(); else if (op === 'T') k.turnOver(); else if (k.pinch() !== 'flexed') continue;
+      const s = key(k.st); if (!seen.has(s)) { seen.add(s); q.push(k); }
+    }
+  }
+  if (!found) { $('status').textContent = 'Could not flip here.'; return; }
+  hist.push({ snap: snapshot(), f: G.f });
+  const oldHex = $('hex').innerHTML;
+  hover = null; polyHover = null; flipHover = false;
+  G.f = g.f; G.f.st = found.st; G.map = g.map; G.tris = g.tris;
+  refreshStrip(); showString();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !$('anim').checked) { redraw(); return; }
+  // the old diagonal swings over to the new one while the hexagon fades across
+  drawHex(); animating = true;
+  const hx = $('hex'), nw = el('g', {}); while (hx.firstChild) nw.appendChild(hx.firstChild); hx.appendChild(nw);
+  const ov = el('g', {}, hx); ov.innerHTML = oldHex;
+  const ramp = (u, a, b) => Math.min(1, Math.max(0, (u - a) / (b - a)));
+  const my = ++animId, T = 900 * SPEED, t0 = performance.now();
+  const step = now => {
+    if (my !== animId) return;
+    const u = Math.min(1, (now - t0) / T), e = u * u * (3 - 2 * u);
+    ov.setAttribute('opacity', 1 - ramp(e, 0, 0.6)); nw.setAttribute('opacity', ramp(e, 0.4, 1));
+    flipSwing = { from: [fr, bk], to: [x, y], t: e }; drawPoly();
+    if (u < 1) requestAnimationFrame(step); else { flipSwing = null; ov.remove(); animating = false; redraw(); }
+  };
+  status(); requestAnimationFrame(step);
 }
 
 // ---- the string: the tree, plus the face numbers around the polygon when they are not just 0, 1, 2, ...
@@ -1110,10 +1172,19 @@ function status() {
   else if (polyHover) $('status').textContent = `Pinch at the marked corners from the ${polyHover.dir}${polyHover.dir === 'back' ? ' (push the centre the other way)' : ''}: ${polyHover.front} in front, ${polyHover.back} behind.`;
   else if (hover) $('status').textContent = hover.result.ok ? `Pinch here: shows ${hover.result.front} in front, ${hover.result.back} behind.` : `It will not open at these corners: ${G.map.get(G.f.front()[0])} and ${G.map.get(G.f.back()[0])} are on the outside of the polygon. Click to unfold a new face, ${nextLabel()}, between them.`;
   else $('status').textContent = matchMedia('(hover: hover)').matches ? 'Point at a corner to see what a pinch there does, or click a dashed edge of the polygon to flex there.' : 'Tap a corner to pinch there, or a dashed edge of the polygon to flex there.';
+  const F = flipInfo();
+  if (flipHover && F && !animating) $('status').textContent = `Flip the diagonal from ${F.fr}–${F.bk} to ${F.x}–${F.y}. That makes a different flexagon, with the same faces.`;
   $('undo').disabled = !hist.length;
+  $('flip').disabled = !F || animating;
+  $('flip').title = F ? `Swap the diagonal ${F.fr}–${F.bk} for ${F.x}–${F.y}, changing the flexagon's structure (not something paper can do)` : 'Flex to a diagonal of the polygon first: on a side there is nothing to flip';
 }
 function redraw() { drawHex(); drawPoly(); status(); }
 
+function makeG(rpn, order) {
+  const g = grow(rpn); if (g.err) return g;
+  return { f: g.f, map: new Map([...g.map].map(([face, c]) => [face, order[c]])), order,
+           tris: g.P.list.filter(e => e.mid !== -1).map(e => [e.first, e.mid, e.last].map(c => order[c])) };
+}
 function build(src) {
   src = (src ?? '').trim();
   let rpn, order;
@@ -1128,9 +1199,8 @@ function build(src) {
     order = q.order; rpn = triRPN(order, q.tris);
   }
   if (order.length > MAXF) return `This page makes at most ${MAXF} faces.`;
-  const g = grow(rpn); if (g.err) return g.err;
-  G = { f: g.f, map: new Map([...g.map].map(([face, c]) => [face, order[c]])), order,
-        tris: g.P.list.filter(e => e.mid !== -1).map(e => [e.first, e.mid, e.last].map(c => order[c])) };
+  const g = makeG(rpn, order); if (g.err) return g.err;
+  G = g;
   hist = []; hover = null; polyHover = null; animId++; animating = false; pending = null; $('confirm').hidden = true;
   refreshStrip();
   if (!WT) return 'Strip mismatch.';
@@ -1186,7 +1256,10 @@ $('cno').onclick = closeConfirm;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && pending) closeConfirm(); });
 $('turn').onclick = () => { const h = G.f.clone(); h.turnOver(); commit(h, { type: 'turn' }); };
 $('undo').onclick = () => { if (pending) closeConfirm(); if (!hist.length) return; const e = hist.pop(); hover = null; polyHover = null;
-  if (e.snap) { restore(e.snap); showString(); } else G.f.st = e; redraw(); };
+  if (e.snap) { if (e.f) G.f = e.f; restore(e.snap); showString(); } else G.f.st = e; redraw(); };
+$('flip').onclick = flipDiagonal;
+$('flip').addEventListener('pointerenter', () => { if (!animating && !pending && flipInfo()) { flipHover = true; drawPoly(); status(); } });
+$('flip').addEventListener('pointerleave', () => { if (flipHover) { flipHover = false; drawPoly(); status(); } });
 $('color').onchange = () => { showColor = $('color').checked; redraw(); };
 // the string field takes copy and paste, but not typing
 // (a paste or drop replaces the whole string, whatever was selected)
