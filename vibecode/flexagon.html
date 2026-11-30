@@ -21,6 +21,7 @@ h1{font-size:1.5rem;margin:0}
 .ctl button{width:100%}
 .pop{position:absolute;z-index:5;background:var(--card);border:1px solid var(--bd);border-radius:8px;box-shadow:0 3px 12px rgba(0,0,0,.18);padding:6px 8px;font-size:.88rem;display:flex;gap:6px;align-items:center;white-space:nowrap;transform:translate(-50%,10px)}
 .pop[hidden]{display:none}
+#fconf{white-space:normal;width:330px;flex-wrap:wrap}
 .pop button{font-size:.85rem;padding:2px 9px}
 .pop .yes{background:#1f6fb2;border-color:#1f6fb2;color:#fff}
 #hex{display:block;width:100%;max-width:calc((100vh - 170px) * 460 / 520);min-width:260px;margin:0 auto;height:auto;touch-action:manipulation;cursor:default}
@@ -41,7 +42,7 @@ input[type=text]{width:100%;box-sizing:border-box;font:.95rem ui-monospace,Menlo
 .chips{display:flex;gap:6px;align-items:center;font-size:.9rem;color:var(--mut)}
 .chip{display:inline-block;min-width:1.6em;text-align:center;border-radius:6px;padding:0 6px;color:#222;font-weight:600;border:1px solid rgba(0,0,0,.15)}
 label{font-size:.92rem;cursor:pointer}
-details.more{margin:0;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px}
+details.more{position:relative;margin:0;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px}
 details.more summary{cursor:pointer;font-weight:600}
 pre{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;overflow-x:auto;margin:8px 0 0;max-height:260px}
 .pages{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
@@ -95,7 +96,8 @@ pre{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8p
 <div class="mores">
 <details class="more" id="stripbox"><summary>Strip to print</summary>
   <p style="color:var(--mut);margin:8px 0 0">The same strip as the <a href="flexagon-strip.html" style="color:inherit">strip generator</a> makes, 40&nbsp;mm triangles on Letter paper. <button id="dpdf">Download PDF</button></p>
-  <p class="fitrow"><button id="fit" title="Unfold the fewest new faces (up to four) so the strip prints in one piece on one page">Fit on one page</button> <span id="fitmsg"></span></p>
+  <p class="fitrow"><button id="fit" title="Add the fewest new faces (up to four), lettered A, B, ..., so the strip prints in one piece on one page">Fit on one page</button> <span id="fitmsg"></span></p>
+  <div class="pop" id="fconf" hidden><span id="fmsg"></span><button class="yes" id="fyes">Add</button><button id="fno">Cancel</button></div>
   <div class="pages" id="pages"></div>
   <h4 class="howh">Making it</h4>
   <ol class="howto" id="howto"></ol>
@@ -104,7 +106,7 @@ pre{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8p
 <details class="more how"><summary>How it works</summary>
 <p>A hexaflexagon with n faces is a strip of 3n paper triangles, folded into six stacks ("pats") around the center. The faces are the corners of a polygon cut into triangles, and the tree string describes that cutting. In any position you see two faces, front and back, and they are always the two ends of an edge of the polygon. A pinch flex brings out the third face of a triangle on that edge, so it moves the highlighted edge to another edge of that triangle. The two sets of alternate corners flex into the two triangles on either side of the edge. When the edge is on the outside of the polygon, there is no triangle on one side, and the flexagon will not open there.</p>
 <p>Every pinch can be undone by the same kind of pinch done from the back, at the other three corners: on paper you push the centre the other way. So from any position there are up to four flexes, one from the front and one from the back into each triangle on the current edge. The dashed edges on the polygon show where they lead, red for a pinch from the front and blue for one from the back.</p>
-<p>Where a pinch will not open, the edge you are looking at is on the outside of the polygon. Forcing the pinch anyway unfolds a new face: on paper it means splitting the triangles there and gluing in new ones, and on the polygon it adds a triangle outside that edge, with the new face as its far corner. The new face gets the next number, so the faces you already know keep theirs. Flip diagonal does something no paper flexagon can: when the edge you are looking at is a diagonal, it has a triangle on each side, and the flip swaps it for the other diagonal of the four-sided piece they make. The faces keep their numbers, but the structure changes, so it is a different flexagon with a different strip, and you are left looking at the two faces at the ends of the new diagonal. Clicking a corner of the polygon that has only one triangle glues that face shut: it leaves the flexagon, but not the paper. On the strip its triangles carry orange numbers, and you glue them together in pairs before folding, after which the paper flexes exactly like the smaller flexagon. (This was checked with the paper model for every flexagon up to 10 faces.) Glued faces are marked with a star in the string, like <code>0 (3*) 1 2</code>. <b>Fit on one page</b>, under Strip to print, looks for the fewest new faces (up to four) to unfold so the strip prints in one piece on one page; it nearly always leaves an odd number of faces, since those strips fold back on themselves. Unfold them, then glue shut any you don't want. The string under Flexagon lists the faces in order around the polygon, with a bracket around each run of faces cut off by a diagonal: the three-face flexagon is <code>0 1 2</code>, and after unfolding face 3 on the edge from 0 to 1 it is <code>0 (3) 1 2</code>. Copy it to save the flexagon and paste it back to rebuild it, numbers and all (the strip generator's dot-and-t strings can be pasted too). Renumber numbers the faces 0, 1, 2, &hellip; around the polygon. <a href="flexagon-format.html">More about the format</a>, with pictures. The table and the printed strip use the same numbers.</p>
+<p>Where a pinch will not open, the edge you are looking at is on the outside of the polygon. Forcing the pinch anyway unfolds a new face: on paper it means splitting the triangles there and gluing in new ones, and on the polygon it adds a triangle outside that edge, with the new face as its far corner. The new face gets the next number, so the faces you already know keep theirs. Flip diagonal does something no paper flexagon can: when the edge you are looking at is a diagonal, it has a triangle on each side, and the flip swaps it for the other diagonal of the four-sided piece they make. The faces keep their numbers, but the structure changes, so it is a different flexagon with a different strip, and you are left looking at the two faces at the ends of the new diagonal. Clicking a corner of the polygon that has only one triangle glues that face shut: it leaves the flexagon, but not the paper. On the strip its triangles carry orange numbers, and you glue them together in pairs before folding, after which the paper flexes exactly like the smaller flexagon. (This was checked with the paper model for every flexagon up to 10 faces.) Glued faces are marked with a star in the string, like <code>0 (3*) 1 2</code>. <b>Fit on one page</b>, under Strip to print, looks for the fewest new faces (up to four) to add so the strip prints in one piece on one page; it nearly always leaves an odd number of faces, since those strips fold back on themselves. Faces added for the shape are lettered A, B, C, &hellip; instead of numbered, but otherwise they are ordinary faces: you can flex to them, or glue them shut. The string under Flexagon lists the faces in order around the polygon, with a bracket around each run of faces cut off by a diagonal: the three-face flexagon is <code>0 1 2</code>, and after unfolding face 3 on the edge from 0 to 1 it is <code>0 (3) 1 2</code>. Copy it to save the flexagon and paste it back to rebuild it, numbers and all (the strip generator's dot-and-t strings can be pasted too). Renumber numbers the faces 0, 1, 2, &hellip; around the polygon. <a href="flexagon-format.html">More about the format</a>, with pictures. The table and the printed strip use the same numbers.</p>
 <p>The animation treats the six visible triangles as rigid paper meeting at the center. In a pinch from the front, the three radial lines at the pinched corners fold away from you until they meet, while the other three follow so that each triangle keeps its 60&deg; angle at the center (one equation ties the two tilts together). The back faces fold together inside, so all you see is the face on top, squeezing into a three-armed star. It closes completely and carries on through, opening like a flower from the middle: the face that was folded inside comes out as the new front. The pinched corners are always where the top layers are not hinged together, so that is where the paper can open. Add <code>?speed=2</code> to the address to make flexes twice as fast, or <code>?speed=0.5</code> for half as fast.</p>
 <p>The strip, the table and the face polygon are Joseph Madachy's construction from <i>Mathematics on Vacation</i> (1966); <a href="madachy.html" style="color:inherit">Madachy's flexagon recipe</a> explains it step by step.</p>
 <p>The paper is modeled with Scott Sherman's pat notation: each pat is a nested stack of leaves, and the pinch flex is his rewrite rule. The flexagon is built by flexing, starting from a ring of six triangles with two faces and forcing a flex wherever a new face is needed. The strip that comes out is checked to be the same as the one the strip generator makes. Each visible triangle is placed by following the hinges around the strip, which fixes which paper corner is at the center and which way its number faces. Neighboring triangles are joined by a crease when they are hinged together, and separated by a slit when they are not.</p>
@@ -560,6 +562,11 @@ const CX = 300, CY = 272, RAD = 228;
 const rim = k => { const a = Math.PI / 2 - k * Math.PI / 3; return [CX + RAD * Math.cos(a), CY - RAD * Math.sin(a)]; };
 const hexPt = s => s === 'O' ? [CX, CY] : rim(+s.slice(1));
 const stripPt = s => { const [x, y] = s.split(',').map(Number); return [x + y / 2, -y * Math.sqrt(3) / 2]; };
+// faces added just for the strip's shape get letters (A, B, ... AA, ...); inside they are numbers from 1000 on
+const SHAPE = 1000, isShape = v => v >= SHAPE;
+const letterOf = k => (k >= 26 ? letterOf(Math.floor(k / 26) - 1) : '') + String.fromCharCode(65 + k % 26);
+const letterIndex = s => [...s].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+const LB = v => isShape(v) ? letterOf(v - SHAPE) : String(v);
 const faceColor = v => `hsl(${(v * 137.508 + 20) % 360} 62% 80%)`;
 const faceInk = v => `hsl(${(v * 137.508 + 20) % 360} 45% 26%)`;
 const fx = n => +n.toFixed(2);
@@ -675,7 +682,7 @@ function sectorArt(parent, v, mirror) {
   el('polygon', { points: ptsStr(tri), fill: showColor ? faceColor(v.face) : '#fbfaf5', stroke: 'rgba(0,0,0,.28)', 'stroke-width': 0.8, 'stroke-linejoin': 'round' }, g);
   const { cx, cy, ang } = numberPlace(v);
   const t = el('text', { x: 0, y: 0, 'font-size': 30, 'font-weight': 600, 'text-anchor': 'middle', 'font-family': 'Helvetica,Arial,sans-serif', fill: showColor ? faceInk(v.face) : '#2b2925', transform: `translate(${fx(cx)} ${fx(cy)}) rotate(${fx(ang)}) translate(0 10.5)` }, g);
-  t.textContent = v.face;
+  t.textContent = LB(v.face);
   return g;
 }
 function animatePinch(S0, S1, axisPar, dir, done) {
@@ -836,7 +843,7 @@ function animateTurn(vis0, vis1, done) {
       el('polygon', { points: ptsStr(tri), fill: showColor ? faceColor(v.face) : '#fbfaf5', stroke: 'rgba(0,0,0,.25)', 'stroke-width': 0.8 }, g);
       const { cx, cy, ang } = numberPlace(v);
       const t = el('text', { x: 0, y: 0, 'font-size': 30, 'font-weight': 600, 'text-anchor': 'middle', 'font-family': 'Helvetica,Arial,sans-serif', fill: showColor ? faceInk(v.face) : '#2b2925', transform: `translate(${fx(cx)} ${fx(cy)}) rotate(${fx(ang)}) translate(0 10.5)` }, g);
-      t.textContent = v.face; }
+      t.textContent = LB(v.face); }
     const sh = el('polygon', { points: ptsStr([0, 1, 2, 3, 4, 5].map(rim)), fill: '#000', 'fill-opacity': 0 }, g); return { g, sh }; };
   let cur = make(vis0), second = false; const id = animId;
   const step = now => {
@@ -899,7 +906,7 @@ function drawHex() {
   for (const v of vis) {
     const { cx, cy, ang } = numberPlace(v);
     const t = el('text', { x: 0, y: 0, 'font-size': 30, fill: showColor ? faceInk(v.face) : '#2b2925', transform: `translate(${fx(cx)} ${fx(cy)}) rotate(${fx(ang)}) translate(0 10.5)` }, nums);
-    t.textContent = v.face;
+    t.textContent = LB(v.face);
   }
   // corner markers while hovering
   if (polyHover) {
@@ -957,7 +964,7 @@ function drawPoly() {
     const vis = el('line', { x1: fx(a[0]), y1: fx(a[1]), x2: fx(b[0]), y2: fx(b[1]), stroke: back ? '#1f6fb2' : '#b5451b', 'stroke-width': on ? 4 : 2.6, 'stroke-opacity': on ? 1 : 0.75, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' }, svg);
     const lit = v => { vis.setAttribute('stroke-width', v ? 4 : 2.6); vis.setAttribute('stroke-opacity', v ? 1 : 0.75); };
     const hit = el('line', { x1: fx(a[0]), y1: fx(a[1]), x2: fx(b[0]), y2: fx(b[1]), stroke: 'transparent', 'stroke-width': 16, 'stroke-linecap': 'round', style: 'cursor:pointer' }, svg);
-    el('title', {}, hit).textContent = `Flex to ${mv.front} in front, ${mv.back} behind (pinch from the ${mv.dir})`;
+    el('title', {}, hit).textContent = `Flex to ${LB(mv.front)} in front, ${LB(mv.back)} behind (pinch from the ${mv.dir})`;
     hit.addEventListener('pointerenter', () => { polyHover = mv; hover = null; lit(true); drawHex(); status(); });
     hit.addEventListener('pointerleave', () => { lit(false); if (polyHover === mv) { polyHover = null; drawHex(); status(); } });
     hit.addEventListener('click', () => commit(mv.h, { type: 'pinch', axis: mv.corners, dir: mv.dir }));
@@ -970,22 +977,24 @@ function drawPoly() {
     const [x, y] = V(v), on = v === fr || v === bk;
     el('circle', { cx: fx(x), cy: fx(y), r: on ? 12 : 10, fill: faceColor(v), stroke: on ? '#b5451b' : 'rgba(0,0,0,.3)', 'stroke-width': on ? 2.5 : 1, 'stroke-dasharray': v === bk ? '3 2' : '' }, svg);
     const t = el('text', { x: fx(x), y: fx(y + 4.5), 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 600, fill: '#222', 'font-family': 'Helvetica,Arial,sans-serif' }, svg);
-    t.textContent = v;
+    t.textContent = LB(v);
     if (canGlue(v) && !animating) {      // an ear: click to glue it shut
       const hit = el('circle', { cx: fx(x), cy: fx(y), r: 13, fill: 'transparent', style: 'cursor:pointer' }, svg);
       el('title', {}, hit).textContent = `Glue face ${v} shut`;
       hit.addEventListener('click', e => { e.stopPropagation(); openGlue(v, hit); });
     }
   }
-  $('gluedline').textContent = G.glue.length ? 'Glued shut: ' + G.glue.map(g => g.z).join(', ') : '';
-  $('cf').textContent = fr; $('cf').style.background = faceColor(fr);
-  $('cb').textContent = bk; $('cb').style.background = faceColor(bk);
+  $('gluedline').textContent = G.glue.length ? 'Glued shut: ' + G.glue.map(g => LB(g.z)).join(', ') : '';
+  $('cf').textContent = LB(fr); $('cf').style.background = faceColor(fr);
+  $('cb').textContent = LB(bk); $('cb').style.background = faceColor(bk);
 }
 
 // ---- unfolding a new face: the pinch that will not open, forced.  The new face gets the next number,
 // and sits between the two faces you can see, on the outside of the polygon.
 const MAXF = 30;
-const nextLabel = () => Math.max(...G.order, ...G.glue.map(g => g.z)) + 1;
+const allFaces = () => G.order.concat(G.glue.map(g => g.z));
+const nextLabel = () => Math.max(-1, ...allFaces().filter(v => !isShape(v))) + 1;
+const nextLetter = () => Math.max(SHAPE - 1, ...allFaces().filter(isShape)) + 1;
 const faceCount = () => G.order.length + G.glue.length;
 function extendParity() {
   const fr = G.map.get(G.f.front()[0]), bk = G.map.get(G.f.back()[0]), O = G.order, n = O.length;
@@ -1007,7 +1016,7 @@ function gluedOnSide(p, q) { return G.glue.find(g => (g.a === p && g.b === q) ||
 function extendAt(parity) {
   if (animating) return;
   { const fr = G.map.get(G.f.front()[0]), bk = G.map.get(G.f.back()[0]), gs = gluedOnSide(fr, bk);
-    if (gs) { $('status').textContent = `Face ${gs.z} is glued shut on this side, so a new face can't unfold here. Undo the glue first.`; return; } }
+    if (gs) { $('status').textContent = `Face ${LB(gs.z)} is glued shut on this side, so a new face can't unfold here. Undo the glue first.`; return; } }
   if (faceCount() >= MAXF) { $('status').textContent = `That's ${MAXF} faces, the most this page will make.`; return; }
   const fr = G.map.get(G.f.front()[0]), bk = G.map.get(G.f.back()[0]), z = nextLabel(), snap = snapshot();
   const vis0 = sides(G.f);                             // what you see now (both sides), before the paper is split
@@ -1093,7 +1102,7 @@ function triRPN(O, tris) {
 // "0 ((1) 2 (3)) 4 5".
 function serialize() {
   const FT = fullTri(), O = FT.order, n = O.length, pos = new Map(O.map((v, i) => [v, i])), mid = new Map(), gl = new Set(G.glue.map(g => g.z));
-  const lab = v => gl.has(v) ? v + '*' : String(v);
+  const lab = v => LB(v) + (gl.has(v) ? '*' : '');
   for (const t of FT.tris) { const [i, k, j] = t.map(v => pos.get(v)).sort((x, y) => x - y); mid.set(i + ',' + j, k); }
   const inner = (i, j) => { const k = mid.get(i + ',' + j); return [group(i, k), lab(O[k]), group(k, j)].filter(s => s).join(' '); };
   const group = (i, j) => j === i + 1 ? '' : '(' + inner(i, j) + ')';
@@ -1149,18 +1158,20 @@ function glueAt(z) {
   hover = null; polyHover = null;
   G.f = g.f; G.map = g.map; G.order = g.order; G.tris = g.tris; G.glue = G.glue.concat([{ z, a, b }]);
   refreshStrip(); showString(); redraw();
-  $('status').textContent = `Face ${z} is glued shut. The strip to print still has it: its pairs of triangles get glued together first.`;
+  $('status').textContent = `Face ${LB(z)} is glued shut. The strip to print still has it: its pairs of triangles get glued together first.`;
 }
 // read a string in that format; returns { order, tris } or { err }
 function parseFaces(src) {
-  const tok = src.replace(/[,;]/g, ' ').match(/\(|\)|\d+\*?|\S/g) || [], star = new Set();
+  const tok = src.replace(/[,;]/g, ' ').match(/\(|\)|\d+\*?|[A-Z]+\*?|\S/g) || [], star = new Set();
   let p = 0;
   const bad = m => { throw new Error(m); };
   // a sequence at one level: numbers and bracketed groups, in order
   const seq = () => { const out = []; while (p < tok.length && tok[p] !== ')') {
       const t = tok[p++];
       if (t === '(') { const g = seq(); if (tok[p++] !== ')') bad('A bracket is not closed.'); out.push({ g }); }
-      else if (/^\d+\*?$/.test(t)) { if (t.endsWith('*')) star.add(parseInt(t)); out.push({ v: parseInt(t) }); }
+      else if (/^(\d+|[A-Z]+)\*?$/.test(t)) { const w = t.replace('*', ''), v = /\d/.test(w) ? +w : SHAPE + letterIndex(w);
+        if (/^\d+$/.test(w) && v >= SHAPE) bad(`Face numbers go up to ${SHAPE - 1}.`);
+        if (t.endsWith('*')) star.add(v); out.push({ v }); }
       else bad(`Unexpected "${t}".`); }
     return out; };
   try {
@@ -1189,9 +1200,9 @@ function refreshStrip() {
   G.rpn = triRPN(G.order, G.tris); G.rows = makeTable(parse(G.rpn));
   WT = walkTriangles(G);
   const lrows = G.rows.map(r => ({ ...r, row: r.row.map(v => G.order[v]) }));
-  G.lrows = lrows; $('tab').textContent = tableText(lrows);
+  G.lrows = lrows; $('tab').textContent = tableText(lrows.map(r => ({ ...r, row: r.row.map(LB) })));
   if (G.glue.length) { const FT = fullTri(); G.plrows = labeledRows(FT.order, FT.tris); } else G.plrows = lrows;
-  G.pages = null; fitMsg(''); drawStrip();
+  G.pages = null; fitMsg(''); if ($('fconf')) closeFit(); drawStrip();
 }
 
 // ---- flexing: a corner of parity p pinches with the three alternate corners p, p+2, p+4
@@ -1247,14 +1258,14 @@ function setHover(k) {
 }
 function status() {
   if (pending) $('status').textContent = 'Unfold the new face, or cancel.';
-  else if (polyHover) $('status').textContent = `Pinch at the marked corners from the ${polyHover.dir}${polyHover.dir === 'back' ? ' (push the centre the other way)' : ''}: ${polyHover.front} in front, ${polyHover.back} behind.`;
-  else if (hover) $('status').textContent = hover.result.ok ? `Pinch here: shows ${hover.result.front} in front, ${hover.result.back} behind.` : `It will not open at these corners: ${G.map.get(G.f.front()[0])} and ${G.map.get(G.f.back()[0])} are on the outside of the polygon. ${gluedOnSide(G.map.get(G.f.front()[0]), G.map.get(G.f.back()[0])) ? `Face ${gluedOnSide(G.map.get(G.f.front()[0]), G.map.get(G.f.back()[0])).z} is glued shut on this side.` : `Click to unfold a new face, ${nextLabel()}, between them.`}`;
+  else if (polyHover) $('status').textContent = `Pinch at the marked corners from the ${polyHover.dir}${polyHover.dir === 'back' ? ' (push the centre the other way)' : ''}: ${LB(polyHover.front)} in front, ${LB(polyHover.back)} behind.`;
+  else if (hover) $('status').textContent = hover.result.ok ? `Pinch here: shows ${LB(hover.result.front)} in front, ${LB(hover.result.back)} behind.` : `It will not open at these corners: ${LB(G.map.get(G.f.front()[0]))} and ${LB(G.map.get(G.f.back()[0]))} are on the outside of the polygon. ${gluedOnSide(G.map.get(G.f.front()[0]), G.map.get(G.f.back()[0])) ? `Face ${LB(gluedOnSide(G.map.get(G.f.front()[0]), G.map.get(G.f.back()[0])).z)} is glued shut on this side.` : `Click to unfold a new face, ${LB(nextLabel())}, between them.`}`;
   else $('status').textContent = matchMedia('(hover: hover)').matches ? 'Point at a corner to see what a pinch there does, or click a dashed edge of the polygon to flex there.' : 'Tap a corner to pinch there, or a dashed edge of the polygon to flex there.';
   const F = flipInfo();
-  if (flipHover && F && !animating) $('status').textContent = `Flip the diagonal from ${F.fr}–${F.bk} to ${F.x}–${F.y}. That makes a different flexagon, with the same faces.`;
+  if (flipHover && F && !animating) $('status').textContent = `Flip the diagonal from ${LB(F.fr)}–${LB(F.bk)} to ${LB(F.x)}–${LB(F.y)}. That makes a different flexagon, with the same faces.`;
   $('undo').disabled = !hist.length;
   $('flip').disabled = !F || animating;
-  $('flip').title = F ? `Swap the diagonal ${F.fr}–${F.bk} for ${F.x}–${F.y}, changing the flexagon's structure (not something paper can do)` : 'Flex to a diagonal of the polygon first: on a side there is nothing to flip';
+  $('flip').title = F ? `Swap the diagonal ${LB(F.fr)}–${LB(F.bk)} for ${LB(F.x)}–${LB(F.y)}, changing the flexagon's structure (not something paper can do)` : 'Flex to a diagonal of the polygon first: on a side there is nothing to flip';
 }
 function redraw() { drawHex(); drawPoly(); status(); }
 
@@ -1281,7 +1292,7 @@ function build(src) {
     let O = order.slice(), T = tris.slice(); const left = new Set(q.star);
     while (left.size) {
       const z = [...left].find(z => O.length > 3 && isEar(T, z));
-      if (z === undefined) return `Glued faces (marked *) must come off as ears: ${[...left].join(', ')} can't.`;
+      if (z === undefined) return `Glued faces (marked *) must come off as ears: ${[...left].map(LB).join(', ')} can't.`;
       const n = O.length, i = O.indexOf(z); glue.push({ z, a: O[(i + n - 1) % n], b: O[(i + 1) % n] });
       O = O.filter(v => v !== z); T = T.filter(t => !t.includes(z)); left.delete(z);
     }
@@ -1298,12 +1309,21 @@ function build(src) {
 }
 function showString() { $('rpn').value = serialize(); $('stripgen').href = 'flexagon-strip.html?rpn=' + G.rpn; }
 // renumber the faces 0, 1, 2, ... in order around the polygon (undoable)
+function renumberMap() {
+  const to = new Map(), num = G.order.filter(v => !isShape(v));
+  num.forEach((v, i) => to.set(v, i)); G.glue.filter(g => !isShape(g.z)).forEach((g, i) => to.set(g.z, num.length + i));
+  fullTri().order.filter(isShape).forEach((v, i) => to.set(v, SHAPE + i));
+  return [...to];
+}
 function renumber() {
   if (animating) return;
-  if (G.order.every((v, i) => v === i) && G.glue.every((g, i) => g.z === G.order.length + i)) { $('status').textContent = 'The faces are already numbered in order around the polygon.'; return; }
+  if (renumberMap().every(([v, w]) => v === w)) { $('status').textContent = 'The faces are already numbered in order around the polygon.'; return; }
   hist.push({ snap: snapshot() });
-  const to = new Map(G.order.map((v, i) => [v, i])); G.glue.forEach((g, i) => to.set(g.z, G.order.length + i));
-  G.map = new Map([...G.map].map(([face, v]) => [face, to.get(v)])); G.order = G.order.map((v, i) => i); G.tris = G.tris.map(t => t.map(v => to.get(v)));
+  // numbered faces 0, 1, 2, ... around the polygon, then glued numbered faces in gluing order; lettered faces A, B, ... around the full polygon
+  const to = new Map(), num = G.order.filter(v => !isShape(v));
+  num.forEach((v, i) => to.set(v, i)); G.glue.filter(g => !isShape(g.z)).forEach((g, i) => to.set(g.z, num.length + i));
+  fullTri().order.filter(isShape).forEach((v, i) => to.set(v, SHAPE + i));
+  G.map = new Map([...G.map].map(([face, v]) => [face, to.get(v)])); G.order = G.order.map(v => to.get(v)); G.tris = G.tris.map(t => t.map(v => to.get(v)));
   G.glue = G.glue.map(g => ({ z: to.get(g.z), a: to.get(g.a), b: to.get(g.b) }));
   refreshStrip(); showString(); redraw();
 }
@@ -1314,7 +1334,10 @@ function drawStrip() {
   G.pages = { prims: pg.map((p, i) => pagePrims(R, p, i, pg.length, rpn)), PW: R.PW, PH: R.PH };
   // glued faces' numbers in orange
   const gl = new Set(G.glue.map(g => String(g.z)));
-  for (const P of G.pages.prims) for (const q of P) if (q.t === 'text' && q.color === '#222' && gl.has(q.str.replace(/[()]/g, ''))) { q.color = '#c2410c'; q.bold = 1; }
+  for (const P of G.pages.prims) for (const q of P) if (q.t === 'text' && q.color === '#222') {
+    const id = q.str.replace(/[()]/g, ''); if (gl.has(id)) { q.color = '#c2410c'; q.bold = 1; }
+    if (isShape(+id)) q.str = q.str.replace(id, LB(+id));
+  }
   $('pages').innerHTML = G.pages.prims.map(p => pageSVG(p, R.PW, R.PH)).join('');
   $('howto').innerHTML = howTo(R);
 }
@@ -1336,7 +1359,7 @@ function quickFits(rows) {
 }
 const onePiece = rows => { const R = stripLayout(rows); return !R.err && R.win.segs.length === 1 && R.win.pages.length === 1; };
 function fitSearch(maxAdd = 4) {
-  const FT = fullTri(), gl = new Set(G.glue.map(g => g.z)), z0 = nextLabel();
+  const FT = fullTri(), gl = new Set(G.glue.map(g => g.z)), z0 = nextLetter();
   if (onePiece(G.plrows)) return { adds: [] };
   let level = [{ order: FT.order, tris: FT.tris, adds: [] }]; const seen = new Set([triRPN(FT.order, FT.tris)]);
   for (let d = 1; d <= maxAdd && faceCount() + d <= MAXF; d++) {
@@ -1351,7 +1374,7 @@ function fitSearch(maxAdd = 4) {
   return null;
 }
 let fitFound = null;
-function fitMsg(html) { const m = $('fitmsg'); if (m) m.innerHTML = html; if (!html) fitFound = null; }
+function fitMsg(html) { const m = $('fitmsg'); if (m) m.innerHTML = html; }
 function fitPage() {
   if (animating) return;
   fitMsg('Looking&hellip;');
@@ -1359,14 +1382,17 @@ function fitPage() {
     const c = fitSearch();
     if (!c) { fitMsg('No way found with up to four more faces.'); return; }
     if (!c.adds.length) { fitMsg('It already prints in one piece on one page.'); return; }
-    fitFound = c;
-    const zs = c.adds.map(g => g.z), list = zs.length === 1 ? 'face ' + zs[0] : 'faces ' + zs.slice(0, -1).join(', ') + ' and ' + zs[zs.length - 1];
-    fitMsg(`Unfolding ${list} lets the strip print in one piece on one page. <button class="yes" id="fityes">Unfold</button> <button id="fitno">Cancel</button>`);
-    $('fityes').onclick = applyFit; $('fitno').onclick = () => fitMsg('');
+    fitMsg(''); fitFound = c;
+    const zs = c.adds.map(g => LB(g.z)), list = zs.length === 1 ? 'face ' + zs[0] : 'faces ' + zs.slice(0, -1).join(', ') + ' and ' + zs[zs.length - 1];
+    $('fmsg').textContent = `Add ${list}, just for the shape? Then the strip prints in one piece on one page.`;
+    const box = $('fconf'), sec = box.parentElement, r = $('fit').getBoundingClientRect(), s = sec.getBoundingClientRect();
+    box.hidden = false; box.style.left = (r.left - s.left + box.offsetWidth / 2) + 'px'; box.style.top = (r.bottom - s.top - 4) + 'px';
+    $('fyes').focus();
   }, 30);
 }
+function closeFit() { $('fconf').hidden = true; fitFound = null; }
 function applyFit() {
-  const c = fitFound; if (!c || animating) return;
+  const c = fitFound; $('fconf').hidden = true; if (!c || animating) return;
   let O = G.order.slice(), T = G.tris.slice();
   for (const { z, a, b } of c.adds) { const n = O.length, i = O.findIndex((v, k) => (v === a && O[(k + 1) % n] === b) || (v === b && O[(k + 1) % n] === a));
     O.splice(i + 1, 0, z); T.push([a, b, z]); }
@@ -1420,7 +1446,7 @@ function foldOrder(rows, s0) {
 }
 function howTo(R) {
   const pieces = R.win.segs.length, red = G.pages.prims.some(p => p.some(q => q.stroke === '#e02020'));
-  const F = foldOrder(G.plrows, R.win.segs[0][0]), b = x => `<b>${x}</b>`;
+  const F = foldOrder(G.plrows, R.win.segs[0][0]), b = x => `<b>${LB(x)}</b>`;
   const list = a => a.length === 1 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   const li = [];
   li.push('Print the PDF at actual size (100%, not &ldquo;fit to page&rdquo;).');
@@ -1428,7 +1454,7 @@ function howTo(R) {
   if (pieces > 1) li.push('Glue each shaded tab under the edge with the same blue letter, to make one long strip.');
   li.push('Crease every line between triangles firmly, both ways.');
   li.push('If you like, copy each number in parentheses onto the back of its triangle, so both sides are numbered.');
-  if (G.glue.length) li.push(`Glue ${G.glue.length > 1 ? 'faces ' + list(G.glue.map(g => b(g.z))) + ' shut, in that order' : 'face ' + b(G.glue[0].z) + ' shut'} (the orange numbers): find every pair of neighboring triangles that both carry the number, fold the pair together so those sides meet, and glue them. Each glued pair then acts as a single triangle.`);
+  if (G.glue.length) li.push(`Glue ${G.glue.length > 1 ? 'faces ' + list(G.glue.map(g => b(g.z))) + ' shut, in that order' : 'face ' + b(G.glue[0].z) + ' shut'} (in orange): find every pair of neighboring triangles that both carry it, fold the pair together so those sides meet, and glue them. Each glued pair then acts as a single triangle.`);
   if (F && F.left === 7) {
     const one = F.steps.length === 1 && F.steps[0].length === 1;
     li.push((one ? `Fold away face ${b(F.steps[0][0])}: find every pair of neighboring triangles that both carry it, and fold each pair together face to face so the number is hidden.`
@@ -1454,12 +1480,12 @@ hexSvg.addEventListener('click', e => {
 // ---- the small Add / Cancel box next to a corner where the pinch will not open
 function openConfirm(k) {
   { const fr = G.map.get(G.f.front()[0]), bk = G.map.get(G.f.back()[0]), gs = gluedOnSide(fr, bk);
-    if (gs) { $('status').textContent = `Face ${gs.z} is glued shut on this side, so a new face can't unfold here. Undo the glue first.`; return; } }
+    if (gs) { $('status').textContent = `Face ${LB(gs.z)} is glued shut on this side, so a new face can't unfold here. Undo the glue first.`; return; } }
   if (faceCount() >= MAXF) { $('status').textContent = `That's ${MAXF} faces, the most this page will make.`; return; }
   pending = { parity: k % 2 };
   hover = { parity: k % 2, result: { ok: false } }; drawHex(); drawPoly();
   const fr = G.map.get(G.f.front()[0]), bk = G.map.get(G.f.back()[0]);
-  $('cmsg').textContent = `New face ${nextLabel()} between ${fr} and ${bk}?`;
+  $('cmsg').textContent = `New face ${LB(nextLabel())} between ${LB(fr)} and ${LB(bk)}?`;
   const svg = $('hex'), board = svg.parentElement, pt = svg.createSVGPoint(), [x, y] = rim(k);
   pt.x = x; pt.y = y; const s = pt.matrixTransform(svg.getScreenCTM()), b = board.getBoundingClientRect();
   const box = $('confirm'); box.hidden = false;
@@ -1470,12 +1496,12 @@ function openConfirm(k) {
 function openGlue(z, node) {
   if (animating || pending) return;
   gluePending = z;
-  $('gmsg').textContent = `Glue face ${z} shut?`;
+  $('gmsg').textContent = `Glue face ${LB(z)} shut?`;
   const box = $('gconf'), sec = box.parentElement, r = node.getBoundingClientRect(), s = sec.getBoundingClientRect();
   box.hidden = false;
   const w = box.offsetWidth, left = Math.min(Math.max(r.left + r.width / 2 - s.left, w / 2 + 4), s.width - w / 2 - 4);
   box.style.left = left + 'px'; box.style.top = (r.bottom - s.top - 4) + 'px';
-  $('status').textContent = `Gluing face ${z} shut takes it out of the flexagon, but not out of the paper: the strip keeps its triangles, glued together in pairs.`;
+  $('status').textContent = `Gluing face ${LB(z)} shut takes it out of the flexagon, but not out of the paper: the strip keeps its triangles, glued together in pairs.`;
   $('gyes').focus();
 }
 function closeGlue() { gluePending = null; $('gconf').hidden = true; status(); }
@@ -1510,6 +1536,8 @@ $('paste').onclick = () => {
 document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const err = build(b.dataset.r); if (err) $('err').textContent = err; });
 $('stripbox').addEventListener('toggle', drawStrip);
 $('fit').onclick = fitPage;
+$('fyes').onclick = applyFit; $('fno').onclick = closeFit;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('fconf').hidden) closeFit(); });
 $('dpdf').onclick = () => { if (G.pages) { const b = makePDF(G.pages.prims, G.pages.PW, G.pages.PH), a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([b], { type: 'application/pdf' })); a.download = 'flexagon-pages.pdf'; a.click(); } };
 build(new URLSearchParams(location.search).get('faces') || '..t..tt.t');
