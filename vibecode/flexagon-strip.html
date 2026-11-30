@@ -51,7 +51,7 @@ details p{color:var(--fg)}
   a.home:hover, a.home:focus-visible { opacity: 0.9; text-decoration: underline; }
 </style></head><body><main>
 <h1><a class="home" href="./" title="All the math toys">Math Toys&nbsp;&rsaquo;</a>Flexagon strip generator</h1>
-<p>An almost direct JavaScript port of Paul Callahan's 1990 <code>flextree</code>, <code>flex2ps</code> and <code>polytree</code> (the original C code is in <a href="https://github.com/PaulBC/misc_scripts/blob/main/flexagon.shar" style="color:inherit">flexagon.shar</a>). The one big change is the layout: Claude rewrote how the strip is cut into pieces and fitted onto printed pages. Enter an RPN tree string: <code>.</code> is an empty tree, <code>t</code> joins the two trees before it.</p>
+<p>An almost direct JavaScript port of Paul Callahan's 1990 <code>flextree</code>, <code>flex2ps</code> and <code>polytree</code> (the original C code is in <a href="https://github.com/PaulBC/misc_scripts/blob/main/flexagon.shar" style="color:inherit">flexagon.shar</a>). The one big change is the layout: Claude rewrote how the strip is cut into pieces and fitted onto printed pages. The table and strip follow Joseph Madachy's method (see <a href="madachy.html" style="color:inherit">Madachy's flexagon recipe</a>). Enter an RPN tree string: <code>.</code> is an empty tree, <code>t</code> joins the two trees before it.</p>
 <div class="row" style="margin-top:14px"><input type="text" id="rpn" value=".....t.tt.tt.tt" spellcheck="false" autocomplete="off" aria-label="RPN string"></div>
 <div class="row"><span style="color:var(--mut)">Examples:</span>
 <button data-r=".....t.tt.tt.tt">flx1</button><button data-r="...t..ttt">flx2</button><button data-r="..t">..t</button><button data-r="..t..t.tt">..t..t.tt</button></div>
