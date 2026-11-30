@@ -666,15 +666,38 @@ function animatePinch(S0, S1, axisPar, dir, done) {
   const svg = $('hex'); svg.textContent = '';
   const defs = el('defs', {}, svg), flt = el('filter', { id: 'ashadow', x: '-20%', y: '-20%', width: '140%', height: '140%' }, defs);
   el('feDropShadow', { dx: 0, dy: 6, stdDeviation: 6, 'flood-color': '#000', 'flood-opacity': 0.22 }, flt);
-  const root = el('g', { filter: 'url(#ashadow)' }, svg), m = dir === 'back' ? -1 : 1;
+  const root = el('g', { filter: 'url(#ashadow)' }, svg), m = dir === 'back' ? 1 : -1;   // front pinch: the centre comes towards you, the back faces fold together inside
   const L = [-0.35, 0.45, 0.82], Ln = Math.hypot(...L);
   // one group per sector holding its front art and its back art; only the side facing the viewer is shown
-  const make = S => [0, 1, 2, 3, 4, 5].map(k => {
+  // the flat sector k, with the corner at the centre and the corner on sector k's axis line swapped (fixing the fin
+  // tip): at the closed propeller, the paper corner that was at the centre is where the axis lines met, and the other way round
+  const swapRef = k => {
+    const axisLine = k % 2 === axisPar ? k : (k + 1) % 6, finLine = axisLine === k ? (k + 1) % 6 : k;
+    const Pa = rim(axisLine), Pf = rim(finLine), M = [(CX + Pa[0]) / 2, (CY + Pa[1]) / 2], L = Math.hypot(M[0] - Pf[0], M[1] - Pf[1]);
+    const d = [(M[0] - Pf[0]) / L, (M[1] - Pf[1]) / L], R = [2 * d[0] * d[0] - 1, 2 * d[0] * d[1], 2 * d[0] * d[1], 2 * d[1] * d[1] - 1];
+    return `matrix(${R[0]} ${R[1]} ${R[2]} ${R[3]} ${Pf[0] - R[0] * Pf[0] - R[2] * Pf[1]} ${Pf[1] - R[1] * Pf[0] - R[3] * Pf[1]})`;
+  };
+  // one group per sector holding its front art and its back art; only the side facing the viewer is shown.
+  // outsideFrom: for the opening half, the outside of each petal is still the paper that was outside the closed fin.
+  const make = (S, outsideFrom) => [0, 1, 2, 3, 4, 5].map(k => {
     const g = el('g', {}, root);
-    const front = sectorArt(g, S.front[k], false), back = sectorArt(g, S.back[(6 - k) % 6], true);
-    const shade = el('polygon', { points: ptsStr([[CX, CY], rim(k), rim((k + 1) % 6)]), fill: '#000', 'fill-opacity': 0 }, g);
-    return { g, front, back, shade, k };
+    let front, back;
+    if (outsideFrom && m === -1) {            // front pinch: the petal's back is the old top face
+      front = sectorArt(g, S.front[k], false);
+      back = el('g', { transform: swapRef(k) }, g); sectorArt(back, outsideFrom.front[k], false);
+    } else if (outsideFrom) {                 // back pinch: the petal's front is the old back face, until the stacks
+      front = el('g', {}, g);                 // split near the end and the new face comes out from between their layers
+      sectorArt(front, S.front[k], false);
+      const old = el('g', { transform: swapRef(k) }, front); sectorArt(old, outsideFrom.back[(6 - k) % 6], true);
+      back = sectorArt(g, S.back[(6 - k) % 6], true);
+      return finish(g, front, back, k, old);
+    } else { front = sectorArt(g, S.front[k], false); back = sectorArt(g, S.back[(6 - k) % 6], true); }
+    return finish(g, front, back, k, null);
   });
+  function finish(g, front, back, k, fade) {
+    const shade = el('polygon', { points: ptsStr([[CX, CY], rim(k), rim((k + 1) % 6)]), fill: '#000', 'fill-opacity': 0 }, g);
+    return { g, front, back, shade, k, fade };
+  }
   const flat = k => { const P = rim(k); return [P[0] - CX, P[1] - CY]; };
   // place the sectors: apex and the six line vectors in 3D (x right, y up, z towards the viewer), seen through a tilted camera
   // paper has thickness: as a fin closes, its two halves stay a hair apart, each pushed out to its own outer side
@@ -686,7 +709,7 @@ function animatePinch(S0, S1, axisPar, dir, done) {
     const order = parts.map(p => {
       const a = vecs[p.k], b = vecs[(p.k + 1) % 6];
       let fn = [-(a[1] * b[2] - a[2] * b[1]), -(a[2] * b[0] - a[0] * b[2]), -(a[0] * b[1] - a[1] * b[0])];
-      const fl = Math.hypot(...fn) || 1, push = 0.004 * close * sgn; fn = fn.map(x => x / fl * push);
+      const fl = Math.hypot(...fn) || 1, push = 0.004 * close * sgn, wn = fn.map(x => x / fl); fn = fn.map(x => x / fl * push);
       const ap = [apex[0] + fn[0], apex[1] + fn[1], apex[2] + fn[2]];
       const A = view(ap), As = scr(A);
       const B = view([ap[0] + a[0], ap[1] + a[1], ap[2] + a[2]]), C = view([ap[0] + b[0], ap[1] + b[1], ap[2] + b[2]]);
@@ -700,7 +723,7 @@ function animatePinch(S0, S1, axisPar, dir, done) {
       const n = [-(e1[1] * e2[2] - e1[2] * e2[1]), -(e1[2] * e2[0] - e1[0] * e2[2]), -(e1[0] * e2[1] - e1[1] * e2[0])], nn = Math.hypot(...n) || 1;
       const showFront = n[2] >= 0, s = showFront ? 1 : -1;
       p.front.style.display = showFront ? '' : 'none'; p.back.style.display = showFront ? 'none' : '';
-      const lit = s * (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / nn / Ln, flatLit = L[2] / Ln;
+      const lit = s * (wn[0] * L[0] + wn[1] * L[1] + wn[2] * L[2]) / Ln, flatLit = L[2] / Ln;   // light moves with the paper, not the camera
       p.shade.setAttribute('fill', lit > flatLit ? '#fff' : '#000');
       p.shade.setAttribute('fill-opacity', (lit > flatLit ? Math.min(0.22, (lit - flatLit) * 0.8) : Math.min(0.55, (flatLit - lit) * 0.9)).toFixed(3));
       return { p, z: (A[2] + B[2] + C[2]) / 3, S: [As, Bs, Cs], Z: [A[2], B[2], C[2]], outside: showFront === (sgn > 0) };
@@ -711,18 +734,21 @@ function animatePinch(S0, S1, axisPar, dir, done) {
   // fold all the way into the propeller, hold it there a moment, then open the other way.  At the closed
   // propeller both halves of the motion are the same shape, and the six facets you see (the outsides of the
   // fins) are the same paper triangles before and after, so nothing jumps.
-  const T1 = 820 / SPEED, TH = 260 / SPEED, T2 = 940 / SPEED, TOT = T1 + TH + T2;
-  const ease = t => t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t), t0 = performance.now(), TILT = 40 * Math.PI / 180;
+  // seen straight on, one smooth symmetric motion: squeeze all the way closed and straight on through into the
+  // opening, easing in at the start and out at the end only
+  const TOT = 2000 / SPEED, ease = t => t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t), clamp = x => Math.min(1, Math.max(0, x));
+  const t0 = performance.now();
   const vecs = (phi, zs) => lineVecs(phi, axisPar).map(([x, y, z]) => [x, y, z * zs]);
   const id = animId;
   const step = now => {
     if (id !== animId) return;
-    const t = now - t0, prog = Math.min(1, t / TOT), tilt = TILT * Math.sin(Math.PI * prog), zc = m * 0.5 * (1 - Math.cos(Math.PI * prog));
-    if (t < T1 + TH) { const phi = Math.PI / 2 * (1 - ease(Math.min(1, t / T1)));
+    const t = now - t0, u = ease(clamp(t / TOT)), tilt = 0, zc = 0;
+    if (u < 0.5) { const phi = Math.PI / 2 * (1 - 2 * u);
       place(parts0, [0, 0, 0], vecs(phi, m), tilt, zc, -m, Math.cos(phi)); requestAnimationFrame(step); return; }
-    if (!parts1) { parts0.forEach(p => p.g.remove()); parts1 = make(S1); }
-    // second half: the apex is where the axis lines met; the fins open from the old centre
-    if (t < TOT) { const phi = Math.PI / 2 * ease((t - T1 - TH) / T2);
+    const open = 2 * u - 1;
+    if (!parts1) { parts0.forEach(p => p.g.remove()); parts1 = make(S1, S0); }
+    if (t < TOT) { const phi = Math.PI / 2 * open, f = clamp((open - 0.55) / 0.4);
+      parts1.forEach(p => { if (p.fade) p.fade.style.opacity = (1 - f * f * (3 - 2 * f)).toFixed(3); });
       place(parts1, [0, 0, m], vecs(phi, -m), tilt, zc, m, Math.cos(phi)); requestAnimationFrame(step); return; }
     done();
   };
