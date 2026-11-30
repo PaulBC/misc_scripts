@@ -5,6 +5,7 @@
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style id="pagesize">@page{size:215.9mm 279.4mm;margin:0}</style>
 <style>
 :root{--bg:#fafaf7;--fg:#1d1d1b;--mut:#6b6b66;--card:#fff;--bd:#d8d8d0;--ac:#b5451b;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -15,7 +16,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-appl
 main{max-width:960px;margin:0 auto;padding:20px 16px 40px}
 h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.05rem;margin:28px 0 8px}
 p{margin:4px 0;color:var(--mut)}
-input{width:100%;box-sizing:border-box;font:1.1rem ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg)}
+input[type=text]{width:100%;box-sizing:border-box;font:1.1rem ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg)}
 button{font:inherit;padding:6px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer}
 button:hover{border-color:var(--ac);color:var(--ac)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
@@ -23,6 +24,26 @@ button:hover{border-color:var(--ac);color:var(--ac)}
 pre{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px;overflow-x:auto;margin:0;max-height:260px}
 .box{background:#fff;border:1px solid var(--bd);border-radius:8px;overflow-x:auto}
 .box svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.lab{color:var(--mut);font-size:.95rem}
+.seg{display:inline-flex}.seg button{border-radius:0;padding:5px 11px}
+.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+input[type=range]{width:160px;accent-color:var(--ac)}
+.val{font-variant-numeric:tabular-nums;min-width:4.2em;display:inline-block}
+.pages{display:flex;flex-wrap:wrap;gap:14px}
+.pages figure{margin:0}
+.pages svg{display:block;width:250px;height:auto;background:#fff;border:1px solid var(--bd);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.pages figcaption{font-size:.85rem;color:var(--mut);text-align:center;margin-top:3px}
+details{margin-top:30px}summary{cursor:pointer;font-weight:600}
+details p{color:var(--fg)}
+#printpages{display:none}
+@media print{
+  main{display:none}
+  body{background:#fff}
+  #printpages{display:block}
+  #printpages svg{display:block;break-after:page;page-break-after:always}
+  #printpages svg:last-child{break-after:auto;page-break-after:auto}
+}
 
   /* link back to the Math Toys index, a breadcrumb in front of the title */
   a.home { font-size: max(12px, 0.6em); font-weight: 400; letter-spacing: 0; color: inherit; opacity: 0.55;
@@ -30,19 +51,36 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:
   a.home:hover, a.home:focus-visible { opacity: 0.9; text-decoration: underline; }
 </style></head><body><main>
 <h1><a class="home" href="./" title="All the math toys">Math Toys&nbsp;&rsaquo;</a>Flexagon strip generator</h1>
-<p>A JavaScript port of Paul Callahan's 1990 <code>flextree</code>, <code>flex2ps</code> and <code>polytree</code>. Enter an RPN tree string: <code>.</code> is an empty tree, <code>t</code> joins the two trees before it.</p>
-<div class="row" style="margin-top:14px"><input id="rpn" value=".....t.tt.tt.tt" spellcheck="false" autocomplete="off" aria-label="RPN string"></div>
+<p>An almost direct JavaScript port of Paul Callahan's 1990 <code>flextree</code>, <code>flex2ps</code> and <code>polytree</code> (the original C code is in <a href="https://github.com/PaulBC/misc_scripts/blob/main/flexagon.shar" style="color:inherit">flexagon.shar</a>). The one big change is the layout: Claude rewrote how the strip is cut into pieces and fitted onto printed pages. Enter an RPN tree string: <code>.</code> is an empty tree, <code>t</code> joins the two trees before it.</p>
+<div class="row" style="margin-top:14px"><input type="text" id="rpn" value=".....t.tt.tt.tt" spellcheck="false" autocomplete="off" aria-label="RPN string"></div>
 <div class="row"><span style="color:var(--mut)">Examples:</span>
 <button data-r=".....t.tt.tt.tt">flx1</button><button data-r="...t..ttt">flx2</button><button data-r="..t">..t</button><button data-r="..t..t.tt">..t..t.tt</button></div>
+<div class="row">
+  <span class="lab">Paper</span>
+  <span class="seg" id="paper"><button data-p="letter" title="US Letter, 8.5 × 11 in">Letter</button><button data-p="a4" title="A4, 210 × 297 mm">A4</button></span>
+  <span class="lab" style="margin-left:14px">Triangle side</span>
+  <input type="range" id="side" min="20" max="80" step="1" value="40" title="Length of each triangle's side on the printed page">
+  <span class="val" id="sidev">40 mm</span>
+  <span class="lab" style="margin-left:14px">Prefer</span>
+  <span class="seg" id="prefer"><button data-v="pages" title="Cut the strip once or twice more when that saves a sheet of paper">Fewer pages</button><button data-v="joints" title="Cut the strip as few times as possible, even if it takes more paper: fewer glue joints make a sturdier flexagon">Fewer joints</button></span>
+</div>
 <div class="err" id="err"></div>
 <div id="out" hidden>
+<h2>Pages <button id="pr" title="Print the pages at actual size">Print</button> <button id="dpdf" title="Download the pages as a PDF">Download PDF</button> <button id="ds" title="Download the pages as one SVG">Download SVG</button></h2>
+<p id="snote"></p>
+<div class="pages" id="pages"></div>
 <h2>Table <button id="dt">Download .table</button></h2><pre id="tab"></pre>
-<h2>Strip <button id="ds">Download strip.svg</button></h2>
-<p id="snote"></p><div class="box" id="strip"></div>
 <h2>Polygon triangulation <button id="dp">Download polygon.svg</button></h2><div class="box" id="poly"></div>
 </div>
+<details><summary>How it works</summary>
+<p>The tree string describes a triangulated polygon, drawn at the bottom of the page. Its corners are the flexagon's faces, and each of its sides becomes one kind of triangle in the strip, labeled with the two faces it carries. The strip repeats those triangles three times, plus one extra triangle that glues onto the first.</p>
+<p>Laid flat, the strip often runs into itself, and long strips run off the paper. So it is cut into pieces. Every stretch of the strip is checked: it must not land on itself (counting the glue tab at its start), and it must fit inside the printable area when turned to some angle. Since any shorter stretch of a good stretch is also good, the fewest pieces can be found exactly. The strip is a closed loop, so every starting point is tried. Among the layouts with the fewest pieces, the most even ones are packed onto pages, and the one that needs the fewest pages wins. With <i>Fewer pages</i>, if that layout spills onto more pages than the triangles' area needs, one or two more cuts are tried, and kept only if they save a page. Every cut is a glue joint, and joints are a flexagon's weak spots, so <i>Fewer joints</i> skips that step.</p>
+<p>Packing works on a 2 mm grid. Each piece is tried at 30° steps (finer steps only if needed), placed as high and then as far left as it fits, with a 4 mm gap between pieces so there is room to cut.</p>
+</details>
+</main>
+<div id="printpages"></div>
 <script>
-const $=id=>document.getElementById(id), S=100, f=n=>+n.toFixed(2);
+const $=id=>document.getElementById(id), S=100, f=n=>+n.toFixed(2), R3=Math.sqrt(3)/2;
 
 // ---- flextree.c / polytree.c: parse RPN into a list of polygon edges
 function parse(s){
@@ -77,71 +115,225 @@ function makeTable(P){
 }
 const tableText=rows=>rows.map(r=>r.k+' '+String(r.row[0]).padStart(3)+' '+String(r.row[1]).padStart(3)+' '+r.sign).join('\n')+'\n';
 
-// ---- flex2ps.c maketri/move: walk the triangular lattice
-function walk(rows){
+// ---- flex2ps.c maketri/move: walk the triangular lattice.
+// The walk runs on past the end of the strip: triangle i+3n is triangle i again, seen from the
+// same side the strip continues on, so any stretch of 3n+1 triangles is a complete strip.
+function walkAll(rows,count){
   const n=rows.length,odd=n%2,sense=[1,-1],dx=[1,0,0,-1,0,0],dy=[0,0,1,0,0,-1];
   let x=0,y=0,cell=0,dir=0;const T=[];
-  for(let i=0;i<3*n+1;i++){
+  for(let i=0;i<count;i++){
     const r=rows[i%n],h=(Math.floor(i/n)%2)*odd;
-    T.push({i,x,y,cell,top:r.row[h],bottom:r.row[1-h]});
+    const c=cell===0?[[x,y],[x+1,y],[x,y+1]]:[[x+1,y+1],[x+1,y],[x,y+1]];
+    T.push({i,top:r.row[h],bottom:r.row[1-h],c,k:x+','+y+','+cell});
     dir=(dir+(r.sign==='+'?1:-1)*sense[cell]+6)%6;
     cell=1-cell;x+=dx[dir];y+=dy[dir];
   }
-  // a new sheet starts whenever a triangle would land on top of one already drawn
-  const seen=new Map(),sheets=[[]];let page=0,prev=null;
-  for(const t of T){const k=t.x+','+t.y+','+t.cell;
-    if(seen.get(k)===page){page++;sheets.push([]);
-      // the glue tab hangs into the previous triangle's spot, so keep that spot clear on the new sheet
-      seen.set(prev.x+','+prev.y+','+prev.cell,page)}
-    seen.set(k,page);sheets[page].push(t);prev=t}
-  return sheets;
+  return T;
 }
-const pt=(x,y)=>[(x+y*0.5)*S,-(y*0.86603)*S];
-const corners=t=>t.cell===0?[[t.x,t.y],[t.x+1,t.y],[t.x,t.y+1]]:[[t.x+1,t.y+1],[t.x+1,t.y],[t.x,t.y+1]];
 
-function stripSVG(sheets){
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  for(const sh of sheets)for(const t of sh)for(const c of corners(t)){
-    const[px,py]=pt(...c);x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
-  const pad=50,w=x1-x0+2*pad,h=y1-y0+2*pad,hd=sheets.length>1?24:0,H=h+hd;
-  const total=sheets.reduce((a,s)=>a+s.length,0);
-  const ekey=(a,b)=>[a.join(),b.join()].sort().join('|');
-  const edgesOf=t=>{const c=corners(t);return[[c[0],c[1]],[c[1],c[2]],[c[2],c[0]]]};
-  const joins=[];
-  for(let i=0;i+1<sheets.length;i++){
-    const A=sheets[i][sheets[i].length-1],B=sheets[i+1][0],kb=new Set(edgesOf(B).map(e=>ekey(...e)));
-    joins[i]=edgesOf(A).find(e=>kb.has(ekey(...e)));
-  }
-  const mark=(e,t,color,w,dash,label)=>{
-    const p=pt(...e[0]),q=pt(...e[1]),cs=corners(t).map(c=>pt(...c)),
-      cx=(cs[0][0]+cs[1][0]+cs[2][0])/3,cy=(cs[0][1]+cs[1][1]+cs[2][1])/3,
-      mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,d=Math.hypot(mx-cx,my-cy)||1;
-    let s=`<path d="M${f(p[0])} ${f(p[1])}L${f(q[0])} ${f(q[1])}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"${dash?' stroke-dasharray="7 5"':''}/>`;
-    if(label)s+=`<text x="${f(mx+(mx-cx)/d*24)}" y="${f(my+(my-cy)/d*24)}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="bold" fill="${color}">${label}</text>`;
-    return s;
+// ---- paper and layout
+const PAPER={letter:[215.9,279.4],a4:[210,297]}, MARGIN=10, HEAD=7, CELL=2, GAP=2; // mm; GAP in cells
+const FIT_ANG=[...Array(36)].map((_,i)=>i*5*Math.PI/180);           // bounding boxes repeat after 180°
+const ANG30=[...Array(12)].map((_,i)=>i*30*Math.PI/180), ANG5=[...Array(72)].map((_,i)=>i*5*Math.PI/180);
+const ekey=(a,b)=>[a.join(),b.join()].sort().join('|');
+const shared=(A,B)=>{const kb=new Set(B.c.map(p=>p.join()));return A.c.filter(p=>kb.has(p.join()))};
+
+function layout(rows,L,paper,prefer='pages'){
+  const n=rows.length,N=3*n,T=walkAll(rows,7*n+3);
+  const mm=p=>[(p[0]+p[1]/2)*L,-p[1]*R3*L];
+  const [PW,PH]=PAPER[paper],GW=Math.floor((PW-2*MARGIN)/CELL),GH=Math.floor((PH-2*MARGIN-HEAD)/CELL);
+  const fitsWH=(w,h)=>Math.ceil(w/CELL-1e-9)<=GW&&Math.ceil(h/CELL-1e-9)<=GH;
+  // glue tab on the first triangle t of a piece, hanging across the edge it shares with the triangle before it
+  const tabPts=(prev,t)=>{
+    const e=shared(prev,t).map(mm),cs=t.c.map(mm),cx=(cs[0][0]+cs[1][0]+cs[2][0])/3,cy=(cs[0][1]+cs[1][1]+cs[2][1])/3;
+    const[p,q]=e,mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,d=Math.hypot(mx-cx,my-cy),ox=(mx-cx)/d*.42*L,oy=(my-cy)/d*.42*L,
+      ux=(q[0]-p[0])*.2425,uy=(q[1]-p[1])*.2425;
+    return[p,[p[0]+ux+ox,p[1]+uy+oy],[q[0]-ux+ox,q[1]-uy+oy],q];
   };
-  let g='';
-  sheets.forEach((sh,i)=>{
-    g+=`<g transform="translate(${f(pad-x0)} ${f(i*H+hd+pad-y0)})">`;
-    for(const t of sh){
-      g+='<path d="M'+corners(t).map(c=>pt(...c).map(f).join(' ')).join('L')+'Z" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>';
-      const cx=t.x+(t.cell?0.6667:0.3333),cy=t.y+(t.cell?0.6667:0.3333),[px,py]=pt(cx,cy);
-      g+=`<text x="${f(px)}" y="${f(py-2)}" text-anchor="middle">${t.top}</text><text x="${f(px)}" y="${f(py+13)}" text-anchor="middle">${t.bottom}</text>`;
+  const TM=T.map(t=>t.c.map(mm));
+  const fitsSeg=(a,b,tab)=>{
+    const pts=[];for(let i=a;i<=b;i++)pts.push(...TM[i]);
+    if(tab)pts.push(...tabPts(T[a-1],T[a]));
+    for(const th of FIT_ANG){const c=Math.cos(th),s=Math.sin(th);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+      for(const[x,y]of pts){const u=x*c-y*s,v=x*s+y*c;if(u<x0)x0=u;if(u>x1)x1=u;if(v<y0)y0=v;if(v>y1)y1=v}
+      if(fitsWH(x1-x0,y1-y0))return true}
+    return false;
+  };
+  // longest good piece starting at a: no triangle lands on another (or on the tab), and it fits the page
+  const maxEnd=(a,tab)=>{
+    const occ=new Set();if(tab)occ.add(T[a-1].k);
+    let b=a-1;while(b+1<=a+N&&!occ.has(T[b+1].k)){b++;occ.add(T[b].k)}
+    let lo=a-1,hi=b;while(lo<hi){const m=(lo+hi+1)>>1;if(fitsSeg(a,m,tab))lo=m;else hi=m-1}
+    return lo;
+  };
+  const meTab=[],meNo=[];
+  for(let a=1;a<=4*n+1;a++)meTab[a]=maxEnd(a,true);
+  for(let s=0;s<n;s++)meNo[s]=maxEnd(s,false);   // starting n later gives the same strip, maybe mirrored
+  // fewest pieces covering triangles s..s+3n, then the largest smallest piece
+  const cover=s=>{
+    const M=N+2,F=Array(M).fill(null);F[0]={c:0,m:1e9,prev:-1};
+    for(let p=1;p<M;p++)for(let q=0;q<p;q++){
+      if(!F[q])continue;const a=s+q,b=s+p-1,me=q===0?meNo[a]:meTab[a];if(b>me)continue;
+      const c=F[q].c+1,m=Math.min(F[q].m,p-q);
+      if(!F[p]||c<F[p].c||(c===F[p].c&&m>F[p].m))F[p]={c,m,prev:q};
     }
-    const m=new Map();
-    for(const t of sh)for(const e of edgesOf(t)){const k=ekey(...e);if(!m.has(k))m.set(k,[]);m.get(k).push({t,e})}
-    if(i>0){const e=joins[i-1],cs=corners(sh[0]).map(c=>pt(...c)),
-      cx=(cs[0][0]+cs[1][0]+cs[2][0])/3,cy=(cs[0][1]+cs[1][1]+cs[2][1])/3,
-      p=pt(...e[0]),q=pt(...e[1]),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,d=Math.hypot(mx-cx,my-cy)||1,
-      ox=(mx-cx)/d*42,oy=(my-cy)/d*42,ux=(q[0]-p[0])*.2425,uy=(q[1]-p[1])*.2425;
-      g+=`<path d="M${f(p[0])} ${f(p[1])}L${f(p[0]+ux+ox)} ${f(p[1]+uy+oy)}L${f(q[0]-ux+ox)} ${f(q[1]-uy+oy)}L${f(q[0])} ${f(q[1])}" fill="#cfe3ff" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>`}
-    if(joins[i])g+=mark(joins[i],sh[sh.length-1],'#1565c0',5,false,'');
-    if(i>0)g+=mark(joins[i-1],sh[0],'#1565c0',5,false,'');
-    for(const L of m.values())if(L.length===2&&Math.abs(L[0].t.i-L[1].t.i)!==1)g+=mark(L[0].e,L[0].t,'#e02020',2.5,true,'');
-    g+='</g>';
-    if(hd)g+=`<text x="6" y="${f(i*H+16)}" fill="#888" font-size="13">Sheet ${i+1} of ${sheets.length}</text>`;
-  });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(w)} ${f(sheets.length*H)}" width="${f(w)}" height="${f(sheets.length*H)}" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#222"><rect width="100%" height="100%" fill="#fff"/>${g}</svg>`;
+    if(!F[M-1])return null;
+    const cuts=[];for(let p=M-1;p>0;p=F[p].prev)cuts.unshift([s+F[p].prev,s+p-1]);
+    return{s,count:F[M-1].c,minLen:F[M-1].m,segs:cuts};
+  };
+  const covers=[];for(let s=0;s<n;s++){const c=cover(s);if(c)covers.push(c)}
+  if(!covers.length)return{err:'The triangles are too big for this paper. Make them smaller.'};
+  const best=Math.min(...covers.map(c=>c.count));
+  // exactly K pieces from start s, largest smallest piece
+  const coverK=(s,K)=>{
+    const M=N+2,F=[...Array(M)].map(()=>Array(K+1).fill(null));F[0][0]={m:1e9,prev:-1};
+    for(let p=1;p<M;p++)for(let q=0;q<p;q++){const a=s+q,b=s+p-1,me=q===0?meNo[a]:meTab[a];if(b>me)continue;
+      for(let c=0;c<K;c++){const g=F[q][c];if(!g)continue;const m=Math.min(g.m,p-q);
+        if(!F[p][c+1]||m>F[p][c+1].m)F[p][c+1]={m,prev:q}}}
+    if(!F[M-1][K])return null;
+    const segs=[];for(let p=M-1,c=K;p>0;c--){const q=F[p][c].prev;segs.unshift([s+q,s+p-1]);p=q}
+    return{s,count:K,minLen:F[M-1][K].m,segs};
+  };
+  const tryK=(cs,tries)=>{let w=null;
+    for(const c of cs.sort((a,b)=>b.minLen-a.minLen||a.s-b.s).slice(0,tries)){const pk=pack(build(c),GW,GH);
+      if(!w||pk.length<w.pages.length)w={...c,pages:pk};if(pk.length===1)break}
+    return w};
+  let win=tryK(covers.filter(c=>c.count===best),6);
+  // an extra cut or two is worth it only if it saves a page; the triangles' area says how few pages are possible
+  const pageArea=GW*GH*CELL*CELL,triArea=L*L*Math.sqrt(3)/4,fewest=Math.max(1,Math.ceil((N+1)*triArea/pageArea));
+  win.extra=0;
+  if(prefer==='pages')for(let x=1;x<=2&&win.pages.length>fewest;x++){
+    const cs=[];for(let s=0;s<n;s++){const c=coverK(s,best+x);if(c)cs.push(c)}
+    const w=cs.length&&tryK(cs,x===1?6:3);if(w&&w.pages.length<win.pages.length){win=w;win.extra=x}}
+
+  // ---- turn the winning cuts into pieces: outlines, labels, red cut lines, blue joins
+  function build(c){
+    const k=c.segs.length;
+    return c.segs.map(([a,b],j)=>{
+      const polys=[],prims=[],tris=[];
+      for(let i=a;i<=b;i++){polys.push(TM[i]);tris.push(i)}
+      const tab=j>0?tabPts(T[a-1],T[a]):null;if(tab)polys.push(tab);
+      for(let i=a;i<=b;i++)prims.push({t:'poly',pts:TM[i],stroke:'#222',w:.3});
+      if(tab)prims.push({t:'poly',pts:tab,stroke:'#222',w:.3,fill:'#cfe3ff'});
+      const letter=x=>String.fromCharCode(97+x);
+      const blue=(i,o,lab,onTab)=>{const e=shared(T[i],T[o]).map(mm);prims.push({t:'line',pts:e,stroke:'#1565c0',w:1});
+        const cs=TM[i],cx=(cs[0][0]+cs[1][0]+cs[2][0])/3,cy=(cs[0][1]+cs[1][1]+cs[2][1])/3,mx=(e[0][0]+e[1][0])/2,my=(e[0][1]+e[1][1])/2;
+        const at=onTab?[mx+(mx-cx)*.62,my+(my-cy)*.62]:[mx+(cx-mx)*.22,my+(cy-my)*.22];
+        prims.push({t:'text',x:at[0],y:at[1],s:(onTab?.12:.1)*L,color:'#1565c0',bold:1,str:lab})};
+      if(j>0)blue(a,a-1,letter(j-1),true);
+      if(j<k-1)blue(b,b+1,letter(j),false);
+      const m=new Map();
+      for(let i=a;i<=b;i++){const cs=T[i].c;for(const[u,v]of[[0,1],[1,2],[2,0]]){const kk=ekey(cs[u],cs[v]);if(!m.has(kk))m.set(kk,[]);m.get(kk).push({i,e:[TM[i][u],TM[i][v]]})}}
+      for(const Lst of m.values())if(Lst.length===2&&Math.abs(Lst[0].i-Lst[1].i)!==1)prims.push({t:'line',pts:Lst[0].e,stroke:'#e02020',w:.5,dash:[2.2,1.6]});
+      for(let i=a;i<=b;i++){const cs=TM[i],cx=(cs[0][0]+cs[1][0]+cs[2][0])/3,cy=(cs[0][1]+cs[1][1]+cs[2][1])/3;
+        prims.push({t:'text',x:cx,y:cy,dy:-.075*L,s:.13*L,color:'#222',str:String(T[i].top)});   // dy: applied after the piece is turned,
+        prims.push({t:'text',x:cx,y:cy,dy:.075*L,s:.13*L,color:'#222',str:String(T[i].bottom)})} // so the pair always stacks top over bottom
+      return{j,a,b,polys,prims,area:(b-a+1)};
+    });
+  }
+  const[PWm,PHm]=PAPER[paper];
+  return{rows,T,win,n,N,PW:PWm,PH:PHm,L};
+}
+
+// ---- packing on a grid of CELL mm squares; pieces keep GAP cells apart
+function mask(piece,th){
+  piece.m=piece.m||{};const key=th.toFixed(4);if(piece.m[key])return piece.m[key];
+  const c=Math.cos(th),s=Math.sin(th),R=piece.polys.map(P=>P.map(([x,y])=>[x*c-y*s,x*s+y*c]));
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const P of R)for(const[x,y]of P){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  const W=Math.ceil((x1-x0)/CELL-1e-9),H=Math.ceil((y1-y0)/CELL-1e-9),occ=new Uint8Array(W*H);
+  // exact scanline cover: in each row of cells, mark every cell the convex polygon reaches
+  for(const P0 of R){const P=P0.map(([x,y])=>[(x-x0)/CELL,(y-y0)/CELL]);
+    let b0=1e9,b1=-1e9;for(const[,y]of P){b0=Math.min(b0,y);b1=Math.max(b1,y)}
+    for(let v=Math.max(0,Math.floor(b0));v<=Math.min(H-1,Math.floor(b1-1e-9));v++){
+      let lo=1e9,hi=-1e9;const ya=v,yb=v+1;
+      for(let i=0;i<P.length;i++){const[ax,ay]=P[i],[bx,by]=P[(i+1)%P.length];
+        if(ay>=ya&&ay<=yb){lo=Math.min(lo,ax);hi=Math.max(hi,ax)}
+        for(const yy of[ya,yb])if((ay-yy)*(by-yy)<0){const x=ax+(bx-ax)*(yy-ay)/(by-ay);lo=Math.min(lo,x);hi=Math.max(hi,x)}}
+      if(lo>hi)continue;
+      for(let u=Math.max(0,Math.floor(lo));u<=Math.min(W-1,Math.floor(hi-1e-9));u++)occ[v*W+u]=1}}
+  const cells=[],G=GAP,DW=W+2*G,DH=H+2*G,dm=new Uint8Array(DW*DH),dl=[];
+  for(let v=0;v<H;v++)for(let u=0;u<W;u++)if(occ[v*W+u]){cells.push([u,v]);
+    for(let dv=-G;dv<=G;dv++)for(let du=-G;du<=G;du++)if(du*du+dv*dv<=G*G+G)dm[(v+dv+G)*DW+u+du+G]=1}
+  for(let v=0;v<DH;v++)for(let u=0;u<DW;u++)if(dm[v*DW+u])dl.push([u-G,v-G]);
+  return piece.m[key]={th,W,H,x0,y0,cells,dil:dl};
+}
+function pack(pieces,GW,GH){
+  const pages=[],order=[...pieces].sort((a,b)=>b.area-a.area||a.j-b.j);
+  const tryPage=(pg,pc,angs)=>{let best=null;
+    if(mask(pc,0).cells.length>pg.free)return null;   // not enough room left on this page at any angle (roughly)
+    for(const th of angs){
+      const c=Math.cos(th),s=Math.sin(th);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+      for(const P of pc.polys)for(const[x,y]of P){const u=x*c-y*s,v=x*s+y*c;if(u<x0)x0=u;if(u>x1)x1=u;if(v<y0)y0=v;if(v>y1)y1=v}
+      if(Math.ceil((x1-x0)/CELL-1e-9)>GW||Math.ceil((y1-y0)/CELL-1e-9)>GH)continue;   // too big this way round: skip the raster
+      if(best&&best.score===0)break;                                                 // top-left corner: nothing beats it
+      const M=mask(pc,th);
+      outer:for(let Y=0;Y+M.H<=GH;Y++){if(best&&Y*GW>best.score)break;for(let X=0;X+M.W<=GW;X++){
+        let ok=true;for(const[u,v]of M.dil){const px=X+u,py=Y+v;if(px<0||py<0||px>=GW||py>=GH)continue;if(pg.g[py*GW+px]){ok=false;break}}
+        if(ok){const sc=Y*GW+X;if(!best||sc<best.score)best={score:sc,X,Y,M};break outer}}}}
+    return best};
+  const place=(pg,pc,b)=>{for(const[u,v]of b.M.cells)pg.g[(b.Y+v)*GW+b.X+u]=1;pg.free-=b.M.cells.length;pg.items.push({pc,X:b.X,Y:b.Y,M:b.M})};
+  for(const pc of order){let done=false;
+    for(const angs of[ANG30,ANG5]){
+      for(const pg of pages){const b=tryPage(pg,pc,angs);if(b){place(pg,pc,b);done=true;break}}
+      if(done)break;
+      const pg={g:new Uint8Array(GW*GH),items:[],free:GW*GH},b=tryPage(pg,pc,angs);if(b){pages.push(pg);place(pg,pc,b);done=true;break}
+    }
+    if(!done)pages.push({g:null,items:[],fail:pc});   // should not happen: every piece passed the fit test
+  }
+  return pages;
+}
+
+// ---- page drawing: one list of primitives per page, in mm from the top-left corner
+function pagePrims(R,pg,pi,np,rpn){
+  const out=[],c0=MARGIN,r0=MARGIN+HEAD;
+  for(const it of pg.items){const{M,X,Y}=it,c=Math.cos(M.th),s=Math.sin(M.th);
+    const tf=([x,y])=>[x*c-y*s-M.x0+c0+X*CELL,x*s+y*c-M.y0+r0+Y*CELL];
+    for(const p of it.pc.prims)out.push(p.t==='text'?{...p,...(([x,y])=>({x,y:y+(p.dy||0)}))(tf([p.x,p.y]))}:{...p,pts:p.pts.map(tf)})}
+  out.push({t:'text',x:MARGIN,y:MARGIN+2,s:3,color:'#888',str:'Flexagon '+rpn+'   ·   page '+(pi+1)+' of '+np+'   ·   '+R.L+' mm triangles',anchor:'start'});
+  return out;
+}
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function pageSVG(prims,PW,PH){
+  const H=PH-.5;let g='';  // a hair short of the page so printing never spills onto a blank page
+  for(const p of prims){
+    if(p.t==='text'){g+=`<text x="${f(p.x)}" y="${f(p.y+.35*p.s)}" font-size="${f(p.s)}" fill="${p.color}"${p.bold?' font-weight="bold"':''} text-anchor="${p.anchor||'middle'}">${esc(p.str)}</text>`;continue}
+    const d='M'+p.pts.map(q=>f(q[0])+' '+f(q[1])).join('L')+(p.t==='poly'?'Z':'');
+    g+=`<path d="${d}" fill="${p.fill||'none'}" stroke="${p.stroke}" stroke-width="${p.w}"${p.dash?` stroke-dasharray="${p.dash.join(' ')}"`:''} stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${PW}mm" height="${f(H)}mm" viewBox="0 0 ${PW} ${f(H)}" font-family="Helvetica,Arial,sans-serif"><rect width="100%" height="100%" fill="#fff"/>${g}</svg>`;
+}
+
+// ---- a small PDF writer: lines, filled polygons and Helvetica text are all the pages need
+const HW={'0':556,'1':556,'2':556,'3':556,'4':556,'5':556,'6':556,'7':556,'8':556,'9':556,' ':278,'.':278,'i':222,'l':222,'j':222,'f':278,'t':278,'r':333,'m':833,'w':722};
+const textW=(s,bold)=>[...s].reduce((a,ch)=>a+(HW[ch]||(bold?611:556)),0)/1000;
+function makePDF(pagesPrims,PW,PH){
+  const k=72/25.4,X=x=>(x*k).toFixed(2),Y=y=>((PH-y)*k).toFixed(2),
+    rgb=h=>{if(h.length===4)h='#'+[...h.slice(1)].map(c=>c+c).join('');return[1,3,5].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' ')};
+  const objs=[];const add=s=>{objs.push(s);return objs.length};
+  const cat=add(''),pagesId=add(''),f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),
+    f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const kids=[];
+  for(const prims of pagesPrims){
+    let s='1 j 1 J\n';
+    for(const p of prims){
+      if(p.t==='text'){const w=textW(p.str,p.bold)*p.s,x=p.anchor==='start'?p.x:p.x-w/2;
+        s+=`BT /${p.bold?'F2':'F1'} ${(p.s*k).toFixed(2)} Tf ${rgb(p.color)} rg ${X(x)} ${Y(p.y+.35*p.s)} Td (${p.str.replace(/[\\()]/g,'\\$&').replace(/·/g,'\\267')}) Tj ET\n`;continue}
+      s+=`${rgb(p.stroke)} RG ${(p.w*k).toFixed(2)} w [${p.dash?p.dash.map(d=>(d*k).toFixed(2)).join(' '):''}] 0 d\n`;
+      if(p.fill)s+=`${rgb(p.fill)} rg\n`;
+      s+=p.pts.map((q,i)=>X(q[0])+' '+Y(q[1])+(i?' l':' m')).join(' ')+(p.t==='poly'?' h':'')+(p.fill?' B\n':' S\n');
+    }
+    const cs=add(`<< /Length ${s.length} >>\nstream\n${s}endstream`);
+    kids.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${X(PW)} ${(PH*k).toFixed(2)}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${cs} 0 R >>`));
+  }
+  objs[cat-1]=`<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+  objs[pagesId-1]=`<< /Type /Pages /Kids [${kids.map(i=>i+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  let out='%PDF-1.4\n';const offs=[];
+  objs.forEach((o,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const xref=out.length;
+  out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
+  out+=`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  const bytes=new Uint8Array(out.length);for(let i=0;i<out.length;i++)bytes[i]=out.charCodeAt(i)&255;
+  return bytes;
 }
 
 // ---- polytree.c: the triangulated polygon with the tree drawn inside
@@ -163,22 +355,46 @@ function polySVG(P){
 }
 
 // ---- UI
-let cur={};
+let cur={},paper='letter',side=40,prefer='pages';
+try{const s=JSON.parse(localStorage.getItem('flexagon-strip')||'{}');if(PAPER[s.paper])paper=s.paper;if(s.side>=20&&s.side<=80)side=s.side;if(s.prefer==='joints')prefer='joints'}catch(e){}
+$('side').value=side;
+function syncUI(){document.querySelectorAll('#paper button').forEach(b=>b.classList.toggle('on',b.dataset.p===paper));document.querySelectorAll('#prefer button').forEach(b=>b.classList.toggle('on',b.dataset.v===prefer));$('sidev').textContent=side+' mm';
+  $('pagesize').textContent=`@page{size:${PAPER[paper][0]}mm ${PAPER[paper][1]}mm;margin:0}`;
+  try{localStorage.setItem('flexagon-strip',JSON.stringify({paper,side,prefer}))}catch(e){}}
 function run(){
+  syncUI();
   const s=$('rpn').value,P=parse(s);
   if(P.err){$('err').textContent=P.err;$('out').hidden=true;return}
   $('err').textContent=P.ignored.length?'Ignored characters: '+P.ignored.map(c=>"'"+c+"'").join(' '):'';
-  const rows=makeTable(P),sheets=walk(rows);
-  cur={table:tableText(rows),strip:stripSVG(sheets),poly:polySVG(P)};
-  $('tab').textContent=cur.table;$('strip').innerHTML=cur.strip;$('poly').innerHTML=cur.poly;
-  $('snote').innerHTML=rows.length+' triangles repeated 3 times around the strip; '+(sheets.length>1?sheets.length+' sheets, split where the strip lands on itself.':'1 sheet.')+' <b style="color:#e0453a">Red dashes</b> = cut here (the triangles touch but are not neighbors in the table). <b style="color:#4a90e2">Blue</b> = the strip continues onto the next sheet across this edge, so glue the sheets together here. Red dashes over blue means both: cut it from the triangle it touches, and glue it to the next sheet. All other shared edges are folds. The pale blue flaps are glue tabs. Each one glues behind the last triangle of the previous sheet, along the blue edge of that triangle. That edge usually carries red dashes too, because it is where you cut the triangle free from one it touches, but not always.';
+  const rows=makeTable(P),R=layout(rows,side,paper,prefer);
+  $('tab').textContent=tableText(rows);$('poly').innerHTML=polySVG(P);
+  cur={table:tableText(rows),poly:polySVG(P)};
+  if(R.err){$('err').textContent=R.err;$('pages').innerHTML='';$('printpages').innerHTML='';$('snote').textContent='';cur.pages=null;$('out').hidden=false;return}
+  const rpn=s.replace(/\s/g,''),pg=R.win.pages,np=pg.length,prims=pg.map((p,i)=>pagePrims(R,p,i,np,rpn));
+  const svgs=prims.map(p=>pageSVG(p,R.PW,R.PH));
+  cur.pages={prims,svgs,PW:R.PW,PH:R.PH};
+  $('pages').innerHTML=svgs.map((v,i)=>`<figure>${v}<figcaption>Page ${i+1}</figcaption></figure>`).join('');
+  $('printpages').innerHTML=svgs.join('');
+  const k=R.win.segs.length;
+  $('snote').innerHTML=rows.length+' kinds of triangle, repeated 3 times around the strip, plus one that glues onto the first: '+(R.N+1)+' triangles in '+
+    (k===1?'one piece':k+' pieces')+' on '+(np===1?'one page':np+' pages')+(R.win.extra?' (one more cut than the fewest possible'.replace('one more',R.win.extra===1?'one more':'two more')+', to save paper)':'')+'. Print at actual size (100%), not “fit to page”.'+
+    ' <b style="color:#e0453a">Red dashes</b> = cut here (the triangles touch but are not neighbors in the strip). All other lines inside a piece are folds.'+
+    (k>1?' <b style="color:#4a90e2">Blue</b> edges with the same letter join: the pale blue flap marked <b>a</b> glues behind the triangle whose blue edge is marked <b>a</b>, with the two blue edges lined up. Red dashes over blue means both: cut it free there, and glue it to the matching flap.':'');
   $('out').hidden=false;
 }
-function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-$('rpn').addEventListener('input',run);
+let pend=0;const sched=()=>{if(!pend){pend=1;requestAnimationFrame(()=>{pend=0;run()})}};
+function dl(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('rpn').addEventListener('input',sched);
+$('side').addEventListener('input',()=>{side=+$('side').value;sched()});
+document.querySelectorAll('#paper button').forEach(b=>b.onclick=()=>{paper=b.dataset.p;run()});
+document.querySelectorAll('#prefer button').forEach(b=>b.onclick=()=>{prefer=b.dataset.v;run()});
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{$('rpn').value=b.dataset.r;run()});
 $('dt').onclick=()=>dl('flexagon.table',cur.table,'text/plain');
-$('ds').onclick=()=>dl('flexagon-strip.svg',cur.strip,'image/svg+xml');
 $('dp').onclick=()=>dl('flexagon-polygon.svg',cur.poly,'image/svg+xml');
+$('pr').onclick=()=>window.print();
+$('dpdf').onclick=()=>{if(cur.pages)dl('flexagon-pages.pdf',makePDF(cur.pages.prims,cur.pages.PW,cur.pages.PH),'application/pdf')};
+$('ds').onclick=()=>{if(!cur.pages)return;const{svgs,PW,PH}=cur.pages,gap=10,H=PH+gap;
+  const body=svgs.map((v,i)=>v.replace('<svg ',`<svg x="0" y="${i*H}" `).replace(/ width="[^"]*mm" height="[^"]*mm"/,` width="${PW}" height="${f(PH-.5)}"`)).join('');
+  dl('flexagon-pages.svg',`<svg xmlns="http://www.w3.org/2000/svg" width="${PW}mm" height="${svgs.length*H-gap}mm" viewBox="0 0 ${PW} ${svgs.length*H-gap}">${body}</svg>`,'image/svg+xml')};
 run();
-</script></main></body></html>
+</script></body></html>
