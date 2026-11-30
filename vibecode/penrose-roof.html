@@ -45,6 +45,8 @@
   .stepper.off { opacity: 0.4; }
   .hidebox { display: flex; align-items: center; gap: 5px; margin-left: auto; min-width: 0; font-size: 12px; cursor: pointer; }
   .hidebox input { accent-color: var(--accent); margin: 0; cursor: pointer; }
+  .opt { font-size: 13px; color: var(--muted); }
+  .texopts { margin-left: 22px; }
   .sec h2 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0;
             text-transform: uppercase; letter-spacing: .05em; }
   .row { display: flex; align-items: center; gap: 9px; }
@@ -114,11 +116,13 @@
         <div class="row" title="How strongly the lamp brightens faces turned toward it."><label for="dif">Contrast</label><input type="range" id="dif" min="0" max="1.4" step="0.01" value="0.8"><span class="val" id="difv"></span></div>
       </div>
       <div class="sec">
-        <label class="head" title="Faint blotches on every tile, slightly lighter or darker patches of finish. Turn off for faster drawing, especially when tilting or zoomed out."><input type="checkbox" id="texon" checked><h2>Texture</h2></label>
-        <div class="texopts" id="texopts">
+        <h2>Surface</h2>
+        <label class="head" title="A narrow V-groove along every tile edge. Its two walls catch the light differently, so the edges read even where neighbouring tiles are the same shade."><input type="checkbox" id="groove" checked><span class="opt">Grooves</span></label>
+        <label class="head" title="Faint lines across every tile, parallel to its short diagonal, slightly less reflective than the tile. In 3D every tile is the same rhombus, so the lines are the same on fat and thin tiles: on fat tiles they run level across the slope, on thin tiles straight up it."><input type="checkbox" id="lines" checked><span class="opt">Lines</span></label>
+        <label class="head" title="Faint blotches on every tile, slightly lighter or darker patches of finish. Purely decorative: they carry no meaning. Turn off for faster drawing, especially when tilting or zoomed out."><input type="checkbox" id="texon"><span class="opt">Texture</span></label>
+        <div class="texopts off" id="texopts">
         <div class="row" title="How fine the blotches are: roughly this many patches along each tile edge."><label for="grain">Grain</label><input type="range" id="grain" min="2" max="8" step="1"><span class="val" id="grainv"></span></div>
         </div>
-        <label class="head" title="A narrow V-groove along every tile edge. Its two walls catch the light differently, so the edges read even where neighbouring tiles are the same shade."><input type="checkbox" id="groove" checked><span style="font-size:13px;color:var(--muted)">Grooves</span></label>
       </div>
       <div class="sec">
         <h2>Tiling</h2>
@@ -158,7 +162,7 @@ const E = [0, 1, 2, 3, 4].map((j) => [Math.cos(2 * Math.PI * j / 5), Math.sin(2 
 const S = {
   gamma: [0.11, 0.23, 0.17, 0.29, 0.20],
   cx: 0, cy: 0, scale: 34,                 // world point at the view center; pixels per unit edge
-  tilt: 0, turn: 0, texOn: true, groove: true, hideFat: false, hideThin: false, grain: 4, light: [-0.35, 0.35, 0.87], amb: 0.3, dif: 0.8,
+  tilt: 0, turn: 0, texOn: false, groove: true, lines: true, hideFat: false, hideThin: false, grain: 4, light: [-0.35, 0.35, 0.87], amb: 0.3, dif: 0.8,
   fat: "#2e8cff", thin: "#e05652", bg: "#ffffff",
 };
 let faces = [], tiles = 0;
@@ -289,6 +293,34 @@ function cellsOf(f, g) {
   return got;
 }
 
+/* ---- lines ----
+   Stripes across each tile, parallel to its short diagonal, a little less reflective. In 3D
+   every face is the same golden rhombus, and its short diagonal is also the short one seen
+   from above: corner 1 to corner 3 on a fat tile (level, across the slope), corner 0 to
+   corner 2 on a thin one (straight uphill). In tile coordinates (a, b), with a corner at
+   P0 + a u + b w, a stripe is the unit square cut by two parallel lines.                  */
+const LINE_COUNT = 19, LINE_HALF = 0.0175, LINE_DIM = 0.94;   // gaps about twice the line width
+function clipLin(poly, ca, cb, c) {                            // keep ca*a + cb*b <= c
+  const out = [];
+  for (let k = 0; k < poly.length; k++) {
+    const p = poly[k], q = poly[(k + 1) % poly.length];
+    const dp = ca * p[0] + cb * p[1] - c, dq = ca * q[0] + cb * q[1] - c;
+    if (dp <= 0) out.push(p);
+    if ((dp < 0) !== (dq < 0) && dp !== dq) { const t = dp / (dp - dq); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); }
+  }
+  return out;
+}
+const LINE_POLYS = [[1, 1], [1, -1]].map(([ca, cb]) => {      // fat: a + b constant; thin: a - b constant
+  const lo = cb > 0 ? 0 : -1, hi = cb > 0 ? 2 : 1, out = [];
+  for (let k = 0; k < LINE_COUNT; k++) {
+    const c = lo + (hi - lo) * (k + 0.5) / LINE_COUNT;
+    let q = clipLin([[0, 0], [1, 0], [1, 1], [0, 1]], ca, cb, c + LINE_HALF);
+    q = clipLin(q, -ca, -cb, -(c - LINE_HALF));
+    if (q.length > 2) out.push(q);
+  }
+  return out;
+});
+
 /* ---- grooves ----
    Each tile edge is a narrow V-groove. On screen it is a strip along the inside of every
    edge; the strip is that tile's wall of the groove, sloping down toward the edge at 45
@@ -367,6 +399,12 @@ function layout() {
     const item = { sx, sy, depth, col: shade(n, base), groups: [], walls: [] };
     placed.push(item);
     if (S.groove) item.walls = grooveWalls(P, n, sx, sy, base, shade);
+    if (S.lines && S.scale >= 28) {                            // stripes across the short diagonal; dropped when
+                                                               // zoomed out so far that they would shimmer (moire)
+      const col = shade(n, base.map((c) => c * LINE_DIM));
+      const polys = LINE_POLYS[f.thin ? 1 : 0].map((q) => q.map(([a, b]) => [sx[0] + a * (sx[1] - sx[0]) + b * (sx[3] - sx[0]), sy[0] + a * (sy[1] - sy[0]) + b * (sy[3] - sy[0])]));
+      item.lines = { col, polys };
+    }
     if (ng === 1) continue;
 
     // world (x, y) -> screen is affine on a flat face: fit it from three corners
@@ -424,6 +462,15 @@ function paint(c, faces, w, h) {
         c.closePath();
       }
       c.fillStyle = g.col; c.fill();
+    }
+    if (f.lines) {                                         // the stripes, one path per tile
+      c.beginPath();
+      for (const q of f.lines.polys) {
+        c.moveTo(q[0][0], q[0][1]);
+        for (let k = 1; k < q.length; k++) c.lineTo(q[k][0], q[k][1]);
+        c.closePath();
+      }
+      c.fillStyle = f.lines.col; c.fill();
     }
     for (const g of f.walls) {                             // this tile's side of each edge groove
       c.beginPath();
@@ -587,6 +634,7 @@ function syncWobble() {
 }
 $("hidefat").addEventListener("change", (e) => { S.hideFat = e.target.checked; draw(); });
 $("hidethin").addEventListener("change", (e) => { S.hideThin = e.target.checked; draw(); });
+$("lines").addEventListener("change", (e) => { S.lines = e.target.checked; draw(); });
 $("groove").addEventListener("change", (e) => { S.groove = e.target.checked; draw(); });
 $("wobble").addEventListener("change", (e) => { WOB.on = e.target.checked; syncWobble(); draw(); });
 for (const [id, d] of [["wobdown", -1], ["wobup", 1]])
@@ -614,6 +662,8 @@ $("savesvg").addEventListener("click", () => {
     out.push(`<polygon points="${p.sx.map((x, k) => f(x) + "," + f(p.sy[k])).join(" ")}" fill="${p.col}" stroke="${p.col}"/>`);
     for (const g of p.groups)
       out.push(`<path d="${g.polys.map((q) => "M" + q.map(([x, y]) => f(x) + "," + f(y)).join("L") + "Z").join("")}" fill="${g.col}" stroke="none"/>`);
+    if (p.lines)
+      out.push(`<path d="${p.lines.polys.map((q) => "M" + q.map(([x, y]) => f(x) + "," + f(y)).join("L") + "Z").join("")}" fill="${p.lines.col}" stroke="none"/>`);
     for (const g of p.walls)
       out.push(`<polygon points="${g.pts.map(([x, y]) => f(x) + "," + f(y)).join(" ")}" fill="${g.col}"/>`);
   }
