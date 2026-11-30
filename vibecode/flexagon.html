@@ -11,19 +11,22 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--fg:#ececE6;--mut:#99998f;--card:#222220;--bd:#3a3a36;--ac:#e8794a;--board:#2a2925}}
 :root[data-theme="dark"]{--bg:#171716;--fg:#ececE6;--mut:#99998f;--card:#222220;--bd:#3a3a36;--ac:#e8794a;--board:#2a2925}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+main{max-width:932px;margin:0 auto;padding:18px 16px 40px}
 h1{font-size:1.5rem;margin:0}
 .sub{color:var(--mut);margin:2px 0 14px}
-.wrap{display:flex;gap:18px;align-items:flex-start}
-.board{flex:1;min-width:0;position:relative}
+.wrap{display:grid;grid-template-columns:130px minmax(0,1fr) 250px;gap:16px;align-items:start}
+.ctl{grid-column:1;grid-row:1}.board{grid-column:2;grid-row:1}.side{grid-column:3;grid-row:1/span 2}.mores{grid-column:1/span 2;grid-row:2;display:flex;flex-direction:column;gap:12px;min-width:0}
+.board{min-width:0;position:relative;background:var(--board);border-radius:12px}
+.ctl{display:flex;flex-direction:column;gap:8px}
+.ctl button{width:100%}
 .pop{position:absolute;z-index:5;background:var(--card);border:1px solid var(--bd);border-radius:8px;box-shadow:0 3px 12px rgba(0,0,0,.18);padding:6px 8px;font-size:.88rem;display:flex;gap:6px;align-items:center;white-space:nowrap;transform:translate(-50%,10px)}
 .pop[hidden]{display:none}
 .pop button{font-size:.85rem;padding:2px 9px}
 .pop .yes{background:#1f6fb2;border-color:#1f6fb2;color:#fff}
-#hex{display:block;width:100%;height:auto;background:var(--board);border-radius:12px;touch-action:manipulation;cursor:default}
+#hex{display:block;width:100%;max-width:calc((100vh - 170px) * 460 / 520);min-width:260px;margin:0 auto;height:auto;touch-action:manipulation;cursor:default}
 .under{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-#status{color:var(--mut);min-height:1.5em;flex:1 1 220px}
-.side{width:250px;flex:none;display:flex;flex-direction:column;gap:12px}
+#status{color:var(--mut);font-size:.9rem;line-height:1.4;margin-top:4px}
+.side{display:flex;flex-direction:column;gap:12px}
 .sec{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
 .sec h3{margin:0 0 6px;font-size:.95rem}
 #poly{display:block;width:100%;max-width:230px;height:auto;margin:0 auto}
@@ -36,13 +39,13 @@ input[type=text]{width:100%;box-sizing:border-box;font:.95rem ui-monospace,Menlo
 .chips{display:flex;gap:6px;align-items:center;font-size:.9rem;color:var(--mut)}
 .chip{display:inline-block;min-width:1.6em;text-align:center;border-radius:6px;padding:0 6px;color:#222;font-weight:600;border:1px solid rgba(0,0,0,.15)}
 label{font-size:.92rem;cursor:pointer}
-details.more{margin-top:18px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px}
+details.more{margin:0;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px}
 details.more summary{cursor:pointer;font-weight:600}
 pre{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;overflow-x:auto;margin:8px 0 0;max-height:260px}
 .pages{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
 .pages svg{display:block;width:230px;height:auto;background:#fff;border:1px solid var(--bd)}
 .how p{color:var(--fg)}
-@media(max-width:760px){.wrap{flex-direction:column}.side{width:100%}}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.board{grid-row:1;grid-column:1}.ctl{grid-row:2;grid-column:1;flex-direction:row;flex-wrap:wrap;align-items:center}.ctl button{width:auto}#status{flex:1 1 220px;margin:0}.side{grid-row:3;grid-column:1}.mores{grid-row:4;grid-column:1}}
 
   /* link back to the Math Toys index, a breadcrumb in front of the title */
   a.home { font-size: max(12px, 0.6em); font-weight: 400; letter-spacing: 0; color: inherit; opacity: 0.55;
@@ -52,15 +55,15 @@ pre{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8p
 <h1><a class="home" href="./" title="All the math toys">Math Toys&nbsp;&rsaquo;</a>Interactive Flexagon</h1>
 <p class="sub">Tap a corner to pinch-flex there. The polygon is a map of the faces: the solid edge joins the two you can see, and the dashed edges are one flex away (click one to go there).</p>
 <div class="wrap">
+  <div class="ctl">
+    <button id="turn" title="Turn the flexagon over, to see the other face">Turn over</button>
+    <button id="flip">Flip diagonal</button>
+    <button id="undo" title="Undo the last flex or turn">Undo</button>
+    <span id="status"></span>
+  </div>
   <div class="board">
-    <svg id="hex" viewBox="0 0 600 560" role="img" aria-label="The flexagon, seen from the front"></svg>
+    <svg id="hex" viewBox="70 20 460 520" role="img" aria-label="The flexagon, seen from the front"></svg>
     <div class="pop" id="confirm" hidden><span id="cmsg"></span><button class="yes" id="cyes" title="Force the flex and unfold the new face">Unfold</button><button id="cno">Cancel</button></div>
-    <div class="under">
-      <button id="turn" title="Turn the flexagon over, to see the other face">Turn over</button>
-      <button id="flip">Flip diagonal</button>
-      <button id="undo" title="Undo the last flex or turn">Undo</button>
-      <span id="status"></span>
-    </div>
   </div>
   <div class="side">
     <div class="sec">
@@ -84,12 +87,12 @@ pre{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8p
       <label title="Tint each face with its own color"><input type="checkbox" id="color" checked> Color the faces</label><br><label title="Show each flex as folding paper (off: change instantly)"><input type="checkbox" id="anim" checked> Animate flexes</label>
     </div>
   </div>
-</div>
-<details class="more"><summary>Table</summary><pre id="tab"></pre></details>
+<div class="mores">
 <details class="more" id="stripbox"><summary>Strip to print</summary>
   <p style="color:var(--mut);margin:8px 0 0">The same strip as the <a href="flexagon-strip.html" style="color:inherit">strip generator</a> makes, 40&nbsp;mm triangles on Letter paper. <button id="dpdf">Download PDF</button></p>
   <div class="pages" id="pages"></div>
 </details>
+<details class="more"><summary>Table</summary><pre id="tab"></pre></details>
 <details class="more how"><summary>How it works</summary>
 <p>A hexaflexagon with n faces is a strip of 3n paper triangles, folded into six stacks ("pats") around the center. The faces are the corners of a polygon cut into triangles, and the tree string describes that cutting. In any position you see two faces, front and back, and they are always the two ends of an edge of the polygon. A pinch flex brings out the third face of a triangle on that edge, so it moves the highlighted edge to another edge of that triangle. The two sets of alternate corners flex into the two triangles on either side of the edge. When the edge is on the outside of the polygon, there is no triangle on one side, and the flexagon will not open there.</p>
 <p>Every pinch can be undone by the same kind of pinch done from the back, at the other three corners: on paper you push the centre the other way. So from any position there are up to four flexes, one from the front and one from the back into each triangle on the current edge. The dashed edges on the polygon show where they lead, red for a pinch from the front and blue for one from the back.</p>
@@ -98,6 +101,8 @@ pre{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8p
 <p>The strip, the table and the face polygon are Joseph Madachy's construction from <i>Mathematics on Vacation</i> (1966); <a href="madachy.html" style="color:inherit">Madachy's flexagon recipe</a> explains it step by step.</p>
 <p>The paper is modeled with Scott Sherman's pat notation: each pat is a nested stack of leaves, and the pinch flex is his rewrite rule. The flexagon is built by flexing, starting from a ring of six triangles with two faces and forcing a flex wherever a new face is needed. The strip that comes out is checked to be the same as the one the strip generator makes. Each visible triangle is placed by following the hinges around the strip, which fixes which paper corner is at the center and which way its number faces. Neighboring triangles are joined by a crease when they are hinged together, and separated by a slit when they are not.</p>
 </details>
+</div>
+</div>
 </main>
 <script>
 const f = n => +n.toFixed(2), R3 = Math.sqrt(3) / 2;
@@ -247,7 +252,7 @@ function layout(rows,L,paper,prefer='pages'){
       for(const Lst of m.values())if(Lst.length===2&&Math.abs(Lst[0].i-Lst[1].i)!==1)prims.push({t:'line',pts:Lst[0].e,stroke:'#e02020',w:.5,dash:[2.2,1.6]});
       for(let i=a;i<=b;i++){const cs=TM[i],cx=(cs[0][0]+cs[1][0]+cs[2][0])/3,cy=(cs[0][1]+cs[1][1]+cs[2][1])/3;
         prims.push({t:'text',x:cx,y:cy,dy:-.075*L,s:.13*L,color:'#222',str:String(T[i].top)});   // dy: applied after the piece is turned,
-        prims.push({t:'text',x:cx,y:cy,dy:.075*L,s:.13*L,color:'#222',str:String(T[i].bottom)})} // so the pair always stacks top over bottom
+        prims.push({t:'text',x:cx,y:cy,dy:.075*L,s:.13*L,color:'#222',str:'('+T[i].bottom+')'})} // so the pair always stacks top over bottom
       return{j,a,b,polys,prims,area:(b-a+1)};
     });
   }

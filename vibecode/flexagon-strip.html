@@ -73,7 +73,7 @@ details p{color:var(--fg)}
 <h2>Polygon triangulation <button id="dp">Download polygon.svg</button></h2><div class="box" id="poly"></div>
 </div>
 <details><summary>How it works</summary>
-<p>The tree string describes a triangulated polygon, drawn at the bottom of the page. Its corners are the flexagon's faces, and each of its sides becomes one kind of triangle in the strip, labeled with the two faces it carries. The strip repeats those triangles three times, plus one extra triangle that glues onto the first.</p>
+<p>The tree string describes a triangulated polygon, drawn at the bottom of the page. Its corners are the flexagon's faces, and each of its sides becomes one kind of triangle in the strip, labeled with the two faces it carries: the front face, and under it the back face in parentheses, as in Madachy's drawings. The back numbers are only a guide, since the strip is printed on one side. The strip repeats those triangles three times, plus one extra triangle that glues onto the first.</p>
 <p>Laid flat, the strip often runs into itself, and long strips run off the paper. So it is cut into pieces. Every stretch of the strip is checked: it must not land on itself (counting the glue tab at its start), and it must fit inside the printable area when turned to some angle. Since any shorter stretch of a good stretch is also good, the fewest pieces can be found exactly. The strip is a closed loop, so every starting point is tried. Among the layouts with the fewest pieces, the most even ones are packed onto pages, and the one that needs the fewest pages wins. With <i>Fewer pages</i>, if that layout spills onto more pages than the triangles' area needs, one or two more cuts are tried, and kept only if they save a page. Every cut is a glue joint, and joints are a flexagon's weak spots, so <i>Fewer joints</i> skips that step.</p>
 <p>Packing works on a 2 mm grid. Each piece is tried at 30° steps (finer steps only if needed), placed as high and then as far left as it fits, with a 4 mm gap between pieces so there is room to cut.</p>
 </details>
@@ -227,7 +227,7 @@ function layout(rows,L,paper,prefer='pages'){
       for(const Lst of m.values())if(Lst.length===2&&Math.abs(Lst[0].i-Lst[1].i)!==1)prims.push({t:'line',pts:Lst[0].e,stroke:'#e02020',w:.5,dash:[2.2,1.6]});
       for(let i=a;i<=b;i++){const cs=TM[i],cx=(cs[0][0]+cs[1][0]+cs[2][0])/3,cy=(cs[0][1]+cs[1][1]+cs[2][1])/3;
         prims.push({t:'text',x:cx,y:cy,dy:-.075*L,s:.13*L,color:'#222',str:String(T[i].top)});   // dy: applied after the piece is turned,
-        prims.push({t:'text',x:cx,y:cy,dy:.075*L,s:.13*L,color:'#222',str:String(T[i].bottom)})} // so the pair always stacks top over bottom
+        prims.push({t:'text',x:cx,y:cy,dy:.075*L,s:.13*L,color:'#222',str:'('+T[i].bottom+')'})} // so the pair always stacks top over bottom
       return{j,a,b,polys,prims,area:(b-a+1)};
     });
   }
