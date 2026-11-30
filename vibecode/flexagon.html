@@ -686,7 +686,7 @@ function animatePinch(S0, S1, axisPar, dir, done) {
     const order = parts.map(p => {
       const a = vecs[p.k], b = vecs[(p.k + 1) % 6];
       let fn = [-(a[1] * b[2] - a[2] * b[1]), -(a[2] * b[0] - a[0] * b[2]), -(a[0] * b[1] - a[1] * b[0])];
-      const fl = Math.hypot(...fn) || 1, push = 0.035 * close * sgn; fn = fn.map(x => x / fl * push);
+      const fl = Math.hypot(...fn) || 1, push = 0.004 * close * sgn; fn = fn.map(x => x / fl * push);
       const ap = [apex[0] + fn[0], apex[1] + fn[1], apex[2] + fn[2]];
       const A = view(ap), As = scr(A);
       const B = view([ap[0] + a[0], ap[1] + a[1], ap[2] + a[2]]), C = view([ap[0] + b[0], ap[1] + b[1], ap[2] + b[2]]);
@@ -703,9 +703,9 @@ function animatePinch(S0, S1, axisPar, dir, done) {
       const lit = s * (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / nn / Ln, flatLit = L[2] / Ln;
       p.shade.setAttribute('fill', lit > flatLit ? '#fff' : '#000');
       p.shade.setAttribute('fill-opacity', (lit > flatLit ? Math.min(0.22, (lit - flatLit) * 0.8) : Math.min(0.55, (flatLit - lit) * 0.9)).toFixed(3));
-      return { p, z: (A[2] + B[2] + C[2]) / 3 };
+      return { p, z: (A[2] + B[2] + C[2]) / 3, S: [As, Bs, Cs], Z: [A[2], B[2], C[2]], outside: showFront === (sgn > 0) };
     });
-    order.sort((x, y) => x.z - y.z).forEach(o => root.appendChild(o.p.g));
+    depthOrder(order).forEach(o => root.appendChild(o.p.g));
   };
   const parts0 = make(S0); let parts1 = null;
   // fold all the way into the propeller, hold it there a moment, then open the other way.  At the closed
@@ -728,6 +728,60 @@ function animatePinch(S0, S1, axisPar, dir, done) {
   };
   requestAnimationFrame(step);
 }
+// ---- drawing order for a handful of triangles in 3D: for every pair whose outlines overlap on screen, look at a point
+// inside the overlap and see which one is nearer there; then draw in an order that respects all of those.
+// Where two are flat against each other (a closed fin), the one showing its outside is in front.
+function clipTri(P, Q) {                        // the part of convex polygon P inside triangle Q (screen coordinates)
+  const s = Math.sign((Q[1][0] - Q[0][0]) * (Q[2][1] - Q[0][1]) - (Q[1][1] - Q[0][1]) * (Q[2][0] - Q[0][0])) || 1;
+  let out = P;
+  for (let i = 0; i < 3 && out.length; i++) {
+    const a = Q[i], b = Q[(i + 1) % 3], inside = p => s * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) >= 0;
+    const res = [];
+    for (let j = 0; j < out.length; j++) {
+      const p = out[j], q = out[(j + 1) % out.length], ip = inside(p), iq = inside(q);
+      if (ip) res.push(p);
+      if (ip !== iq) {
+        const d1 = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]), d2 = (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
+        const t = d1 / (d1 - d2); res.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+      }
+    }
+    out = res;
+  }
+  return out;
+}
+function depthAt(o, x, y) {                     // depth of triangle o's plane under the screen point (x, y)
+  const [A, B, C] = o.S, det = (B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1]);
+  if (Math.abs(det) < 1e-6) return (o.Z[0] + o.Z[1] + o.Z[2]) / 3;
+  const u = ((x - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (y - A[1])) / det, v = ((B[0] - A[0]) * (y - A[1]) - (x - A[0]) * (B[1] - A[1])) / det;
+  return o.Z[0] + u * (o.Z[1] - o.Z[0]) + v * (o.Z[2] - o.Z[0]);
+}
+function depthOrder(items) {
+  const n = items.length, after = items.map(() => []), need = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const poly = clipTri(items[i].S, items[j].S);
+    if (poly.length < 3) continue;
+    let area = 0, cx = 0, cy = 0;
+    for (let k = 0; k < poly.length; k++) { const p = poly[k], q = poly[(k + 1) % poly.length], c = p[0] * q[1] - q[0] * p[1]; area += c; cx += (p[0] + q[0]) * c; cy += (p[1] + q[1]) * c; }
+    if (Math.abs(area) < 2) continue;           // they only touch along an edge
+    cx /= 3 * area; cy /= 3 * area;
+    const di = depthAt(items[i], cx, cy), dj = depthAt(items[j], cx, cy);
+    let iFront = di > dj;
+    if (Math.abs(di - dj) < 0.02) iFront = items[i].outside && !items[j].outside ? true : items[j].outside && !items[i].outside ? false : di > dj;
+    const [back, front] = iFront ? [j, i] : [i, j];
+    after[back].push(front); need[front]++;
+  }
+  // draw farthest first: repeatedly take, among the triangles nothing is waiting behind, the deepest one
+  const done = new Array(n).fill(false), out = [];
+  for (let step = 0; step < n; step++) {
+    let pick = -1;
+    for (let i = 0; i < n; i++) if (!done[i] && need[i] === 0 && (pick < 0 || items[i].z < items[pick].z)) pick = i;
+    if (pick < 0) for (let i = 0; i < n; i++) if (!done[i] && (pick < 0 || items[i].z < items[pick].z)) pick = i;   // a cycle: fall back to depth
+    done[pick] = true; out.push(items[pick]);
+    for (const f of after[pick]) need[f]--;
+  }
+  return out;
+}
+
 function animateTurn(vis0, vis1, done) {
   const svg = $('hex'); svg.textContent = '';
   const root = el('g', {}, svg), t0 = performance.now(), T = 1000 / SPEED;
