@@ -69,7 +69,7 @@ pre{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8p
     </div>
     <div class="sec">
       <h3>Flexagon</h3>
-      <input type="text" id="rpn" value="..t..tt.t" spellcheck="false" autocomplete="off" aria-label="Tree string" title="RPN tree string: . is an empty tree, t joins the two trees before it. Optionally a bar and the face numbers around the polygon, e.g. ...tt|0,1,3,2">
+      <div style="display:flex;gap:6px"><input type="text" id="rpn" spellcheck="false" autocomplete="off" aria-label="The flexagon as a string" title="The faces in order around the polygon, with brackets for the diagonals. Copy it to save this flexagon; paste one in to load it."><button id="copy" title="Copy the string">Copy</button></div>
       <div class="err" id="err"></div>
       <div class="ex">
         <button data-r="..t" title="Three faces">tri</button>
@@ -77,6 +77,7 @@ pre{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8p
         <button data-r=".....t.tt.tt.tt" title="Ten faces">flx1</button>
         <button data-r="...t..ttt" title="Six faces">flx2</button>
       </div>
+      <div class="ex"><button id="renum" title="Number the faces 0, 1, 2, ... in order around the polygon">Renumber</button></div>
     </div>
     <div class="sec">
       <h3>Look</h3>
@@ -86,13 +87,13 @@ pre{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8p
 </div>
 <details class="more"><summary>Table</summary><pre id="tab"></pre></details>
 <details class="more" id="stripbox"><summary>Strip to print</summary>
-  <p style="color:var(--mut);margin:8px 0 0">The same strip as the <a href="flexagon-strip.html" style="color:inherit">strip generator</a> makes, 40&nbsp;mm triangles on Letter paper. <button id="dpdf">Download PDF</button></p>
+  <p style="color:var(--mut);margin:8px 0 0">The same strip as the <a href="flexagon-strip.html" style="color:inherit">strip generator</a> makes, 40&nbsp;mm triangles on Letter paper. <button id="dpdf">Download PDF</button> <a id="stripgen" href="flexagon-strip.html" style="color:inherit;font-size:.9rem" title="Open this strip in the strip generator, for other paper sizes and layouts (faces numbered in order around the polygon)">Open in the strip generator</a></p>
   <div class="pages" id="pages"></div>
 </details>
 <details class="more how"><summary>How it works</summary>
 <p>A hexaflexagon with n faces is a strip of 3n paper triangles, folded into six stacks ("pats") around the center. The faces are the corners of a polygon cut into triangles, and the tree string describes that cutting. In any position you see two faces, front and back, and they are always the two ends of an edge of the polygon. A pinch flex brings out the third face of a triangle on that edge, so it moves the highlighted edge to another edge of that triangle. The two sets of alternate corners flex into the two triangles on either side of the edge. When the edge is on the outside of the polygon, there is no triangle on one side, and the flexagon will not open there.</p>
 <p>Every pinch can be undone by the same kind of pinch done from the back, at the other three corners: on paper you push the centre the other way. So from any position there are up to four flexes, one from the front and one from the back into each triangle on the current edge. The dashed edges on the polygon show where they lead, red for a pinch from the front and blue for one from the back.</p>
-<p>Where a pinch will not open, the edge you are looking at is on the outside of the polygon. Forcing the pinch anyway discovers a new face: on paper it means splitting the triangles there and gluing in new ones, and on the polygon it adds a triangle outside that edge, with the new face as its far corner. The new face gets the next number, so the faces you already know keep theirs. The string then lists the face numbers around the polygon after a bar, as in <code>...tt|0,1,3,2</code>, so it can be pasted back in to rebuild the same flexagon, numbers and all. The table and the printed strip use the same numbers.</p>
+<p>Where a pinch will not open, the edge you are looking at is on the outside of the polygon. Forcing the pinch anyway discovers a new face: on paper it means splitting the triangles there and gluing in new ones, and on the polygon it adds a triangle outside that edge, with the new face as its far corner. The new face gets the next number, so the faces you already know keep theirs. The string under Flexagon lists the faces in order around the polygon, with a bracket around each run of faces cut off by a diagonal: the three-face flexagon is <code>0 1 2</code>, and after discovering face 3 on the edge from 0 to 1 it is <code>0 (3) 1 2</code>. Copy it to save the flexagon and paste it back to rebuild it, numbers and all (the strip generator's dot-and-t strings can be pasted too). Renumber numbers the faces 0, 1, 2, &hellip; around the polygon. The table and the printed strip use the same numbers.</p>
 <p>The animation treats the six visible triangles as rigid paper meeting at the center. In a pinch from the front, the three radial lines at the pinched corners fold away from you until they meet, while the other three follow so that each triangle keeps its 60&deg; angle at the center (one equation ties the two tilts together). The back faces fold together inside, so all you see is the face on top, squeezing into a three-armed star. It closes completely and carries on through, opening like a flower from the middle: the face that was folded inside comes out as the new front. The pinched corners are always where the top layers are not hinged together, so that is where the paper can open. Add <code>?speed=2</code> to the address to make flexes twice as fast, or <code>?speed=0.5</code> for half as fast.</p>
 <p>The strip, the table and the face polygon are Joseph Madachy's construction from <i>Mathematics on Vacation</i> (1966); <a href="madachy.html" style="color:inherit">Madachy's flexagon recipe</a> explains it step by step.</p>
 <p>The paper is modeled with Scott Sherman's pat notation: each pat is a nested stack of leaves, and the pinch flex is his rewrite rule. The flexagon is built by flexing, starting from a ring of six triangles with two faces and forcing a flex wherever a new face is needed. The strip that comes out is checked to be the same as the one the strip generator makes. Each visible triangle is placed by following the hinges around the strip, which fixes which paper corner is at the center and which way its number faces. Neighboring triangles are joined by a crease when they are hinged together, and separated by a slit when they are not.</p>
@@ -987,7 +988,7 @@ function extendAt(parity) {
   G.tris.push([fr, bk, z]);
   hist.push({ snap });
   hover = null; polyHover = null;
-  G.f.st = h.st; refreshStrip(); $('rpn').value = serialize();
+  G.f.st = h.st; refreshStrip(); showString();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !$('anim').checked) { redraw(); return; }
   animating = true; drawPoly(); status();
   animatePinch(vis0, sides(G.f), parity, 'front', () => { animating = false; redraw(); });
@@ -1001,9 +1002,50 @@ function triRPN(O, tris) {
   const rec = (i, j) => { if (j === i + 1) return '.'; const k = mid.get(i + ',' + j); return rec(i, k) + rec(k, j) + 't'; };
   return rec(0, n - 1);
 }
+// The string: the faces in order around the polygon, separated by spaces, with brackets for the diagonals.
+// A bracketed group is the run of faces cut off by one diagonal; the edge from the last face back to the
+// first closes the polygon.  The three-face flexagon is "0 1 2"; the six-face one from a straight strip is
+// "0 ((1) 2 (3)) 4 5".
 function serialize() {
-  const rpn = triRPN(G.order, G.tris), plain = G.order.every((v, i) => v === i);
-  return plain ? rpn : rpn + '|' + G.order.join(',');
+  const O = G.order, n = O.length, pos = new Map(O.map((v, i) => [v, i])), mid = new Map();
+  for (const t of G.tris) { const [i, k, j] = t.map(v => pos.get(v)).sort((x, y) => x - y); mid.set(i + ',' + j, k); }
+  const inner = (i, j) => { const k = mid.get(i + ',' + j); return [group(i, k), String(O[k]), group(k, j)].filter(s => s).join(' '); };
+  const group = (i, j) => j === i + 1 ? '' : '(' + inner(i, j) + ')';
+  return [String(O[0]), inner(0, n - 1), String(O[n - 1])].join(' ');
+}
+// read a string in that format; returns { order, tris } or { err }
+function parseFaces(src) {
+  const tok = src.replace(/[,;]/g, ' ').match(/\(|\)|\d+|\S/g) || [];
+  let p = 0;
+  const bad = m => { throw new Error(m); };
+  // a sequence at one level: numbers and bracketed groups, in order
+  const seq = () => { const out = []; while (p < tok.length && tok[p] !== ')') {
+      const t = tok[p++];
+      if (t === '(') { const g = seq(); if (tok[p++] !== ')') bad('A bracket is not closed.'); out.push({ g }); }
+      else if (/^\d+$/.test(t)) out.push({ v: +t });
+      else bad(`Unexpected "${t}".`); }
+    return out; };
+  try {
+    const top = seq(); if (p < tok.length) bad('Too many closing brackets.');
+    const order = [], tris = [];
+    // a region between faces u and v: exactly one face at this level (the triangle's tip), with at most one group on each side
+    const region = (items, u, v) => {
+      const nums = items.filter(x => 'v' in x);
+      if (!items.length) bad('A bracket is empty.');
+      if (nums.length > 1) bad(`Only one face can sit at each level, outside any bracket: write "0 (1) 2 3", not "0 1 2 3".`);
+      if (!nums.length) bad(`Each level needs one face outside the brackets, like the 2 in "0 ((1) 2 (3)) 4 5".`);
+      const at = items.indexOf(nums[0]), before = items.slice(0, at), after = items.slice(at + 1);
+      if (before.length > 1 || after.length > 1) bad('Two brackets in a row need a face between them.');
+      const k = nums[0].v;
+      if (before.length) region(before[0].g, u, k); order.push(k); if (after.length) region(after[0].g, k, v);
+      tris.push([u, k, v]);
+    };
+    if (top.length < 3 || !('v' in top[0]) || !('v' in top[top.length - 1])) bad('Start and end with a face number, with at least three faces.');
+    const u = top[0].v, v = top[top.length - 1].v;
+    order.push(u); region(top.slice(1, -1), u, v); order.push(v);
+    if (new Set(order).size !== order.length) bad('A face number appears twice.');
+    return { order, tris };
+  } catch (e) { return { err: e.message }; }
 }
 function refreshStrip() {
   G.rpn = triRPN(G.order, G.tris); G.rows = makeTable(parse(G.rpn));
@@ -1073,29 +1115,43 @@ function status() {
 }
 function redraw() { drawHex(); drawPoly(); status(); }
 
-function build() {
-  const raw = $('rpn').value.replace(/\s/g, ''), [rpn, labs] = raw.split('|'), g = grow(rpn || '');
-  if (g.err) { $('err').textContent = g.err; return; }
-  const n = g.P.n;
-  let order = [...Array(n).keys()];
-  if (labs !== undefined) {
-    const L = labs.split(',').filter(x => x !== '').map(Number);
-    if (L.length !== n || L.some(x => !Number.isInteger(x) || x < 0) || new Set(L).size !== n) { $('err').textContent = `After the bar, list the ${n} face numbers around the polygon, separated by commas.`; return; }
-    order = L;
+function build(src) {
+  src = (src ?? '').trim();
+  let rpn, order;
+  if (/^[.t]+(\|[\d,\s]*)?$/.test(src.replace(/\s/g, ''))) {           // the strip generator's tree string, maybe with |numbers
+    const [r, labs] = src.replace(/\s/g, '').split('|'), P = parse(r);
+    if (P.err) return P.err;
+    rpn = r; order = [...Array(P.n).keys()];
+    if (labs !== undefined) { const L = labs.split(',').filter(x => x !== '').map(Number);
+      if (L.length !== P.n || new Set(L).size !== P.n) return `After the bar, list the ${P.n} face numbers around the polygon.`; order = L; }
+  } else {
+    const q = parseFaces(src); if (q.err) return q.err;
+    order = q.order; rpn = triRPN(order, q.tris);
   }
-  if (n > MAXF) { $('err').textContent = `This page makes at most ${MAXF} faces.`; return; }
-  $('err').textContent = '';
+  if (order.length > MAXF) return `This page makes at most ${MAXF} faces.`;
+  const g = grow(rpn); if (g.err) return g.err;
   G = { f: g.f, map: new Map([...g.map].map(([face, c]) => [face, order[c]])), order,
         tris: g.P.list.filter(e => e.mid !== -1).map(e => [e.first, e.mid, e.last].map(c => order[c])) };
   hist = []; hover = null; polyHover = null; animId++; animating = false; pending = null; $('confirm').hidden = true;
   refreshStrip();
-  if (!WT) { $('err').textContent = 'Strip mismatch.'; return; }
-  redraw();
+  if (!WT) return 'Strip mismatch.';
+  $('err').textContent = ''; showString(); redraw();
+  return null;
+}
+function showString() { $('rpn').value = serialize(); $('stripgen').href = 'flexagon-strip.html?rpn=' + G.rpn; }
+// renumber the faces 0, 1, 2, ... in order around the polygon (undoable)
+function renumber() {
+  if (animating) return;
+  if (G.order.every((v, i) => v === i)) { $('status').textContent = 'The faces are already numbered in order around the polygon.'; return; }
+  hist.push({ snap: snapshot() });
+  const to = new Map(G.order.map((v, i) => [v, i]));
+  G.map = new Map([...G.map].map(([face, v]) => [face, to.get(v)])); G.order = G.order.map((v, i) => i); G.tris = G.tris.map(t => t.map(v => to.get(v)));
+  refreshStrip(); showString(); redraw();
 }
 function drawStrip() {
   if (!$('stripbox').open) return;
   const R = layout(G.lrows, 40, 'letter', 'pages'); if (R.err) { $('pages').textContent = R.err; return; }
-  const rpn = serialize(), pg = R.win.pages;
+  const rpn = serialize().replace(/\s+/g, ' '), pg = R.win.pages;
   G.pages = { prims: pg.map((p, i) => pagePrims(R, p, i, pg.length, rpn)), PW: R.PW, PH: R.PH };
   $('pages').innerHTML = G.pages.prims.map(p => pageSVG(p, R.PW, R.PH)).join('');
 }
@@ -1131,13 +1187,22 @@ $('cno').onclick = closeConfirm;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && pending) closeConfirm(); });
 $('turn').onclick = () => { const h = G.f.clone(); h.turnOver(); commit(h, { type: 'turn' }); };
 $('undo').onclick = () => { if (pending) closeConfirm(); if (!hist.length) return; const e = hist.pop(); hover = null; polyHover = null;
-  if (e.snap) { restore(e.snap); $('rpn').value = serialize(); } else G.f.st = e; redraw(); };
+  if (e.snap) { restore(e.snap); showString(); } else G.f.st = e; redraw(); };
 $('color').onchange = () => { showColor = $('color').checked; redraw(); };
-let tmr = 0; $('rpn').addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(build, 250); });
-document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { $('rpn').value = b.dataset.r; build(); });
+// the string field takes copy and paste, but not typing
+// (a paste or drop replaces the whole string, whatever was selected)
+const load = text => { const err = build(text); if (err) { $('err').textContent = err; showString(); } };
+$('rpn').addEventListener('beforeinput', e => e.preventDefault());
+$('rpn').addEventListener('paste', e => { e.preventDefault(); load(e.clipboardData.getData('text')); });
+$('rpn').addEventListener('drop', e => { e.preventDefault(); load(e.dataTransfer.getData('text')); });
+$('copy').onclick = () => { const v = $('rpn').value, ok = () => { $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy', 1200); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, () => { $('rpn').select(); document.execCommand('copy'); ok(); });
+  else { $('rpn').select(); document.execCommand('copy'); ok(); } };
+$('renum').onclick = renumber;
+document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const err = build(b.dataset.r); if (err) $('err').textContent = err; });
 $('stripbox').addEventListener('toggle', drawStrip);
 $('dpdf').onclick = () => { if (G.pages) { const b = makePDF(G.pages.prims, G.pages.PW, G.pages.PH), a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([b], { type: 'application/pdf' })); a.download = 'flexagon-pages.pdf'; a.click(); } };
-build();
+build(new URLSearchParams(location.search).get('faces') || '..t..tt.t');
 
 </script></body></html>

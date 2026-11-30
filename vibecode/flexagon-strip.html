@@ -358,6 +358,7 @@ function polySVG(P){
 let cur={},paper='letter',side=40,prefer='pages';
 try{const s=JSON.parse(localStorage.getItem('flexagon-strip')||'{}');if(PAPER[s.paper])paper=s.paper;if(s.side>=20&&s.side<=80)side=s.side;if(s.prefer==='joints')prefer='joints'}catch(e){}
 $('side').value=side;
+{const q=new URLSearchParams(location.search).get('rpn');if(q&&/^[.t]+$/.test(q))$('rpn').value=q}   // opened from the hexaflexagon page
 function syncUI(){document.querySelectorAll('#paper button').forEach(b=>b.classList.toggle('on',b.dataset.p===paper));document.querySelectorAll('#prefer button').forEach(b=>b.classList.toggle('on',b.dataset.v===prefer));$('sidev').textContent=side+' mm';
   $('pagesize').textContent=`@page{size:${PAPER[paper][0]}mm ${PAPER[paper][1]}mm;margin:0}`;
   try{localStorage.setItem('flexagon-strip',JSON.stringify({paper,side,prefer}))}catch(e){}}
