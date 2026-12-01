@@ -216,7 +216,7 @@
           <span id="tutcount"></span>
           <button id="tutback">Back</button>
           <button id="tutshow" title="Ring every tile still to flip, for one shortest way to a single loop." hidden>Show me</button>
-          <button id="tutagain" title="Put this board back as it was." hidden>Start over</button>
+          <button id="tutagain" title="Put this board back the way this step started.">Reset</button>
           <button id="tutnext">Next</button>
           <button id="tutskip" class="linkbtn">Skip</button>
           <span id="tutstep" class="status"></span>
@@ -1645,7 +1645,8 @@ startup();
 
    Boards are numbers, bit i = hexagon i in the usual order, chosen by search:
      54050  3 loops; 14 is a push, a quiet first flip
-     21826  3 loops: a big one, a three-tile circle (4,5,9), an edge loop at 6
+     21826  3 loops: a big one, a three-tile circle (4,5,9), an edge loop at 6; free play
+            (best 2: no tile touches all three loops, so joining them takes a push first)
      46610  3 loops meeting at 9: one merge solves it
      61488  3 loops, no merge anywhere; push 9 opens merges at 13 and 14
      21794  one loop; 9 splits it
@@ -1658,39 +1659,42 @@ const TUT_SOLS = [21794, 21808, 22034, 22274, 25874, 25890, 29714, 29744, 41762,
 
 const TUT_STEPS = [
   { board: 54050, stages: [
-    { ring: [14], click: "all",
+    { ring: [14],
       text: "Each hexagon holds three arcs, and each arc wraps one of its corners. Click the ringed hexagon to flip it." },
-    { click: "all",
+    {
       text: "Its arcs now wrap the other three corners. Click it again to flip it back, or try any other tile." },
   ] },
-  { board: 21826, stages: [
-    { click: "none",
-      text: "Across the tile edges the arcs join into closed loops, each in its own color. This board has 3: the big one, the small circle in the middle (three tiles' arcs around one corner), and the little loop at the right edge. Every closed curve counts." },
+  { board: 21826, playground: true, stages: [
+    { advanceAny: true,
+      text: "Across the tile edges the arcs join into closed loops, each in its own color. This board has 3: the big one, the small circle in the middle (three tiles' arcs around one corner), and the little loop at the right edge. Every closed curve counts. See what happens when you click." },
+    {
+      text: "Each flip redraws the loops, and the count beside the buttons keeps track. Click a tile again to undo it, or <i>Reset</i> to get the three loops back.",
+      solved: "One loop: that's the goal of the game. The next steps show how to get there on purpose." },
   ] },
-  { board: 46610, stages: [
-    { ring: [9], click: "ring",
+  { board: 46610, scripted: true, stages: [
+    { ring: [9],
       text: "The goal is a single loop. The ringed tile touches three different loops. Flip it." },
-    { click: "none",
+    {
       text: "Its three loops became one, so the count dropped by 2. That is a merge, and one loop is a solved board." },
   ] },
-  { board: 61488, stages: [
-    { ring: [9], click: "ring",
+  { board: 61488, scripted: true, stages: [
+    { ring: [9],
       text: "Here no tile touches all three loops. The ringed one touches two. Flip it." },
-    { ring: [14], click: "ring",
+    { ring: [14],
       text: "Still 3 loops: a flip that touches two loops reshapes them without changing the count. That is a push. Now the ringed tile touches all three. Flip it." },
-    { click: "none",
+    {
       text: "Solved in two flips: the push set up the merge." },
   ] },
-  { board: 21794, stages: [
-    { ring: [9], click: "ring",
+  { board: 21794, scripted: true, stages: [
+    { ring: [9],
       text: "This board is already one loop. Flip the ringed tile anyway." },
-    { ring: [9], click: "ring",
+    { ring: [9],
       text: "All three of its arcs were on the same loop, so it split, and the count went up by 2. Flip it back." },
-    { click: "none",
+    {
       text: "So a flip changes the count by −2 (three loops merge), 0 (two loops push) or +2 (one loop splits), never by an odd number." },
   ] },
   { board: 21786, exercise: 3, stages: [
-    { click: "all",
+    {
       text: "Your turn: 5 loops, and it can be done in 3 flips. Clicking a tile again undoes it. Stuck? <i>Show me</i> rings every tile still to flip; a bar marks a push and arrows pointing in a merge. In the game that is <i>Help → Solution</i>." },
   ] },
   { controls: true,
@@ -1758,8 +1762,7 @@ function tutApplyStage() {
   const st = tutStage();
   state.ring = st.ring || null;
   state.ringSteady = false; state.ringGlyphs = false;
-  state.clickable = st.click === "all" ? null
-    : st.click === "ring" ? (i) => st.ring.includes(i) : () => false;
+  state.clickable = null;                  // never lock the board: every tile always answers
   TUT.show = false;
 }
 
@@ -1777,7 +1780,7 @@ function tutGo(k) {
     state.fig = makeFigure(TUT_R, 0);
     state.bits = tutBits(step.board);
     state.flips = 0; state.last = null; state.help = "off"; state.padExtra = innerWidth < 760 ? 0.6 : 1.7;   // phones: less margin
-    TUT.flips = 0;
+    TUT.flips = 0; TUT.expect = step.board;
     recolorFresh();
     tutApplyStage();
   }
@@ -1785,13 +1788,18 @@ function tutGo(k) {
   render();
 }
 
+/* Scripted steps (3 to 5) expect particular flips. Any tile can still be clicked; a flip the
+   step didn't ask for takes the board "off script", the text says so and offers Reset, and
+   clicking the same tile again (or Reset) puts it back on script where it left off.       */
+const tutOnScript = () => !TUT_STEPS[TUT.step].scripted || tutValue(state.bits) === TUT.expect;
+
 function tutClick(i) {
-  const st = tutStage();
-  if (state.clickable && !state.clickable(i)) return;
+  const st = tutStage(), wasOn = tutOnScript();
   TUT.flips++;                             // counted first: the repaint reports it
   applyFlip(i);                            // repaints, and so tutRefresh runs
   const step = TUT_STEPS[TUT.step];
-  if (st.ring && st.ring.includes(i) && TUT.stage < step.stages.length - 1) {
+  if (wasOn && (st.advanceAny || (st.ring && st.ring.includes(i))) && TUT.stage < step.stages.length - 1) {
+    TUT.expect = tutValue(state.bits);
     TUT.stage++;
     tutApplyStage();
     render();
@@ -1806,7 +1814,7 @@ function tutLayout() {
   el("tutback").disabled = TUT.step === 0;
   el("tutnext").textContent = step.controls ? "Play" : "Next";
   el("tutshow").hidden = !step.exercise;
-  el("tutagain").hidden = !step.exercise;
+  el("tutagain").hidden = !!step.controls;
   el("tutskip").hidden = !!step.controls;
 }
 
@@ -1824,13 +1832,17 @@ function tutRefresh() {
   const n = countLoops(state.fig, state.bits);
   el("tutcount").textContent = n + (n === 1 ? " loop" : " loops");
   let text = st.text, done = !step.stages || TUT.stage === step.stages.length - 1;
+  if (st.solved && n === 1) text = st.solved;
+  if (!tutOnScript()) text = done
+    ? "You're exploring past the end of this step. <i>Reset</i> puts the board back; <i>Next</i> goes on."
+    : "That flip wasn't the one this step asked for, so the words above no longer fit the board. Click the same tile again or press <i>Reset</i> to get back, or keep exploring.";
   if (step.exercise) {
     done = n === 1;
     if (done) {
-      state.clickable = () => false; state.ring = null;
+      state.ring = null;
       text = TUT.flips === step.exercise
         ? `Solved in ${TUT.flips} flips, the fewest possible.`
-        : `Solved in ${TUT.flips} flips. It can be done in ${step.exercise}: <i>Start over</i> to try again, or go on.`;
+        : `Solved in ${TUT.flips} flips. It can be done in ${step.exercise}: <i>Reset</i> to try again, or go on.`;
     }
     el("tutshow").classList.toggle("on", TUT.show);
     el("tutshow").disabled = done;
@@ -1874,6 +1886,7 @@ const renderBeforeTutorial = render;
 render = function () {
   if (TUT.onBoard) {
     if (TUT.show) tutShowSync();
+    else if (TUT_STEPS[TUT.step].scripted) state.ring = tutOnScript() ? (tutStage().ring || null) : null;
     renderBeforeChallenge();
     tutRefresh();
   } else {
