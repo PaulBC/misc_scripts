@@ -59,6 +59,12 @@ Shared files: `favicon.svg`, `favicon-32.png` and `apple-touch-icon.png` are the
 | `voronoi_cluster_surface3.py` | An earlier Voronoi surface heightmap: per-cell clipping with quarter-circle fillets. Its default points are a fivefold, Penrose-like cluster. |
 | `caustic_heightmap.py` | Simulates the caustic a heightmap would cast if cast in clear resin and held in sunlight (exact refraction), and can rescale each cell's relief so all cells focus at the same distance. |
 
+### Game of Life still lifes
+
+| File | What it is |
+|---|---|
+| `friezes.py` | Generates still lifes for Conway's Game of Life with a bounding box of exactly k × n (default 10 × 20), like a paint roller for still-life trim. Builds every locally consistent k × 3 window, joins windows that share two columns into a graph, and walks it from the empty state back to the empty state. It never backtracks: a small table says which exact widths each state can still finish in, and past a few columns (7 at k = 10, 8 at k = 12) every state can finish at any width. Writes RLE, one pattern per block or a sheet of "postage stamps". Caches the graph as `friezes_k<k>_<boundary>.npz` (about 375 MB and under 20 minutes to build at k = 12; seconds at k = 10). Needs numpy and numba; `python friezes.py --help` lists the options. |
+
 ## `hex_convolution/`
 
 Winding, coral-like path patterns on a hexagonal grid, joined into one continuous path and rendered, including heightmaps for casting a coaster. It has its own detailed [README](hex_convolution/README.md). In short: `hex_walksat.py` solves a pattern, `hex_connect.py` joins its loops, `hex_render.py` draws it, `hex_regen.py` reruns a result from the history stored in its PNG, and `example_sequence.py` runs the whole pipeline from Python.
