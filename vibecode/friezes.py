@@ -29,6 +29,10 @@ Boundaries:
   bottom-open  dead row above only; the bottom row is only checked for
                overcrowding, so results are partially stabilised
   open         top and bottom rows only checked for overcrowding
+  periodic     the top and bottom rows are neighbours (a cylinder of
+               circumference k): every row is checked, nothing is assumed
+               outside. Output RLE uses a bounded grid, rule B3/S23:T<w>,<k>,
+               and stamps are laid out in a single band.
 
 Examples:
   python friezes.py                       # one 10 x 20 still life
@@ -43,7 +47,7 @@ import time
 import numpy as np
 from numba import njit
 
-MODES = {"open": 0, "bottom-open": 1, "closed": 2}
+MODES = {"open": 0, "bottom-open": 1, "closed": 2, "periodic": 3}
 
 
 # ---------------------------------------------------------------- local rule
@@ -52,9 +56,19 @@ def column_ok(a, b, c, k, mode):
     """Is the middle column b of the k x 3 window (a, b, c) consistent?"""
     full = (np.uint64(1) << np.uint64(k)) - np.uint64(1)
     one = np.uint64(1)
-    inputs = ((a << one) & full, a, a >> one,
-              (c << one) & full, c, c >> one,
-              (b << one) & full, b >> one)
+    if mode == 3:                            # periodic: rows wrap around
+        top = np.uint64(k - 1)
+        up_a = ((a << one) | (a >> top)) & full
+        dn_a = ((a >> one) | (a << top)) & full
+        up_b = ((b << one) | (b >> top)) & full
+        dn_b = ((b >> one) | (b << top)) & full
+        up_c = ((c << one) | (c >> top)) & full
+        dn_c = ((c >> one) | (c << top)) & full
+    else:
+        up_a = (a << one) & full; dn_a = a >> one
+        up_b = (b << one) & full; dn_b = b >> one
+        up_c = (c << one) & full; dn_c = c >> one
+    inputs = (up_a, a, dn_a, up_c, c, dn_c, up_b, dn_b)
     s0 = np.uint64(0); s1 = np.uint64(0); s2 = np.uint64(0); s3 = np.uint64(0)
     for x in inputs:                         # bit-sliced neighbour count
         c0 = s0 & x; s0 ^= x
@@ -65,12 +79,14 @@ def column_ok(a, b, c, k, mode):
     eq2 = ~s0 & s1 & ~high
     eq3 = s0 & s1 & ~high
     nxt = eq3 | (b & eq2)
+    if mode == 3:
+        return ((nxt ^ b) & full) == 0
     topbit = one
     botbit = one << np.uint64(k - 1)
     closed = np.uint64(0)
-    if mode >= 1:
+    if mode == 1 or mode == 2:
         closed |= topbit
-    if mode >= 2:
+    if mode == 2:
         closed |= botbit
     boundary = (topbit | botbit) & ~closed
     interior = full & ~boundary
@@ -309,7 +325,7 @@ def to_rows(cols, k):
     return ["".join("o" if (c >> r) & 1 else "." for c in cols) for r in range(k)]
 
 
-def rle(rows, name=None):
+def rle(rows, name=None, torus_height=None):
     def enc(row):
         row = row.rstrip(".")
         out, i = [], 0
@@ -342,12 +358,16 @@ def rle(rows, name=None):
             cur = ""
         cur += it
     lines.append(cur)
-    head = f"x = {max(len(r) for r in rows)}, y = {len(rows)}, rule = B3/S23"
+    width = max(len(r) for r in rows)
+    head = f"x = {width}, y = {len(rows)}, rule = B3/S23"
+    if torus_height:                  # at least two empty columns before wrapping
+        head = (f"x = {width + 2}, y = {len(rows)}, "
+                f"rule = B3/S23:T{width + 2},{torus_height}")
     pre = [f"#N {name}"] if name else []
     return "\n".join(pre + [head] + lines)
 
 
-def sheet(patterns, k, n, per_row, gap):
+def sheet(patterns, k, n, per_row, gap, band=False):
     rows_out = []
     for start in range(0, len(patterns), per_row):
         group = patterns[start:start + per_row]
@@ -355,18 +375,20 @@ def sheet(patterns, k, n, per_row, gap):
         for p in group:
             for r in range(k):
                 block[r] += p[r] + "." * gap
-        rows_out += block + [""] * gap
+        rows_out += block + ([] if band else [""] * gap)
     width = max(len(r) for r in rows_out)
     return [r.ljust(width, ".") for r in rows_out]
 
 
-def is_still_life(rows):
-    """Independent check: pad, run one generation, compare."""
+def is_still_life(rows, periodic=False):
+    """Independent check: pad, run one generation, compare. With periodic,
+    rows wrap top to bottom (no vertical padding)."""
     h, w = len(rows), len(rows[0])
-    g = np.zeros((h + 4, w + 4), np.uint8)
+    pad = 0 if periodic else 2
+    g = np.zeros((h + 2 * pad, w + 4), np.uint8)
     for r, row in enumerate(rows):
         for c, ch in enumerate(row):
-            g[r + 2, c + 2] = ch == "o"
+            g[r + pad, c + 2] = ch == "o"
     nb = sum(np.roll(np.roll(g, dr, 0), dc, 1)
              for dr in (-1, 0, 1) for dc in (-1, 0, 1) if (dr, dc) != (0, 0))
     nxt = ((nb == 3) | ((g == 1) & (nb == 2))).astype(np.uint8)
@@ -421,10 +443,12 @@ def main():
         rows = to_rows(cols, args.k)
         if "o" not in rows[0] or "o" not in rows[-1]:
             continue                       # bounding box must be exactly k rows
+                                           # (periodic: live cells on both sides of the seam)
         key = tuple(cols)
         if key in seen:
             continue
-        if args.boundary == "closed" and not is_still_life(rows):
+        if args.boundary in ("closed", "periodic") and not is_still_life(
+                rows, periodic=args.boundary == "periodic"):
             sys.exit("internal error: generated pattern is not a still life")
         seen.add(key)
         found.append(rows)
@@ -435,12 +459,15 @@ def main():
     if len(found) < args.count:
         log(f"only found {len(found)} distinct patterns in {tries} tries")
 
+    periodic = args.boundary == "periodic"
+    th = args.k if periodic else None
     if args.separate or len(found) == 1:
-        text = "\n\n".join(rle(p, f"{args.k}x{args.n} #{i + 1}")
+        text = "\n\n".join(rle(p, f"{args.k}x{args.n} #{i + 1}", th)
                            for i, p in enumerate(found))
     else:
-        text = rle(sheet(found, args.k, args.n, args.per_row, args.gap),
-                   f"{len(found)} still lifes, {args.k}x{args.n}")
+        per_row = len(found) if periodic else args.per_row   # one band on a cylinder
+        text = rle(sheet(found, args.k, args.n, per_row, max(args.gap, 2), periodic),
+                   f"{len(found)} still lifes, {args.k}x{args.n}", th)
     if args.out:
         with open(args.out, "w") as f:
             f.write(text + "\n")
