@@ -119,6 +119,8 @@
         <h2>Surface</h2>
         <label class="head" title="A narrow V-groove along every tile edge. Its two walls catch the light differently, so the edges read even where neighbouring tiles are the same shade."><input type="checkbox" id="groove" checked><span class="opt">Grooves</span></label>
         <label class="head" title="Faint lines across every tile, parallel to its short diagonal, slightly less reflective than the tile. In 3D every tile is the same rhombus, so the lines are the same on fat and thin tiles: on fat tiles they run level across the slope, on thin tiles straight up it."><input type="checkbox" id="lines" checked><span class="opt">Lines</span></label>
+        <label class="head" title="Darker where less of an overcast sky can be seen: the pits and narrow valleys, like the bottom of a well on a cloudy day. Doesn't depend on the lamp."><input type="checkbox" id="sky"><span class="opt">Sky shading</span></label>
+        <label class="head" title="Soft shadows from the lamp: parts of the roof that a ridge hides from the lamp get less of its light. They move when you move the lamp, turn or tilt."><input type="checkbox" id="shadow"><span class="opt">Shadows</span></label>
         <label class="head" title="Faint blotches on every tile, slightly lighter or darker patches of finish. Purely decorative: they carry no meaning. Turn off for faster drawing, especially when tilting or zoomed out."><input type="checkbox" id="texon"><span class="opt">Texture</span></label>
         <div class="texopts off" id="texopts">
         <div class="row" title="How fine the blotches are: roughly this many patches along each tile edge."><label for="grain">Grain</label><input type="range" id="grain" min="2" max="8" step="1"><span class="val" id="grainv"></span></div>
@@ -162,7 +164,7 @@ const E = [0, 1, 2, 3, 4].map((j) => [Math.cos(2 * Math.PI * j / 5), Math.sin(2 
 const S = {
   gamma: [0.11, 0.23, 0.17, 0.29, 0.20],
   cx: 0, cy: 0, scale: 34,                 // world point at the view center; pixels per unit edge
-  tilt: 0, turn: 0, texOn: false, groove: true, lines: true, hideFat: false, hideThin: false, grain: 4, light: [-0.35, 0.35, 0.87], amb: 0.3, dif: 0.8,
+  tilt: 0, turn: 0, texOn: false, groove: true, lines: true, sky: false, shadow: false, hideFat: false, hideThin: false, grain: 4, light: [-0.35, 0.35, 0.87], amb: 0.3, dif: 0.8,
   fat: "#2e8cff", thin: "#e05652", bg: "#ffffff",
 };
 let faces = [], tiles = 0;
@@ -353,6 +355,148 @@ function grooveWalls(P, n, sx, sy, base, shade) {
   return out;
 }
 
+/* ---- sky shading and shadows ----
+   Both need the roof's height at any point: faces are bucketed on a unit grid, and a point's
+   height comes from the face containing it.
+   Sky shading (ambient occlusion, "sky-view factor"): at every vertex, look out along 8
+   directions up to 3 edges for the highest the roof rises; a horizon at elevation e hides
+   the part of an overcast sky below it, leaving cos^2 e of its light. The average scales the
+   ambient light; it depends only on the roof, so it is cached per vertex.
+   Shadows: exact. Every face lying between a face and the lamp is projected along the lamp's
+   direction onto that face's plane and clipped to it; shadow edges on a flat face are straight,
+   so these polygons are the shadow. Drawn three times with the lamp nudged a few degrees, each
+   faint, for soft edges; together they take up to 55% of the lamp's light, never the ambient. */
+const SKY = new Map(), SHADOWS = new Map(), SHADOW_DIM = 0.55, SKY_GAIN = 1.6;   // SHADOWS: per tile, for one lamp direction
+// three lamp directions a few degrees apart, across the light's horizontal direction: soft edges
+const LSPREAD = [0, -1, 1].map((j) => (Lw) => {
+  const hl = Math.hypot(Lw[0], Lw[1]) || 1, d = [Lw[0] - j * 0.07 * Lw[1] / hl, Lw[1] + j * 0.07 * Lw[0] / hl, Lw[2]];
+  const l = Math.hypot(...d); return d.map((c) => c / l);
+});
+function heightField(raw) {
+  const grid = new Map();
+  for (const f of raw) {
+    const P = f.pts, ux = P[1][0] - P[0][0], uy = P[1][1] - P[0][1], wx = P[3][0] - P[0][0], wy = P[3][1] - P[0][1];
+    const fc = { P, ux, uy, wx, wy, det: ux * wy - uy * wx, uz: P[1][2] - P[0][2], wz: P[3][2] - P[0][2] };
+    const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]);
+    for (let i = Math.floor(Math.min(...xs)); i <= Math.floor(Math.max(...xs)); i++)
+      for (let j = Math.floor(Math.min(...ys)); j <= Math.floor(Math.max(...ys)); j++) {
+        const k = i * 100003 + j;
+        if (!grid.has(k)) grid.set(k, []);
+        grid.get(k).push(fc);
+      }
+  }
+  const hf = (x, y) => {
+    const cell = grid.get(Math.floor(x) * 100003 + Math.floor(y));
+    if (!cell) return null;
+    for (const fc of cell) {
+      const dx = x - fc.P[0][0], dy = y - fc.P[0][1];
+      const a = (dx * fc.wy - dy * fc.wx) / fc.det, b = (fc.ux * dy - fc.uy * dx) / fc.det;
+      if (a >= -1e-9 && a <= 1 + 1e-9 && b >= -1e-9 && b <= 1 + 1e-9) return fc.P[0][2] + a * fc.uz + b * fc.wz;
+    }
+    return null;
+  };
+  hf.grid = grid;
+  return hf;
+}
+function skyAt(p, hf) {
+  const key = p[0].toFixed(5) + "," + p[1].toFixed(5);
+  let v = SKY.get(key);
+  if (v !== undefined) return v;
+  let sum = 0;
+  for (let k = 0; k < 8; k++) {
+    const dx = Math.cos(k * Math.PI / 4 + 0.2), dy = Math.sin(k * Math.PI / 4 + 0.2);
+    let slope = 0;
+    for (let r = 0.2; r <= 3.0001; r += 0.2) {
+      const h = hf(p[0] + r * dx, p[1] + r * dy);
+      if (h !== null) slope = Math.max(slope, (h - p[2]) / r);
+    }
+    sum += 1 / (1 + slope * slope);                            // cos^2 of the horizon's elevation
+  }
+  v = sum / 8;
+  if (SKY.size > 200000) SKY.clear();
+  SKY.set(key, v);
+  return v;
+}
+// exact shadows on one face: every other face lying between it and the lamp, projected
+// along the lamp's direction onto this face's plane and clipped to it; in face coordinates (a, b)
+function clipPoly(poly, keep) {                                // keep the side where keep(p) >= 0
+  const out = [];
+  for (let k = 0; k < poly.length; k++) {
+    const p = poly[k], q = poly[(k + 1) % poly.length], dp = keep(p), dq = keep(q);
+    if (dp >= 0) out.push(p);
+    if ((dp < 0) !== (dq < 0) && dp !== dq) { const t = dp / (dp - dq); out.push(p.map((c, i) => c + t * (q[i] - c))); }
+  }
+  return out;
+}
+let SH_STAMP = 0;
+function shadowShapes(P, u, w, n, Lds, grid) {                // one list of shapes per lamp direction
+  const dens = Lds.map((Ld) => Ld[0] * n[0] + Ld[1] * n[1] + Ld[2] * n[2]);
+  if (Lds.every((Ld, k) => dens[k] <= 0.02 || Ld[2] <= 0.02)) return Lds.map(() => []);
+  const det = u[0] * w[1] - u[1] * w[0];
+  const zmin = Math.min(...P.map((p) => p[2]));
+  const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  for (const Ld of Lds) {                                      // the region any of the rays can cross
+    if (Ld[2] <= 0.02) continue;
+    const reach = Math.min(8, (2.55 - zmin) / Ld[2]);           // past this a ray has cleared the roof
+    x0 = Math.min(x0, Math.min(...xs) + reach * Ld[0]); x1 = Math.max(x1, Math.max(...xs) + reach * Ld[0]);
+    y0 = Math.min(y0, Math.min(...ys) + reach * Ld[1]); y1 = Math.max(y1, Math.max(...ys) + reach * Ld[1]);
+  }
+  const above = (g) => (g[0] - P[0][0]) * n[0] + (g[1] - P[0][1]) * n[1] + (g[2] - P[0][2]) * n[2];
+  // candidates: faces in that region with some part above this face's plane, clipped to it, once
+  const stamp = ++SH_STAMP, cand = [];
+  for (let i = Math.floor(x0); i <= Math.floor(x1); i++) for (let j = Math.floor(y0); j <= Math.floor(y1); j++) {
+    const cell = grid.get(i * 100003 + j);
+    if (!cell) continue;
+    for (const fc of cell) {
+      if (fc.P === P || fc.stamp === stamp) continue;
+      fc.stamp = stamp;
+      if (fc.P.every((q) => above(q) <= 1e-7)) continue;       // entirely behind this face's plane
+      const g = clipPoly(fc.P.map((q) => [q[0], q[1], q[2], above(q)]), (q) => q[3]);
+      if (g.length >= 3) cand.push(g);
+    }
+  }
+  // slide each point back along the lamp's direction onto this face's plane, into (a, b)
+  const proj = (g, Ld, den) => g.map((q) => {
+    const t = q[3] / den, x = q[0] - t * Ld[0] - P[0][0], y = q[1] - t * Ld[1] - P[0][1];
+    return [(x * w[1] - y * w[0]) / det, (u[0] * y - u[1] * x) / det];
+  });
+  // quick cull with the middle direction: keep only casters whose shadow lands near this face
+  const mid = Lds[0], dm = dens[0];
+  if (dm > 0.02 && mid[2] > 0.02) {
+    const near = cand.filter((g) => {
+      const ab = proj(g, mid, dm);
+      return Math.max(...ab.map((q) => q[0])) > -0.25 && Math.min(...ab.map((q) => q[0])) < 1.25 &&
+             Math.max(...ab.map((q) => q[1])) > -0.25 && Math.min(...ab.map((q) => q[1])) < 1.25;
+    });
+    cand.length = 0; cand.push(...near);
+  }
+  return Lds.map((Ld, k) => {
+    const den = dens[k], out = [];
+    if (den <= 0.02 || Ld[2] <= 0.02) return out;
+    for (const g of cand) {
+      let ab = proj(g, Ld, den);
+      for (const f of [(q) => q[0], (q) => 1 - q[0], (q) => q[1], (q) => 1 - q[1]]) { ab = clipPoly(ab, f); if (ab.length < 3) break; }
+      if (ab.length >= 3) out.push(ab);
+    }
+    return out;
+  });
+}
+function lightPatches(P, n, base, sx, sy, hf, rot, L) {        // sky shading: 3 x 3 patches per face
+  const [vx, vy, vz] = rot(n[0], n[1], n[2]);
+  const direct = S.dif * Math.max(0, vx * L[0] + vy * L[1] + vz * L[2]);
+  const sky = P.map((p) => skyAt(p, hf)), m = 3, out = [];
+  for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) {
+    const a = (i + 0.5) / m, b = (j + 0.5) / m;
+    const skyC = sky[0] * (1 - a) * (1 - b) + sky[1] * a * (1 - b) + sky[2] * a * b + sky[3] * (1 - a) * b;
+    const col = toHex(base.map((c) => c * (S.amb * Math.max(0, 1 - SKY_GAIN * (1 - skyC)) + direct)));
+    const q = [[i / m, j / m], [(i + 1) / m, j / m], [(i + 1) / m, (j + 1) / m], [i / m, (j + 1) / m]]
+      .map(([s2, r2]) => [sx[0] + s2 * (sx[1] - sx[0]) + r2 * (sx[3] - sx[0]), sy[0] + s2 * (sy[1] - sy[0]) + r2 * (sy[3] - sy[0])]);
+    out.push({ col, q });
+  }
+  return out;
+}
+
 // faces placed on screen: the roof is turned about the vertical, then tilted toward the viewer
 function layout() {
   const t = S.tilt * Math.PI / 180, ct = Math.cos(t), st = Math.sin(t);
@@ -361,6 +505,12 @@ function layout() {
   const ext = S.turn ? Math.hypot(hw, hh) : 0;               // turned: cover the view's bounding circle
   const ex = ext || hw, ey = ext || hh;
   const raw = generate(S.cx - ex, S.cy - ey, S.cx + ex, S.cy + ey);
+  // sky shading and shadows need the roof's heights a little past the view; built only when a
+  // cache misses, so panning over tiles already worked out costs nothing extra
+  let hfBuilt = null;
+  const hf = S.sky || S.shadow ? (x, y) => getHF()(x, y) : null;
+  const getHF = () => hfBuilt || (hfBuilt = heightField(generate(S.cx - ex - 3.5, S.cy - ey - 3.5, S.cx + ex + 3.5, S.cy + ey + 3.5)
+    .filter((f) => !(f.thin ? S.hideThin : S.hideFat))));          // hidden tiles neither shade nor cast
   const a = S.turn * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
   // the wobble leans the whole view a few degrees, nodding and swaying, after turn and tilt
   const wa = WOB.a, wb = WOB.b, ta = Math.cos(t + wa), sa2 = Math.sin(t + wa), cb = Math.cos(wb), sb = Math.sin(wb);
@@ -370,6 +520,8 @@ function layout() {
     return [xr * cb + z2 * sb, y2, -xr * sb + z2 * cb];
   };
   const L = S.light, fat = hexRGB(S.fat), thin = hexRGB(S.thin);
+  // the lamp's direction in roof coordinates (the view turn is orthonormal: undo it by transposing)
+  const Lw = [rot(1, 0, 0), rot(0, 1, 0), rot(0, 0, 1)].map((e) => e[0] * L[0] + e[1] * L[1] + e[2] * L[2]);
   const shade = (n, base) => {                                 // world normal -> color; light fixed to the viewer
     const [x, y, z] = rot(n[0], n[1], n[2]);
     const I = S.amb + S.dif * Math.max(0, x * L[0] + y * L[1] + z * L[2]);
@@ -398,10 +550,32 @@ function layout() {
     const base = f.thin ? thin : fat, depth = (v[0][2] + v[2][2]) / 2;
     const item = { sx, sy, depth, col: shade(n, base), groups: [], walls: [] };
     placed.push(item);
+    if (hf && S.sky) item.patches = lightPatches(P, n, base, sx, sy, hf, rot, L);
+    if (hf && S.shadow) {
+      // the lamp's share of this face's light, which a shadow takes away in part (SHADOW_DIM)
+      const [qx, qy, qz] = rot(n[0], n[1], n[2]);
+      const direct = S.dif * Math.max(0, qx * L[0] + qy * L[1] + qz * L[2]);
+      const alpha = SHADOW_DIM * direct / Math.max(1e-6, S.amb + direct) / LSPREAD.length;
+      if (alpha > 0.002) {
+        const toS = ([a, b]) => [sx[0] + a * (sx[1] - sx[0]) + b * (sx[3] - sx[0]), sy[0] + a * (sy[1] - sy[0]) + b * (sy[3] - sy[0])];
+        const lkey = Lw.map((c) => c.toFixed(4)).join(",");
+        let cached = SHADOWS.get(f.key);
+        if (!cached || cached.lkey !== lkey) {
+          cached = { lkey, sets: shadowShapes(P, u, w, n, LSPREAD.map((Ld) => Ld(Lw)), getHF().grid) };
+          if (SHADOWS.size > 40000) SHADOWS.clear();
+          SHADOWS.set(f.key, cached);
+        }
+        item.shadow = { col: `rgba(0,0,0,${alpha.toFixed(3)})`, sets: cached.sets.map((set) => set.map((q) => {
+          const pts = q.map(toS);
+          let ar = 0; for (let k = 0; k < pts.length; k++) { const p1 = pts[k], p2 = pts[(k + 1) % pts.length]; ar += p1[0] * p2[1] - p2[0] * p1[1]; }
+          return ar < 0 ? pts.reverse() : pts;                  // one winding, so overlaps fill once
+        })) };
+      }
+    }
     if (S.groove) item.walls = grooveWalls(P, n, sx, sy, base, shade);
     if (S.lines && S.scale >= 28) {                            // stripes across the short diagonal; dropped when
                                                                // zoomed out so far that they would shimmer (moire)
-      const col = shade(n, base.map((c) => c * LINE_DIM));
+      const col = `rgba(0,0,0,${(1 - LINE_DIM).toFixed(3)})`;    // darkens whatever is beneath by 6%
       const polys = LINE_POLYS[f.thin ? 1 : 0].map((q) => q.map(([a, b]) => [sx[0] + a * (sx[1] - sx[0]) + b * (sx[3] - sx[0]), sy[0] + a * (sy[1] - sy[0]) + b * (sy[3] - sy[0])]));
       item.lines = { col, polys };
     }
@@ -416,8 +590,8 @@ function layout() {
       return [sx[0] + a1 * ax + a2 * bx, sy[0] + a1 * ay + a2 * by];
     };
     for (const { level, polys } of cellsOf(f, ng)) {         // one fill per shade: at most four per tile
-      const tint = base.map((c) => c * (1 + TEX_STEP * level));
-      item.groups.push({ col: shade(n, tint), polys: polys.map((poly) => poly.map((q) => toS(q[0], q[1]))) });
+      const col = level < 0 ? `rgba(0,0,0,${(-TEX_STEP * level).toFixed(3)})` : `rgba(255,255,255,${(TEX_STEP * level * 0.6).toFixed(3)})`;
+      item.groups.push({ col, polys: polys.map((poly) => poly.map((q) => toS(q[0], q[1]))) });
     }
   }
   placed.sort((a, b) => a.depth - b.depth);                  // far tiles first
@@ -454,6 +628,19 @@ function paint(c, faces, w, h) {
     c.closePath();
     c.fillStyle = f.col; c.fill();
     c.strokeStyle = f.col; c.stroke();                 // same color: hides hairline seams
+    if (f.patches) for (const pt of f.patches) {           // sky shading, patch by patch
+      c.beginPath();
+      c.moveTo(pt.q[0][0], pt.q[0][1]);
+      for (let k = 1; k < 4; k++) c.lineTo(pt.q[k][0], pt.q[k][1]);
+      c.closePath();
+      c.fillStyle = pt.col; c.fill();
+    }
+    if (f.shadow) for (const set of f.shadow.sets) {        // shadows: three faint passes, soft edges
+      if (!set.length) continue;
+      c.beginPath();
+      for (const q of set) { c.moveTo(q[0][0], q[0][1]); for (let k = 1; k < q.length; k++) c.lineTo(q[k][0], q[k][1]); c.closePath(); }
+      c.fillStyle = f.shadow.col; c.fill("nonzero");
+    }
     for (const g of f.groups) {                            // blotches on top, one path per shade
       c.beginPath();
       for (const q of g.polys) {
@@ -603,7 +790,7 @@ view.addEventListener("pointerup", lift); view.addEventListener("pointercancel",
 
 /* ---- controls ---- */
 function syncGamma() {
-  CELLS.clear();
+  CELLS.clear(); SKY.clear(); SHADOWS.clear();
   const s = S.gamma.slice(0, 4).reduce((a, b) => a + b, 0);
   S.gamma[4] = ((1 - s) % 1 + 1) % 1;                        // the five add to a whole number
   for (let j = 0; j < 4; j++) { $("g" + j).value = S.gamma[j]; $("g" + j + "v").textContent = S.gamma[j].toFixed(3); }
@@ -632,8 +819,10 @@ function syncWobble() {
   $("wobdown").disabled = WOB.level === 0; $("wobup").disabled = WOB.level === WOB.levels.length - 1;
   $("wobstep").classList.toggle("off", !WOB.on);
 }
-$("hidefat").addEventListener("change", (e) => { S.hideFat = e.target.checked; draw(); });
-$("hidethin").addEventListener("change", (e) => { S.hideThin = e.target.checked; draw(); });
+$("hidefat").addEventListener("change", (e) => { S.hideFat = e.target.checked; SKY.clear(); SHADOWS.clear(); draw(); });
+$("hidethin").addEventListener("change", (e) => { S.hideThin = e.target.checked; SKY.clear(); SHADOWS.clear(); draw(); });
+$("sky").addEventListener("change", (e) => { S.sky = e.target.checked; draw(); });
+$("shadow").addEventListener("change", (e) => { S.shadow = e.target.checked; draw(); });
 $("lines").addEventListener("change", (e) => { S.lines = e.target.checked; draw(); });
 $("groove").addEventListener("change", (e) => { S.groove = e.target.checked; draw(); });
 $("wobble").addEventListener("change", (e) => { WOB.on = e.target.checked; syncWobble(); draw(); });
@@ -660,6 +849,10 @@ $("savesvg").addEventListener("click", () => {
                `<g stroke-width="0.6" stroke-linejoin="round">`];
   for (const p of faces) {
     out.push(`<polygon points="${p.sx.map((x, k) => f(x) + "," + f(p.sy[k])).join(" ")}" fill="${p.col}" stroke="${p.col}"/>`);
+    if (p.patches) for (const pt of p.patches)
+      out.push(`<polygon points="${pt.q.map(([x, y]) => f(x) + "," + f(y)).join(" ")}" fill="${pt.col}" stroke="${pt.col}" stroke-width="0.35"/>`);
+    if (p.shadow) for (const set of p.shadow.sets) if (set.length)
+      out.push(`<path d="${set.map((q) => "M" + q.map(([x, y]) => f(x) + "," + f(y)).join("L") + "Z").join("")}" fill="${p.shadow.col}" fill-rule="nonzero"/>`);
     for (const g of p.groups)
       out.push(`<path d="${g.polys.map((q) => "M" + q.map(([x, y]) => f(x) + "," + f(y)).join("L") + "Z").join("")}" fill="${g.col}" stroke="none"/>`);
     if (p.lines)
