@@ -18,7 +18,11 @@
     background: #fdfcf8;
   }
   h1 { font-weight: normal; margin-bottom: 0; }
-  .sub { margin-top: 4px; color: #666; font-style: italic; }
+  .byline { margin: 2px 0 0; color: #555; font-size: 1.05em; }
+  .motto { margin: 14px 0 0; color: #777; font-style: italic; letter-spacing: 0.02em; }
+  .motto::before, .motto::after { color: #bbb; }
+  .motto::before { content: "\201C"; }
+  .motto::after { content: "\201D"; }
   hr { border: 0; border-top: 1px solid #ccc; margin: 24px 0; }
   dt { font-size: 1.15em; margin-top: 16px; }
   dd { margin: 4px 0 0 24px; }
@@ -30,8 +34,9 @@
 </head>
 <body>
 
-<h1>Math Toys by Paul Callahan and Claude</h1>
-<p class="sub">Another week, another tweak</p>
+<h1>Math Toys</h1>
+<p class="byline">by Paul Callahan and Claude</p>
+<p class="motto">Another week, another tweak</p>
 
 <hr>
 
