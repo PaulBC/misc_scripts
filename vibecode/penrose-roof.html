@@ -46,6 +46,9 @@
   .hidebox { display: flex; align-items: center; gap: 5px; margin-left: auto; min-width: 0; font-size: 12px; cursor: pointer; }
   .hidebox input { accent-color: var(--accent); margin: 0; cursor: pointer; }
   .opt { font-size: 13px; color: var(--muted); }
+  .dimbox { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; transition: opacity .15s; }
+  .dimbox input[type=range] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
+  .dimbox.off { opacity: 0.4; }
   .texopts { margin-left: 22px; }
   .sec h2 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0;
             text-transform: uppercase; letter-spacing: .05em; }
@@ -92,6 +95,10 @@
         <h2>View</h2>
         <div class="row" title="Spin the roof about the vertical before tilting it."><label for="turn">Turn</label><input type="range" id="turn" min="-180" max="180" step="1" value="0"><span class="val" id="turnv"></span></div>
         <div class="row" title="0 looks straight down; 90 looks at the roof edge-on."><label for="tilt">Tilt</label><input type="range" id="tilt" min="0" max="90" step="1" value="0"><span class="val" id="tiltv"></span></div>
+        <div class="row">
+          <label class="head" title="Look through a camera instead of from infinitely far away: nearer tiles are bigger, and with a tilt the roof runs off toward a hazy horizon. Off keeps every tile the same size."><input type="checkbox" id="persp"><span class="opt">Perspective</span></label>
+          <span class="dimbox off" id="fovbox" title="Field of view: how wide the camera sees. Wider means stronger perspective."><input type="range" id="fov" min="15" max="75" step="1"><span class="val" id="fovv"></span></span>
+        </div>
         <div class="row">
           <label class="head" title="Sway the view gently in a small circle, a few degrees around the turn and tilt you set, so the roof's depth shows. Pauses while you drag."><input type="checkbox" id="wobble"><span style="font-size:13px;color:var(--muted)">Wobble</span></label>
           <span class="stepper off" id="wobstep" title="How far the view sways, looking straight down. It sways less as you tilt.">
@@ -164,7 +171,7 @@ const E = [0, 1, 2, 3, 4].map((j) => [Math.cos(2 * Math.PI * j / 5), Math.sin(2 
 const S = {
   gamma: [0.11, 0.23, 0.17, 0.29, 0.20],
   cx: 0, cy: 0, scale: 34,                 // world point at the view center; pixels per unit edge
-  tilt: 0, turn: 0, texOn: false, groove: true, lines: true, sky: false, shadow: false, hideFat: false, hideThin: false, grain: 4, light: [-0.35, 0.35, 0.87], amb: 0.3, dif: 0.8,
+  tilt: 0, turn: 0, texOn: false, groove: true, lines: true, sky: false, shadow: false, persp: false, fov: 45, hideFat: false, hideThin: false, grain: 4, light: [-0.35, 0.35, 0.87], amb: 0.3, dif: 0.8,
   fat: "#2e8cff", thin: "#e05652", bg: "#ffffff",
 };
 let faces = [], tiles = 0;
@@ -329,8 +336,8 @@ const LINE_POLYS = [[1, 1], [1, -1]].map(([ca, cb]) => {      // fat: a + b cons
    degrees, so its normal is the face normal leaned outward across the edge. Lit like
    everything else, one wall of a groove catches the lamp and the other falls in shadow.
    Width: 0.035 of an edge, kept between 0.7 and 2.5 px so it stays a fine line.          */
-function grooveWalls(P, n, sx, sy, base, shade) {
-  const wpx = Math.max(0.7, Math.min(2.5, 0.035 * S.scale));
+function grooveWalls(P, n, sx, sy, base, shade, ls) {
+  const wpx = Math.max(0.7, Math.min(2.5, 0.035 * (ls || S.scale)));
   const out = [], ins = [];
   for (let i = 0; i < 4; i++) {                                // inset corner: w from both edges
     const p = [sx[i], sy[i]], a = [sx[(i + 1) % 4] - p[0], sy[(i + 1) % 4] - p[1]], b = [sx[(i + 3) % 4] - p[0], sy[(i + 3) % 4] - p[1]];
@@ -507,28 +514,80 @@ function lightPatches(P, n, base, sx, sy, hf, rot, L) {
   return out;
 }
 
-// faces placed on screen: the roof is turned about the vertical, then tilted toward the viewer
-function layout() {
-  const t = S.tilt * Math.PI / 180, ct = Math.cos(t), st = Math.sin(t);
-  // world region in view, generously taller when tilted
-  const hw = W / 2 / S.scale + 2, hh = H / 2 / S.scale / Math.max(ct, 0.1) + 3;   // steeper tilt: reach further back
-  const ext = S.turn ? Math.hypot(hw, hh) : 0;               // turned: cover the view's bounding circle
-  const ex = ext || hw, ey = ext || hh;
-  const raw = generate(S.cx - ex, S.cy - ey, S.cx + ex, S.cy + ey);
-  // sky shading and shadows need the roof's heights a little past the view; built only when a
-  // cache misses, so panning over tiles already worked out costs nothing extra
-  let hfBuilt = null;
-  const hf = S.sky || S.shadow ? (x, y) => getHF()(x, y) : null;
-  const getHF = () => hfBuilt || (hfBuilt = heightField(generate(S.cx - ex - 3.5, S.cy - ey - 3.5, S.cx + ex + 3.5, S.cy + ey + 3.5)
-    .filter((f) => !(f.thin ? S.hideThin : S.hideFat))));          // hidden tiles neither shade nor cast
-  const a = S.turn * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
-  // the wobble leans the whole view a few degrees, nodding and swaying, after turn and tilt
-  const wa = WOB.a, wb = WOB.b, ta = Math.cos(t + wa), sa2 = Math.sin(t + wa), cb = Math.cos(wb), sb = Math.sin(wb);
-  const rot = (x, y, z) => {                                   // world direction -> view direction
+/* ---- view geometry ----
+   The roof is turned, tilted and wobbled into view coordinates (x right, y up, z toward you),
+   centred on the view's middle. Without perspective the screen is x and y times the zoom. With
+   it, a camera sits D in front of the middle, D chosen so the field of view spans the view's
+   height there, and everything scales by D / (D - z): nearer is bigger, and the zoom still
+   holds exactly at the roof's middle height under the centre of the view.                 */
+function viewRot() {                                           // world direction -> view direction
+  const t = S.tilt * Math.PI / 180, a = S.turn * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+  const ta = Math.cos(t + WOB.a), sa2 = Math.sin(t + WOB.a), cb = Math.cos(WOB.b), sb = Math.sin(WOB.b);
+  return (x, y, z) => {
     const xr = x * ca - y * sa, yr = x * sa + y * ca;
     const y2 = yr * ta + z * sa2, z2 = -yr * sa2 + z * ta;
     return [xr * cb + z2 * sb, y2, -xr * sb + z2 * cb];
   };
+}
+const camD = () => (H / 2 / S.scale) / Math.tan(S.fov * Math.PI / 360);
+const FAR = () => Math.max(18, 2.5 * Math.hypot(W, H) / 2 / S.scale);   // perspective: how far the roof runs
+// the roof point (world x, y at its middle height) under a screen point, or null above the horizon
+function worldAt(px, py, rot) {
+  rot = rot || viewRot();
+  const ex = rot(1, 0, 0), ey = rot(0, 1, 0), ez = rot(0, 0, 1);
+  const toW = (v) => [ex, ey, ez].map((e) => e[0] * v[0] + e[1] * v[1] + e[2] * v[2]);
+  const pv = [(px - W / 2) / S.scale, (H / 2 - py) / S.scale, 0];
+  let o, d;
+  if (S.persp) { const D = camD(); o = [0, 0, D]; d = [pv[0], pv[1], -D]; } else { o = pv; d = [0, 0, -1]; }
+  const ow = toW(o), dw = toW(d);
+  if (Math.abs(dw[2]) < 1e-9) return null;
+  const t = -ow[2] / dw[2];
+  if (t <= 0) return null;
+  return [S.cx + ow[0] + t * dw[0], S.cy + ow[1] + t * dw[1]];
+}
+
+// faces placed on screen: the roof is turned about the vertical, then tilted toward the viewer
+function layout() {
+  const t = S.tilt * Math.PI / 180, ct = Math.cos(t);
+  const rot = viewRot(), far = FAR(), D = S.persp ? camD() : Infinity;
+  // world region in view, generously taller when tilted
+  let ex, ey, gx0, gy0, gx1, gy1;
+  if (!S.persp) {
+    const hw = W / 2 / S.scale + 2, hh = H / 2 / S.scale / Math.max(ct, 0.1) + 3;   // steeper tilt: reach further back
+    const ext = S.turn ? Math.hypot(hw, hh) : 0;             // turned: cover the view's bounding circle
+    ex = ext || hw; ey = ext || hh;
+    [gx0, gy0, gx1, gy1] = [S.cx - ex, S.cy - ey, S.cx + ex, S.cy + ey];
+  } else {
+    // where the screen's corners and edge midpoints land on the roof; past the horizon, out to FAR
+    const pts = [[S.cx, S.cy]];
+    for (const [px, py] of [[0, 0], [W, 0], [0, H], [W, H], [W / 2, 0], [0, H / 2], [W, H / 2], [W / 2, H]]) {
+      let q = worldAt(px, py, rot);
+      if (!q || Math.hypot(q[0] - S.cx, q[1] - S.cy) > far) {
+        const up = worldAt(W / 2, H / 2 - 1, rot) || [S.cx, S.cy + 1];   // "away from you" on the roof
+        const dx = up[0] - S.cx, dy = up[1] - S.cy, l = Math.hypot(dx, dy) || 1;
+        q = [S.cx + (dx / l) * far, S.cy + (dy / l) * far];
+        if (px !== W / 2) {                                    // spread the far corners sideways too
+          const sx2 = worldAt(px, H / 2, rot);
+          if (sx2) { q[0] += (sx2[0] - S.cx) * far / 4; q[1] += (sx2[1] - S.cy) * far / 4; }
+        }
+      }
+      pts.push(q);
+    }
+    const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+    [gx0, gy0, gx1, gy1] = [Math.max(Math.min(...xs) - 3, S.cx - far), Math.max(Math.min(...ys) - 3, S.cy - far),
+                            Math.min(Math.max(...xs) + 3, S.cx + far), Math.min(Math.max(...ys) + 3, S.cy + far)];
+    ex = Math.max(S.cx - gx0, gx1 - S.cx); ey = Math.max(S.cy - gy0, gy1 - S.cy);
+  }
+  const raw = generate(gx0, gy0, gx1, gy1);
+  // sky shading and shadows need the roof's heights a little past the view; built only when a
+  // cache misses, so panning over tiles already worked out costs nothing extra
+  let hfBuilt = null;
+  const hf = S.sky || S.shadow ? (x, y) => getHF()(x, y) : null;
+  const getHF = () => hfBuilt || (hfBuilt = heightField(generate(gx0 - 3.5, gy0 - 3.5, gx1 + 3.5, gy1 + 3.5)
+    .filter((f) => !(f.thin ? S.hideThin : S.hideFat))));          // hidden tiles neither shade nor cast
+  // view coordinates -> screen; with perspective, nearer is bigger
+  const proj = (v) => { const k = S.persp ? D / (D - v[2]) : 1; return [W / 2 + v[0] * k * S.scale, H / 2 - v[1] * k * S.scale]; };
+  const toView = (x, y, z) => rot(x - S.cx, y - S.cy, z - 1.75);      // heights 1 to 2.5, centred
   const L = S.light, fat = hexRGB(S.fat), thin = hexRGB(S.thin);
   // the lamp's direction in roof coordinates (the view turn is orthonormal: undo it by transposing)
   const Lw = [rot(1, 0, 0), rot(0, 1, 0), rot(0, 0, 1)].map((e) => e[0] * L[0] + e[1] * L[1] + e[2] * L[2]);
@@ -540,26 +599,38 @@ function layout() {
   // facets drawn at least ~4 px across; fewer when zoomed out
   // The blotch pattern depends only on Grain, so it never rearranges. When patches would be
   // under ~3 px, or too many to draw quickly, the texture is left out rather than coarsened.
-  let ng = S.texOn && S.scale / S.grain >= 3 ? S.grain : 1;
+  let ng = S.texOn && (S.persp || S.scale / S.grain >= 3) ? S.grain : 1;
   const vis = [];
   for (const f of raw) {
     if (f.thin ? S.hideThin : S.hideFat) continue;         // hidden: the background shows through
-    const v = f.pts.map(([x, y, z]) => rot(x - S.cx, y - S.cy, z - 1.75));   // heights 1 to 2.5, centred
-    const sx = v.map((p) => W / 2 + p[0] * S.scale), sy = v.map((p) => H / 2 - p[1] * S.scale);
+    const v = f.pts.map(([x, y, z]) => toView(x, y, z));
+    let haze = 0;
+    if (S.persp) {
+      if (v.some((q) => q[2] > 0.85 * D)) continue;            // at or behind the camera
+      const r = Math.hypot((f.pts[0][0] + f.pts[2][0]) / 2 - S.cx, (f.pts[0][1] + f.pts[2][1]) / 2 - S.cy);
+      if (r > far) continue;
+      haze = Math.min(1, Math.max(0, (r - 0.6 * far) / (0.4 * far)));   // fade into the background at the far edge
+    }
+    const sp = v.map(proj), sx = sp.map((q) => q[0]), sy = sp.map((q) => q[1]);
     if (Math.max(...sx) < -5 || Math.min(...sx) > W + 5 || Math.max(...sy) < -5 || Math.min(...sy) > H + 5) continue;
-    vis.push({ f, v, sx, sy });
+    vis.push({ f, v, sx, sy, haze });
   }
   tiles = vis.length;
   if (ng > 1 && tiles * ng * ng > 30000) ng = 1;            // keep a frame quick when zoomed out
   const placed = [];
-  for (const { f, v, sx, sy } of vis) {
+  for (const { f, v, sx, sy, haze } of vis) {
     // the face's own normal, in the world, pointing up
     const P = f.pts, u = [0, 1, 2].map((k) => P[1][k] - P[0][k]), w = [0, 1, 2].map((k) => P[3][k] - P[0][k]);
     let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
     const nl = Math.hypot(...n) * (n[2] < 0 ? -1 : 1); n = n.map((c) => c / nl);
     const base = f.thin ? thin : fat, depth = (v[0][2] + v[2][2]) / 2;
-    const item = { sx, sy, depth, col: shade(n, base), groups: [], walls: [] };
+    const item = { sx, sy, depth, col: shade(n, base), groups: [], walls: [], haze };
     placed.push(item);
+    const ls = Math.hypot(sx[1] - sx[0], sy[1] - sy[0]) / 2 + Math.hypot(sx[3] - sx[0], sy[3] - sy[0]) / 2 || S.scale;   // ~px per edge here
+    // a point (a, b) of this tile on screen: a flat stretch without perspective, the true projection with it
+    const mapAB = S.persp
+      ? (a, b) => proj(toView(P[0][0] + a * u[0] + b * w[0], P[0][1] + a * u[1] + b * w[1], P[0][2] + a * u[2] + b * w[2]))
+      : (a, b) => [sx[0] + a * (sx[1] - sx[0]) + b * (sx[3] - sx[0]), sy[0] + a * (sy[1] - sy[0]) + b * (sy[3] - sy[0])];
     if (hf && S.sky) item.patches = lightPatches(P, n, base, sx, sy, hf, rot, L);
     if (hf && S.shadow) {
       // the lamp's share of this face's light, which a shadow takes away in part (SHADOW_DIM)
@@ -567,7 +638,7 @@ function layout() {
       const direct = S.dif * Math.max(0, qx * L[0] + qy * L[1] + qz * L[2]);
       const alpha = SHADOW_DIM * direct / Math.max(1e-6, S.amb + direct) / LSPREAD.length;
       if (alpha > 0.002) {
-        const toS = ([a, b]) => [sx[0] + a * (sx[1] - sx[0]) + b * (sx[3] - sx[0]), sy[0] + a * (sy[1] - sy[0]) + b * (sy[3] - sy[0])];
+        const toS = ([a, b]) => mapAB(a, b);
         const lkey = Lw.map((c) => c.toFixed(4)).join(",");
         let cached = SHADOWS.get(f.key);
         if (!cached || cached.lkey !== lkey) {
@@ -582,22 +653,20 @@ function layout() {
         })) };
       }
     }
-    if (S.groove) item.walls = grooveWalls(P, n, sx, sy, base, shade);
-    if (S.lines && S.scale >= 28) {                            // stripes across the short diagonal; dropped when
+    if (S.groove && ls >= 6) item.walls = grooveWalls(P, n, sx, sy, base, shade, ls);
+    if (S.lines && ls >= 28) {                            // stripes across the short diagonal; dropped when
                                                                // zoomed out so far that they would shimmer (moire)
       const col = `rgba(0,0,0,${(1 - LINE_DIM).toFixed(3)})`;    // darkens whatever is beneath by 6%
-      const polys = LINE_POLYS[f.thin ? 1 : 0].map((q) => q.map(([a, b]) => [sx[0] + a * (sx[1] - sx[0]) + b * (sx[3] - sx[0]), sy[0] + a * (sy[1] - sy[0]) + b * (sy[3] - sy[0])]));
+      const polys = LINE_POLYS[f.thin ? 1 : 0].map((q) => q.map(([a, b]) => mapAB(a, b)));
       item.lines = { col, polys };
     }
-    if (ng === 1) continue;
+    if (ng === 1 || ls / ng < 3) continue;                     // blotches too small to see on this tile
 
-    // world (x, y) -> screen is affine on a flat face: fit it from three corners
-    const ax = sx[1] - sx[0], bx = sx[3] - sx[0], ay = sy[1] - sy[0], by = sy[3] - sy[0];
+    // world (x, y) on this face -> its (a, b) -> screen
     const det = u[0] * w[1] - u[1] * w[0];
     const toS = (x, y) => {
       const dx = x - P[0][0], dy = y - P[0][1];
-      const a1 = (dx * w[1] - dy * w[0]) / det, a2 = (u[0] * dy - u[1] * dx) / det;
-      return [sx[0] + a1 * ax + a2 * bx, sy[0] + a1 * ay + a2 * by];
+      return mapAB((dx * w[1] - dy * w[0]) / det, (u[0] * dy - u[1] * dx) / det);
     };
     for (const { level, polys } of cellsOf(f, ng)) {         // one fill per shade: at most four per tile
       const col = level < 0 ? `rgba(0,0,0,${(-TEX_STEP * level).toFixed(3)})` : `rgba(255,255,255,${(TEX_STEP * level * 0.6).toFixed(3)})`;
@@ -682,6 +751,10 @@ function paint(c, faces, w, h) {
       c.closePath();
       c.fillStyle = g.col; c.fill();
     }
+    if (f.haze > 0.01) {                                   // perspective: fade into the background far away
+      c.beginPath(); c.moveTo(f.sx[0], f.sy[0]); for (let k = 1; k < 4; k++) c.lineTo(f.sx[k], f.sy[k]); c.closePath();
+      c.globalAlpha = f.haze; c.fillStyle = S.bg; c.fill(); c.strokeStyle = S.bg; c.stroke(); c.globalAlpha = 1;
+    }
   }
 }
 
@@ -745,9 +818,11 @@ let last = null;
 function zoomAt(px, py, f) {
   const ns = Math.min(240, Math.max(4, S.scale * f));
   f = ns / S.scale;
-  // keep the world point under (px, py) fixed (exact when not tilted)
-  const [wx, wy] = screenToWorld(px - W / 2, py - H / 2);
-  S.cx += wx - wx / f; S.cy += wy - wy / f; S.scale = ns;
+  // keep the roof point under (px, py) where it is
+  const before = worldAt(px, py);
+  S.scale = ns;
+  const after = worldAt(px, py);
+  if (before && after) { S.cx += before[0] - after[0]; S.cy += before[1] - after[1]; }
   draw();
 }
 view.addEventListener("wheel", (e) => {
@@ -778,8 +853,14 @@ view.addEventListener("pointermove", (e) => {
   if (ptrs.size === 1 && orbit) {
     setView(S.turn + 0.4 * (e.clientX - prev[0]), S.tilt - 0.3 * (e.clientY - prev[1]));
   } else if (ptrs.size === 1) {
-    const [dx, dy] = screenToWorld(e.clientX - prev[0], e.clientY - prev[1]);
-    S.cx -= dx; S.cy -= dy;
+    // drag the roof point under the finger along with it
+    const r = view.getBoundingClientRect();
+    const a = worldAt(prev[0] - r.left, prev[1] - r.top), b = worldAt(e.clientX - r.left, e.clientY - r.top);
+    if (a && b) {
+      const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), cap = 0.25 * FAR();
+      const k = l > cap ? cap / l : 1;                         // near the horizon a pixel is a long way
+      S.cx -= dx * k; S.cy -= dy * k;
+    }
     draw();
   } else if (ptrs.size === 2) {
     /* Two fingers, as in map apps: pinch zooms and twisting turns; sliding both fingers up
@@ -837,6 +918,9 @@ function syncWobble() {
 }
 $("hidefat").addEventListener("change", (e) => { S.hideFat = e.target.checked; SKY.clear(); SHADOWS.clear(); draw(); });
 $("hidethin").addEventListener("change", (e) => { S.hideThin = e.target.checked; SKY.clear(); SHADOWS.clear(); draw(); });
+$("persp").addEventListener("change", (e) => { S.persp = e.target.checked; $("fovbox").classList.toggle("off", !S.persp); draw(); });
+knob("fov", "fov", (v) => v + "\u00b0");
+$("fov").addEventListener("input", () => { if (!S.persp) { S.persp = true; $("persp").checked = true; $("fovbox").classList.remove("off"); draw(); } });   // moving it means you want it
 $("sky").addEventListener("change", (e) => { S.sky = e.target.checked; draw(); });
 $("shadow").addEventListener("change", (e) => { S.shadow = e.target.checked; draw(); });
 $("lines").addEventListener("change", (e) => { S.lines = e.target.checked; draw(); });
@@ -880,6 +964,7 @@ $("savesvg").addEventListener("click", () => {
       out.push(`<path d="${g.polys.map((q) => "M" + q.map(([x, y]) => f(x) + "," + f(y)).join("L") + "Z").join("")}" fill="${g.col}" stroke="none"/>`);
     if (p.lines)
       out.push(`<path d="${p.lines.polys.map((q) => "M" + q.map(([x, y]) => f(x) + "," + f(y)).join("L") + "Z").join("")}" fill="${p.lines.col}" stroke="none"/>`);
+    if (p.haze > 0.01) out.push(`<polygon points="${p.sx.map((x, k) => f(x) + "," + f(p.sy[k])).join(" ")}" fill="${S.bg}" stroke="${S.bg}" opacity="${p.haze.toFixed(3)}"/>`);
     for (const g of p.walls)
       out.push(`<polygon points="${g.pts.map(([x, y]) => f(x) + "," + f(y)).join(" ")}" fill="${g.col}"/>`);
   }
