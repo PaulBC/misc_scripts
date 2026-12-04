@@ -361,7 +361,8 @@ function grooveWalls(P, n, sx, sy, base, shade) {
    Sky shading (ambient occlusion, "sky-view factor"): at every vertex, look out along 8
    directions up to 3 edges for the highest the roof rises; a horizon at elevation e hides
    the part of an overcast sky below it, leaving cos^2 e of its light. The average scales the
-   ambient light; it depends only on the roof, so it is cached per vertex.
+   ambient light; it depends only on the roof, so it is cached per vertex, and it is blended
+   smoothly across each face.
    Shadows: exact. Every face lying between a face and the lamp is projected along the lamp's
    direction onto that face's plane and clipped to it; shadow edges on a flat face are straight,
    so these polygons are the shadow. Drawn three times with the lamp nudged a few degrees, each
@@ -482,17 +483,26 @@ function shadowShapes(P, u, w, n, Lds, grid) {                // one list of sha
     return out;
   });
 }
-function lightPatches(P, n, base, sx, sy, hf, rot, L) {        // sky shading: 3 x 3 patches per face
+// Sky shading, smooth: the light varies between the four corners. Split along a diagonal, it is
+// linear across each triangle, and a linear gradient reproduces a linear change exactly (the
+// gradient runs along the direction of fastest change, from the darkest corner to the lightest).
+function lightPatches(P, n, base, sx, sy, hf, rot, L) {
   const [vx, vy, vz] = rot(n[0], n[1], n[2]);
   const direct = S.dif * Math.max(0, vx * L[0] + vy * L[1] + vz * L[2]);
-  const sky = P.map((p) => skyAt(p, hf)), m = 3, out = [];
-  for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) {
-    const a = (i + 0.5) / m, b = (j + 0.5) / m;
-    const skyC = sky[0] * (1 - a) * (1 - b) + sky[1] * a * (1 - b) + sky[2] * a * b + sky[3] * (1 - a) * b;
-    const col = toHex(base.map((c) => c * (S.amb * Math.max(0, 1 - SKY_GAIN * (1 - skyC)) + direct)));
-    const q = [[i / m, j / m], [(i + 1) / m, j / m], [(i + 1) / m, (j + 1) / m], [i / m, (j + 1) / m]]
-      .map(([s2, r2]) => [sx[0] + s2 * (sx[1] - sx[0]) + r2 * (sx[3] - sx[0]), sy[0] + s2 * (sy[1] - sy[0]) + r2 * (sy[3] - sy[0])]);
-    out.push({ col, q });
+  const amb = P.map((p) => S.amb * Math.max(0, 1 - SKY_GAIN * (1 - skyAt(p, hf))));
+  const col = (k) => toHex(base.map((c) => c * (k + direct)));
+  const out = [];
+  for (const tri of [[0, 1, 2], [0, 2, 3]]) {
+    const pts = tri.map((k) => [sx[k], sy[k]]), f = tri.map((k) => amb[k]);
+    // f = a x + b y + c through the three corners
+    const [x0, y0] = pts[0], [x1, y1] = pts[1], [x2, y2] = pts[2];
+    const d = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+    const lo = Math.min(...f), hi = Math.max(...f);
+    if (Math.abs(d) < 1e-6 || hi - lo < 1e-4) { out.push({ q: pts, col: col((lo + hi) / 2) }); continue; }
+    const a = ((f[1] - f[0]) * (y2 - y0) - (f[2] - f[0]) * (y1 - y0)) / d;
+    const b = ((f[2] - f[0]) * (x1 - x0) - (f[1] - f[0]) * (x2 - x0)) / d;
+    const g2 = a * a + b * b, k = f.indexOf(lo), [sxl, syl] = pts[k];
+    out.push({ q: pts, grad: [sxl, syl, sxl + a * (hi - lo) / g2, syl + b * (hi - lo) / g2, col(lo), col(hi)] });
   }
   return out;
 }
@@ -628,12 +638,18 @@ function paint(c, faces, w, h) {
     c.closePath();
     c.fillStyle = f.col; c.fill();
     c.strokeStyle = f.col; c.stroke();                 // same color: hides hairline seams
-    if (f.patches) for (const pt of f.patches) {           // sky shading, patch by patch
+    if (f.patches) for (const pt of f.patches) {           // sky shading: two smoothly shaded triangles
       c.beginPath();
       c.moveTo(pt.q[0][0], pt.q[0][1]);
-      for (let k = 1; k < 4; k++) c.lineTo(pt.q[k][0], pt.q[k][1]);
+      for (let k = 1; k < pt.q.length; k++) c.lineTo(pt.q[k][0], pt.q[k][1]);
       c.closePath();
-      c.fillStyle = pt.col; c.fill();
+      if (pt.grad) {
+        const g = c.createLinearGradient(pt.grad[0], pt.grad[1], pt.grad[2], pt.grad[3]);
+        g.addColorStop(0, pt.grad[4]); g.addColorStop(1, pt.grad[5]);
+        c.fillStyle = g;
+      } else c.fillStyle = pt.col;
+      c.fill();
+      c.lineWidth = 0.4; c.strokeStyle = c.fillStyle; c.stroke(); c.lineWidth = 0.6;   // close the diagonal seam
     }
     if (f.shadow) for (const set of f.shadow.sets) {        // shadows: three faint passes, soft edges
       if (!set.length) continue;
@@ -843,14 +859,21 @@ function download(name, blob) {
 }
 $("savepng").addEventListener("click", () => canvas.toBlob((b) => download("penrose-roof.png", b), "image/png"));
 $("savesvg").addEventListener("click", () => {
+  let gid = 0;                                                // ids for the sky-shading gradients
   const w = Math.round(W), h = Math.round(H), f = (v) => v.toFixed(2);
   const out = [`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`,
                `<rect width="${w}" height="${h}" fill="${S.bg}"/>`,
                `<g stroke-width="0.6" stroke-linejoin="round">`];
   for (const p of faces) {
     out.push(`<polygon points="${p.sx.map((x, k) => f(x) + "," + f(p.sy[k])).join(" ")}" fill="${p.col}" stroke="${p.col}"/>`);
-    if (p.patches) for (const pt of p.patches)
-      out.push(`<polygon points="${pt.q.map(([x, y]) => f(x) + "," + f(y)).join(" ")}" fill="${pt.col}" stroke="${pt.col}" stroke-width="0.35"/>`);
+    if (p.patches) for (const pt of p.patches) {
+      const pts = pt.q.map(([x, y]) => f(x) + "," + f(y)).join(" ");
+      if (pt.grad) {
+        const id = "g" + (gid++);
+        out.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f(pt.grad[0])}" y1="${f(pt.grad[1])}" x2="${f(pt.grad[2])}" y2="${f(pt.grad[3])}"><stop offset="0" stop-color="${pt.grad[4]}"/><stop offset="1" stop-color="${pt.grad[5]}"/></linearGradient>`);
+        out.push(`<polygon points="${pts}" fill="url(#${id})" stroke="url(#${id})" stroke-width="0.4"/>`);
+      } else out.push(`<polygon points="${pts}" fill="${pt.col}" stroke="${pt.col}" stroke-width="0.4"/>`);
+    }
     if (p.shadow) for (const set of p.shadow.sets) if (set.length)
       out.push(`<path d="${set.map((q) => "M" + q.map(([x, y]) => f(x) + "," + f(y)).join("L") + "Z").join("")}" fill="${p.shadow.col}" fill-rule="nonzero"/>`);
     for (const g of p.groups)
