@@ -106,6 +106,37 @@ def stabilization(top, bot, D, m):
 
 ROOT_CACHE = {}
 
+def _sat_grid(top, bot, H, W, m, rule_rows, fixed):
+    """CNF for a grid of H rows: rows in rule_rows are checked (row 0 only for
+    overcrowding), the outermost columns unchecked; `fixed` maps cells to 0/1."""
+    from pysat.solvers import Cadical153
+    v = lambda i, j: i * W + j + 1; S = Cadical153()
+    for i in rule_rows:
+        for j in range(1, W - 1):
+            nb = [v(i+a, j+b) for a in (-1,0,1) for b in (-1,0,1) if (a,b) != (0,0) and 0 <= i+a < H]
+            x = v(i, j)
+            for bits in itertools.product((0,1), repeat=len(nb)+1):
+                k = sum(bits[1:])
+                bad = (bits[0] == 1 and k >= 4) if i == 0 else ((1 if k == 3 or (bits[0] and k == 2) else 0) != bits[0])
+                if bad: S.add_clause([(-y if b else y) for y, b in zip([x]+nb, bits)])
+    for (i, j), b in fixed.items(): S.add_clause([v(i, j)] if b else [-v(i, j)])
+    return S, v
+
+def stabilization_sat(top, bot, D, m):
+    W = len(top) + 2 * m; H = 2 + D + 1
+    fixed = {(H - 1, j): 0 for j in range(W)}
+    for j in range(len(top)):
+        for i, row in ((0, top), (1, bot)):
+            if row[j] != "?": fixed[(i, m + j)] = 1 if row[j] == "o" else 0
+    S, v = _sat_grid(top, bot, H, W, m, range(H), fixed)
+    if not S.solve(): return None
+    mdl = set(l for l in S.get_model() if l > 0)
+    rows = ["".join("o" if v(i, j) in mdl else "." for j in range(W)) for i in range(H)]
+    while rows and set(rows[-1]) == {"."}: rows.pop()
+    return rows
+
+USE_SAT = False
+
 class Proof:
     def __init__(self, top, bot, N, m):
         self.top, self.bot, self.N, self.m = top, bot, N, m
@@ -173,45 +204,56 @@ class Proof:
             out.append(f"  {s}   row {i+1}")
         return "\n".join(out)
     def propagate(self, val, why, indent):
-        """single-cell deductions; returns failing cell or None"""
-        changed = True
-        while changed:
-            changed = False
-            for p in self.checked():
-                cells = [p] + [q for q in self.nbh(p) if self.inb(q)]
-                unk = [q for q in cells if q not in val]
-                if len(unk) > 10: continue
-                opts = []
-                for bits in itertools.product((0,1), repeat=len(unk)):
-                    a = dict(zip(unk, bits)); g = lambda q: val.get(q, a.get(q)) if self.inb(q) else 0
-                    k = sum(g(q) for q in self.nbh(p))
-                    if self.rule_ok(p, g(p), k): opts.append(bits)
-                if not opts:
-                    used = [why[q] for q in cells if q in why]
-                    cite = f" (uses steps {', '.join(map(str, sorted(set(used))))})" if used else ""
-                    self.lines.append(f"{indent}CONTRADICTION: {self.describe(p, val)}, and no setting of "
-                                      f"its undetermined neighbours works{cite}.")
-                    self.lastval = dict(val); self.lastbad = p
-                    self.leaves.append((dict(val), p, list(self.assumed), len(self.lines) - 1))
-                    return p
-                for t, q in enumerate(unk):
-                    vs = {o[t] for o in opts}
-                    if len(vs) == 1:
-                        b = vs.pop()
-                        used = [why[c] for c in cells if c in why and c != q]
-                        self.step += 1
-                        cite = f" [uses {', '.join(map(str, sorted(set(used))))}]" if used else ""
-                        self.lines.append(f"{indent}{self.step}. {self.name(q)} {'live' if b else 'dead'}: "
-                                          f"{self.explain(p, q, b, val)}{cite}")
-                        val[q] = b; why[q] = self.step; changed = True
-                        self.trace.append((self.step, q, b, p))
+        """single-cell deductions with a work queue; returns failing cell or None"""
+        if not hasattr(self, "_watch"):
+            self._rules = list(self.checked())
+            self._scope = {p: [p] + [q for q in self.nbh(p) if self.inb(q)] for p in self._rules}
+            self._watch = {}
+            for p in self._rules:
+                for q in self._scope[p]: self._watch.setdefault(q, []).append(p)
+        queue = list(reversed(self._rules)); inq = set(queue)
+        while queue:
+            p = queue.pop(); inq.discard(p)
+            cells = self._scope[p]
+            unk = [q for q in cells if q not in val]
+            if len(unk) > 10: continue
+            opts = []
+            for bits in itertools.product((0,1), repeat=len(unk)):
+                a = dict(zip(unk, bits)); g = lambda q: val.get(q, a.get(q)) if self.inb(q) else 0
+                k = sum(g(q) for q in self.nbh(p))
+                if self.rule_ok(p, g(p), k): opts.append(bits)
+            if not opts:
+                used = [why[q] for q in cells if q in why]
+                cite = f" (uses steps {', '.join(map(str, sorted(set(used))))})" if used else ""
+                self.lines.append(f"{indent}CONTRADICTION: {self.describe(p, val)}, and no setting of "
+                                  f"its undetermined neighbours works{cite}.")
+                self.lastval = dict(val); self.lastbad = p
+                self.leaves.append((dict(val), p, list(self.assumed), len(self.lines) - 1))
+                return p
+            for t, q in enumerate(unk):
+                vs = {o[t] for o in opts}
+                if len(vs) == 1 and q not in val:
+                    b = vs.pop()
+                    used = [why[c] for c in cells if c in why and c != q]
+                    self.step += 1
+                    cite = f" [uses {', '.join(map(str, sorted(set(used))))}]" if used else ""
+                    self.lines.append(f"{indent}{self.step}. {self.name(q)} {'live' if b else 'dead'}: "
+                                      f"{self.explain(p, q, b, val)}{cite}")
+                    val[q] = b; why[q] = self.step
+                    self.trace.append((self.step, q, b, p))
+                    for r in self._watch.get(q, ()):
+                        if r not in inq: inq.add(r); queue.append(r)
         return None
     def sat_ok(self, val):
         """is the current partial assignment still consistent (within these rows)?"""
         key = (self.top, self.bot, self.N, self.m, tuple(sorted(val.items())))
         if key not in ROOT_CACHE:
-            S = Search(self.H, self.W, list(self.checked()), span=(self.m, self.m + len(self.top) - 1))
-            ROOT_CACHE[key] = S.solve(val) is not None
+            if USE_SAT:
+                S, v = _sat_grid(self.top, self.bot, self.H, self.W, self.m, range(self.H - 1), val)
+                ROOT_CACHE[key] = S.solve()
+            else:
+                S = Search(self.H, self.W, list(self.checked()), span=(self.m, self.m + len(self.top) - 1))
+                ROOT_CACHE[key] = S.solve(val) is not None
         return ROOT_CACHE[key]
     def choose_near(self, val):
         strat = getattr(self, "strategy", 0)
@@ -262,13 +304,18 @@ class Proof:
                 if row[j] != "?": val[(i, self.m + j)] = 1 if row[j] == "o" else 0
         return self.prove(val, why)
 
+# The forum's code tags, built from pieces so that this source file never contains
+# them literally and can itself be posted inside a code block.
+CODE_OPEN = "[" + "code]"
+CODE_CLOSE = "[" + "/" + "code]"
+
 def to_phpbb(header, picture_caption, picture, steps, footer=None):
     """header: list of lines; picture: list of lines (shown in a code box);
     steps: proof lines with two-space indentation per case level."""
     out = list(header)
     if picture:
         out.append(picture_caption)
-        out.append("[code]\n" + "\n".join(l.strip() for l in picture) + "\n[/code]")
+        out.append(CODE_OPEN + "\n" + "\n".join(l.strip() for l in picture) + "\n" + CODE_CLOSE)
     if steps:
         open_lists = 0
         for l in steps:
@@ -288,20 +335,67 @@ def to_phpbb(header, picture_caption, picture, steps, footer=None):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("top"); ap.add_argument("bottom")
+    ap.add_argument("top", nargs="?"); ap.add_argument("bottom", nargs="?")
+    ap.add_argument("--batch", metavar="FILE",
+                    help="quick verdicts for many boundaries: one 'TOP BOTTOM' pair per line ('-' = stdin)")
     ap.add_argument("--rows", type=int, default=6, help="rows below used in the proof")
     ap.add_argument("--margin", type=int, default=3)
     ap.add_argument("--stab", type=int, default=6, help="depth tried for a stabilization")
     ap.add_argument("--phpbb", action="store_true", help="format the output for a phpBB forum post")
+    ap.add_argument("--quick", action="store_true",
+                    help="only print the verdict: the depth of the contradiction, or the stabilization depth")
+    ap.add_argument("--sat", action="store_true",
+                    help="use a SAT solver (python-sat) for the searches; same output, faster")
     ap.add_argument("--verbose", action="store_true",
-                    help="with case splits, also print the numbered steps (they are always printed without splits)")
+                    help="also print the numbered steps of the certificate")
     a = ap.parse_args()
+    if a.sat:
+        USE_SAT = True
+        stabilization = stabilization_sat
+    def verdict(top, bot):
+        for N in range(1, a.rows + 1):
+            R = Proof(top, bot, N, a.margin)
+            root = {}
+            for j in range(len(top)):
+                for i, row in ((0, top), (1, bot)):
+                    if row[j] != "?": root[(i, a.margin + j)] = 1 if row[j] == "o" else 0
+            if not R.sat_ok(root): return f"impossible depth {N}"
+        for D in range(1, a.stab + 1):
+            if stabilization(top, bot, D, a.margin): return f"stabilizable rows {D}"
+        return "undecided"
+    if a.batch:
+        src = sys.stdin if a.batch == "-" else open(a.batch)
+        for line in src:
+            f = line.split()
+            if len(f) >= 2: print(f"{f[0]} {f[1]} {verdict(f[0], f[1])}", flush=True)
+        sys.exit()
+    if a.quick:
+        print(f"{a.top} {a.bottom} {verdict(a.top, a.bottom)}"); sys.exit()
+    if a.quick:
+        for N in range(1, a.rows + 1):
+            R = Proof(a.top, a.bottom, N, a.margin)
+            root = {}
+            for j in range(len(a.top)):
+                for i, row in ((0, a.top), (1, a.bottom)):
+                    if row[j] != "?": root[(i, a.margin + j)] = 1 if row[j] == "o" else 0
+            if not R.sat_ok(root):
+                print(f"{a.top} {a.bottom} impossible depth {N}"); sys.exit()
+        for D in range(1, a.stab + 1):
+            if stabilization(a.top, a.bottom, D, a.margin):
+                print(f"{a.top} {a.bottom} stabilizable rows {D}"); sys.exit()
+        print(f"{a.top} {a.bottom} undecided"); sys.exit()
     intro = ["Columns are numbered from the first boundary column; rows from the top boundary row.",
              "Nothing is assumed above row 1; the sides are open."]
     if not a.phpbb:
         print("\n".join(intro) + "\n")
     for N in range(1, a.rows + 1):
         best = None
+        R = Proof(a.top, a.bottom, N, a.margin)
+        root = {}
+        for j in range(len(a.top)):
+            for i, row in ((0, a.top), (1, a.bottom)):
+                if row[j] != "?": root[(i, a.margin + j)] = 1 if row[j] == "o" else 0
+        if R.sat_ok(root): continue                 # no contradiction within N rows yet
         for strat in (0, 1, 2, 3):
             Q = Proof(a.top, a.bottom, N, a.margin); Q.strategy = strat
             if Q.run() and (best is None or len(Q.lines) < len(best.lines)): best = Q
@@ -325,12 +419,12 @@ if __name__ == "__main__":
                     for val_, bad_, asm, li in sorted(P.leaves, key=lambda t: (-t[1][0], -len(t[0]))):
                         desc = ", ".join(f"{P.name(q)} {'live' if b else 'dead'}" for q, b in asm)
                         footer.append(f"Branch: {desc}")
-                        footer.append("[code]\n" + "\n".join(l.strip() for l in P.picture(val_, bad_, asm).split("\n")) + "\n[/code]")
-                steps = P.lines if (a.verbose or not split) else []
+                        footer.append(CODE_OPEN + "\n" + "\n".join(l.strip() for l in P.picture(val_, bad_, asm).split("\n")) + "\n" + CODE_CLOSE)
+                steps = P.lines if a.verbose else []
                 print(to_phpbb(hdr, cap, pic.split("\n"), steps, footer))
             else:
                 print(verdict + "\n"); print(cap); print(pic)
-                if a.verbose or not split:
+                if a.verbose:
                     print(); print("\n".join(P.lines))
                 if split:
                     print("\nEach branch at its contradiction (+/- assumed live/dead, X = the cell whose rule fails):")
