@@ -69,3 +69,7 @@ Shared files: `favicon.svg`, `favicon-32.png` and `apple-touch-icon.png` are the
 ## `hex_convolution/`
 
 Winding, coral-like path patterns on a hexagonal grid, joined into one continuous path and rendered, including heightmaps for casting a coaster. It has its own detailed [README](hex_convolution/README.md). In short: `hex_walksat.py` solves a pattern, `hex_connect.py` joins its loops, `hex_render.py` draws it, `hex_regen.py` reruns a result from the history stored in its PNG, and `example_sequence.py` runs the whole pipeline from Python.
+
+## `zigzag_still_life/`
+
+Stabilizing "zigzag" boundaries of Game of Life still lifes: two rows with exactly one live cell per column. If every run has length at least 2, two added rows on each side always suffice (proved by an automaton check), and there is a run-by-run algorithm that can be drawn as pictures. It has its own [README](zigzag_still_life/README.md), with the write-up in [`zigzag/zigzag.md`](zigzag_still_life/zigzag/zigzag.md). In short: `zigzag/zigstab.py` stabilizes a zigzag and writes RLE, and `zigzag/zig_samples.rle` shows the main cases in Golly.
