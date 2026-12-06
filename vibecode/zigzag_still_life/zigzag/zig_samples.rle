@@ -1,0 +1,31 @@
+#N Zigzag stabilization samples
+#C Each band of 8 rows: 2 stabilizer rows, the zigzag (2 rows), 2 stabilizer rows, 2 empty rows.
+#C Torus 42 wide, so every zigzag is periodic with no ends.
+#C band 1 (rows 1-8): long runs: T12 B9 T12 B9 (T runs of 8+ reset the phase)
+#C band 2 (rows 9-16): greedy trap: B13 TTT B8 T18 (TTT forbids phase 1 on both sides)
+#C band 3 (rows 17-24): TT BBBB repeated: period 6, phase-compatible
+#C band 4 (rows 25-32): TT BBBBB repeated: period 7, phase advances, stabilizer period 21
+#C band 5 (rows 33-40): short B runs without singles: ...BB TTT BB...
+#C band 6 (rows 41-48): period 2: TB repeated
+#C band 7 (rows 49-56): mixed runs of 2-5
+#C Made with zigstab.py (Claude).
+x = 42, y = 56, rule = B3/S23:T42,56
+11b2o2b2obo14b2obob2obo$2bo2bo2bo3bo2bob2o2bo2bo2bo2bo2bob2obob2o$12o
+9b12o$12b9o12b9o$2bob2o2bob2o2bo2bo3bo2bob2obob2o2bo2bo2bo$2b2obo2b2ob
+o8b2o2b2obob2obo$$$2b2obo2b2ob2o3b2o2b2obo$2bob2o2bob2o2bo2bo2bob2o2bo
+2bo2bo2bo2bo2bo$13b3o8b18o$13o3b8o$bo2bo2bo2bo2b2obo2bo2bo2bo2bob2o2bo
+b2o2bo$13bobo8b2o2b2obo2b2obo2b2o$$$2b2obo2b2obo2b2obo2b2obo2b2obo2b2o
+bo2b2obo$2bob2o2bob2o2bob2o2bob2o2bob2o2bob2o2bob2o$2o4b2o4b2o4b2o4b2o
+4b2o4b2o$2b4o2b4o2b4o2b4o2b4o2b4o2b4o$2bo2bo2bo2bo2bo2bo2bo2bo2bo2bo2b
+o2bo2bo2bo$$$$2b2ob2ob2o2b2ob2o2b2ob2o2b2ob2o2b2o2b2ob2o$2bob2o3bo2bo
+3bo2bo3bo2bo3bo2bo2bob2obo$2o5b2o5b2o5b2o5b2o5b2o$2b5o2b5o2b5o2b5o2b5o
+2b5o$2bo2bo2bo2bo2bo2bo2bo2bo2bo2bo2bo2bo2bo2bo$7b2o5b2o12b2o5b2o$$$
+11b2o6b2o2b2o12b2ob2o$2bo2bo2bo2bo2bo2bo2bo2bo3bo2bo2bo2bob2obo$6o2b3o
+2b6o5b13o$6b2o3b2o6b5o13b5o$2bob2o2bobo2bo2b2obo2bo2bo2b2o2bob2o2bo2bo
+$2b2obo2b2o2b2o2bobo5b2o2b2o2b2ob2o$$$2b2o2b2o2b2o2b2o2b2o2b2o2b2o2b2o
+2b2o3b2o$2bo3bo3bo3bo3bo3bo3bo3bo3bobobo2bo$obobobobobobobobobobobobob
+obobobobobobobo$bobobobobobobobobobobobobobobobobobobobobo$3bo3bo3bo3b
+o3bo3bo3bo3bo3bobobobo$3b2o2b2o2b2o2b2o2b2o2b2o2b2o2b2o2b2o3b2o$$$2bob
+o8b2o3b2o8b2o3b2obo3b2o$2b2obo2bo2bo2bo2bo2bo2bo2bo2bo2bo2b2o2bobo$2o
+3b4o2b2o5b3o2b5o4b2o3b3o$2b3o4b2o2b5o3b2o5b4o2b3o3b2o$2bo2bob2o2bo2bo
+3bo2bo2bo2bo3bo2bo2b2o2bo$5b2obo2b2o4b2o4b2o2b2o8bob2o$$!
