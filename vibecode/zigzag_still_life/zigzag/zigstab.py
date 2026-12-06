@@ -4,12 +4,77 @@ A zigzag is a word over T/B: column j has one live cell, in the top row (T) or t
 The rows below are found by a column DP (16 states); the rows above are the same problem for
 the word with T and B swapped, flipped vertically. The two sides don't interact.
 
+Self-contained: needs nothing but Python 3.
+
 usage: python zigstab.py WORD [WORD ...] [--torus] [--random N --len L --minrun R --seed S]
   WORD can also be given as two Life rows: '.ooo..' ',' 'o...oo' -> use --rows TOP BOTTOM
 Output: RLE (torus bands of height 8 with --torus, each word treated as periodic).
 """
 import argparse, random, re, sys
-from solve import solve
+import itertools
+
+# ---- column search (self-contained copy of zig.py / zigsolve.py) ----
+def ok(alive, n): return n in (2, 3) if alive else n != 3
+
+def colcheck(w, c, d, j):
+    """check rules for b,c,d,e at column j (needs j-1..j+1 present)."""
+    cs = c[j-1] + c[j] + c[j+1]
+    if w[j] == 'T':
+        if cs < 1: return False
+    else:
+        if cs > 1: return False
+    nb = sum(w[k] == 'B' for k in (j-1, j, j+1))
+    if not ok(c[j], nb + c[j-1] + c[j+1] + d[j-1] + d[j] + d[j+1]): return False
+    if not ok(d[j], cs + d[j-1] + d[j+1]): return False
+    if d[j-1] + d[j] + d[j+1] == 3: return False
+    return True
+
+cols = list(itertools.product((0, 1), repeat=2))
+
+def solve(w, periodic=False):
+    n = len(w)
+    if periodic:
+        W = w * 1
+        for s0 in cols:
+            for s1 in cols:
+                layers = [{(s0, s1): None}]
+                for j in range(1, n):
+                    nxt = {}
+                    for (p, q) in layers[-1]:
+                        for r in cols:
+                            jj = j + 1
+                            if jj == n and r != s0: continue
+                            idx = {j-1: (j-1) % n, j: j % n, j+1: (j+1) % n}
+                            c = {j-1: p[0], j: q[0], j+1: r[0]}; d = {j-1: p[1], j: q[1], j+1: r[1]}
+                            ww = {k: w[idx[k]] for k in idx}
+                            if colcheck(ww, c, d, j) and (q, r) not in nxt: nxt[(q, r)] = (p, q)
+                    layers.append(nxt)
+                # final check at column 0 (wrap): columns n-1, 0, 1
+                for (p, q) in layers[-1]:
+                    if q != s0: continue
+                    c = {-1: p[0], 0: s0[0], 1: s1[0]}; d = {-1: p[1], 0: s0[1], 1: s1[1]}
+                    ww = {-1: w[-1], 0: w[0], 1: w[1]}
+                    if colcheck(ww, c, d, 0):
+                        st = (p, q); seq = []
+                        for L in range(len(layers) - 1, 0, -1):
+                            seq.append(st[1]); st = layers[L][st]
+                        seq.append(st[1]); seq.append(st[0]); seq = seq[::-1][:n]
+                        return seq
+        return None
+    layers = [{(p, q): None for p in cols for q in cols}]
+    for j in range(1, n - 1):
+        nxt = {}
+        for (p, q) in layers[-1]:
+            for r in cols:
+                c = {j-1: p[0], j: q[0], j+1: r[0]}; d = {j-1: p[1], j: q[1], j+1: r[1]}
+                if colcheck(w, c, d, j) and (q, r) not in nxt: nxt[(q, r)] = (p, q)
+        layers.append(nxt)
+        if not nxt: return None
+    st = next(iter(layers[-1])); seq = [st[1], st[0]]
+    for L in range(len(layers) - 1, 0, -1):
+        st = layers[L][st]; seq.append(st[0])
+    return seq[::-1]
+# ---------------------------------------------------------------
 SWAP = {'T': 'B', 'B': 'T'}
 
 def band(w, periodic):

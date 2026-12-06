@@ -4,7 +4,7 @@ Work by Claude (Anthropic) with Paul Callahan, December 2026. All Python 3; only
 
 ## Start here
 
-The simplest tool is the column search: **`zigzag/zigstab.py`** (which uses `zig.py` and `solve.py`, all in the same folder).
+The simplest tool is the column search: **`zigzag/zigstab.py`**. It is self-contained: copy just that one file anywhere and run it.
 
 ```
 python zigstab.py TTBBBTTTTBB                # stabilize above and below with open ends (the two end columns are not capped)
@@ -34,8 +34,8 @@ A zigzag is a word over T/B: in each column exactly one of the two rows is live,
 | file | purpose |
 |---|---|
 | `zig.py` | the column rules for 2 rows below; `stabilizable`, `periodic_ok` |
-| `solve.py` | column search with traceback; `python solve.py WORD` or `p:WORD` for periodic |
-| `zigstab.py` | both sides, RLE output (start here) |
+| `zigsolve.py` | column search with traceback; `python zigsolve.py WORD` or `p:WORD` for periodic |
+| `zigstab.py` | both sides, RLE output (start here; self-contained) |
 | `sampler.py` | builds `zig_samples.rle` |
 | `auto.py`, `witness.py` | subset-automaton proof for runs ≥ 2; shortest failing words |
 | `minimal.py`, `runs.py` | minimal unstabilizable words; tests of run-length conditions |

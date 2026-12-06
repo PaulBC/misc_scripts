@@ -1,7 +1,7 @@
 # Show a greedy dead end: fix the phase of the singles under a long B run and see where it dies.
 import itertools
 from zig import colcheck
-from solve import picture
+from zigsolve import picture
 cols = list(itertools.product((0, 1), repeat=2))
 def solve_fixed(w, fixed):
     """column DP with some c-row cells fixed: fixed = {col: value}. Returns a solution or the column where all states die."""
