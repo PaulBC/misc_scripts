@@ -73,3 +73,7 @@ Winding, coral-like path patterns on a hexagonal grid, joined into one continuou
 ## `zigzag_still_life/`
 
 Stabilizing "zigzag" boundaries of Game of Life still lifes: two rows with exactly one live cell per column. If every run has length at least 2, two added rows on each side always suffice (proved by an automaton check), and there is a run-by-run algorithm that can be drawn as pictures. It has its own [README](zigzag_still_life/README.md), with the write-up in [`zigzag/zigzag.md`](zigzag_still_life/zigzag/zigzag.md). In short: `zigzag/zigstab.py` stabilizes a zigzag and writes RLE, and `zigzag/zig_samples.rle` shows the main cases in Golly.
+
+## `stabilizer_census/`
+
+A census of how many rows it takes to stabilize a two-row strip of a Game of Life still life from below, looking for the rare strips that need many. It has its own [README](stabilizer_census/README.md), covering the definitions, installs (PyPy optional) and every option. In short: `stab_census.py` samples long random strips, scans every column with automata, and saves the pieces needing 6 or more rows to a hits file; it uses only the standard library and runs about 2–3 times faster under PyPy. `make_sheet.py` draws those hits as a LifeHistory RLE sheet of finite still lifes with the fewest added cells, marking the cells forced below each strip; it needs python-sat.
