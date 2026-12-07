@@ -62,8 +62,8 @@ under PyPy.
 ## Running the census
 
 ```
-pypy3 stab_census.py --minutes 10 --seed 7
-python stab_census.py --hours 2 --seed 8 --procs 4
+pypy3 stab_census.py --minutes 10
+python stab_census.py --hours 2 --procs 4
 ```
 
 It samples long random strips and scans every column. It runs automata for 4 and then 5 rows below
@@ -75,7 +75,7 @@ to `stab_census_log.txt`.
 | option | meaning | default |
 |---|---|---|
 | `--seconds` / `--minutes` / `--hours` | how long to sample | 60 seconds |
-| `--seed` | process *i* uses seed SEED·1000 + *i* | 1 |
+| `--seed` | process *i* uses seed SEED·1000 + *i* | a fresh random seed, printed and logged |
 | `--procs` | worker processes | all cores |
 | `--strip-length` | columns per random strip | 4000 |
 | `--out` | hits file (appended to) | `stab_census_hits.jsonl` |
@@ -104,10 +104,13 @@ been seen.
 | `piece_start` | where `piece` starts within the strip |
 | `seed`, `draw`, `strip_length` | the process seed and strip number that produced it |
 
-**Reproducing.** A given seed and strip length always produce the same sequence of strips, so a hit
-can be regenerated from its `seed` and `draw`. How many strips a run reaches depends on machine
-speed, so two timed runs with the same seed agree on what they have in common but may stop at
-different points.
+**Seeds and reproducing.** By default each run picks a fresh random seed and prints it (it is also in
+the log), so separate runs sample different strips. A given seed and strip length always produce the
+same sequence of strips, so `--seed N` repeats a run's strips, and a hit can be regenerated from its
+`seed` and `draw`. Rerunning with a seed already used only finds the same hits again, and they are
+appended to the hits file as duplicates. How many strips a run reaches depends on machine speed, so
+two timed runs with the same seed agree on what they have in common but may stop at different
+points.
 
 ## Drawing the hits
 
@@ -158,7 +161,7 @@ of a window is unchecked. They are counted and left out.
 ## Typical workflow
 
 ```
-pypy3 stab_census.py --hours 1 --seed 5                     # collect hits
+pypy3 stab_census.py --hours 1                              # collect hits
 python make_sheet.py --min-depth 7 --mark-dead              # needs-7 windows -> sheet.rle
 python make_sheet.py --min-depth 6 --max-depth 6 --out sheet6.rle
 ```

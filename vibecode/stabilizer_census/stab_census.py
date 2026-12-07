@@ -9,9 +9,10 @@ Pieces needing 6 or more rows, or failing at 3 or more, are saved (one JSON line
 and position that reproduce them. Top row unchecked, open sides.
 
 examples
-  python stab_census.py --minutes 10 --seed 7
-  pypy3 stab_census.py --hours 24 --seed 8 --procs 6
-  pypy3 stab_census.py --hours 2 --seed 9 --report-depth 6 --progress 300
+  python stab_census.py --minutes 10              # fresh random seed, printed and logged
+  python stab_census.py --minutes 10 --seed 7     # the same strips as an earlier run with seed 7
+  pypy3 stab_census.py --hours 24 --procs 6
+  pypy3 stab_census.py --hours 2 --report-depth 6 --progress 300
 
 Needs, in the same folder: stabdfa.py, census.py, sample_table.py, below_dfa.txt.
 Standard library only, so it runs under PyPy (about 2.7x faster)."""
@@ -117,7 +118,8 @@ def main():
     t.add_argument('--seconds', type=float, help="how long to sample")
     t.add_argument('--minutes', type=float)
     t.add_argument('--hours', type=float)
-    ap.add_argument('--seed', type=int, default=1, help="seed; process i uses SEED*1000+i (default 1)")
+    ap.add_argument('--seed', type=int, default=None,
+                    help="seed; process i uses SEED*1000+i (default: a fresh random seed, printed and logged)")
     ap.add_argument('--procs', type=int, default=os.cpu_count(), help="worker processes (default: all cores)")
     ap.add_argument('--strip-length', type=int, default=4000, help="columns per sampled strip (default 4000)")
     ap.add_argument('--out', default='stab_census_hits.jsonl', help="hits file, appended to (default stab_census_hits.jsonl)")
@@ -130,9 +132,11 @@ def main():
               (a.hours * 3600 if a.hours is not None else 60))
     progress = a.progress if a.progress > 0 else float('inf')
     queue = mp.Queue()
+    fresh = a.seed is None
+    if fresh: a.seed = random.SystemRandom().randrange(1, 10**6)
     procs = [mp.Process(target=worker, args=(i, seconds, a.seed * 1000 + i, a.strip_length, a.cache, progress, queue))
              for i in range(a.procs)]
-    print(f"stabilizer census: {a.procs} processes, seed {a.seed}, {seconds:.0f} s, strips of {a.strip_length}; "
+    print(f"stabilizer census: {a.procs} processes, seed {a.seed}{' (random)' if fresh else ''}, {seconds:.0f} s, strips of {a.strip_length}; "
           f"hits -> {a.out}", flush=True)
     for p in procs: p.start()
     cols = [0] * a.procs; hits_by = [0] * a.procs; done = 0; ready = 0; t_start = None
