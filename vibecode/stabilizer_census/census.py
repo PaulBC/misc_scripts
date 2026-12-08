@@ -4,8 +4,9 @@ make_check(D, 'cons'): D rows, the last of them unchecked (is it consistent so f
 exists(window, check, candidates): search the rows below column by column (open sides)."""
 import sys
 def ok(a, n): return n in (2, 3) if a else n != 3
-def make_check(D, mode):
-    """mode 'stab': D rows then an empty row, all checked. mode 'cons': D rows, the last one unchecked."""
+def make_check(D, mode, cache_limit=300_000):
+    """mode 'stab': D rows then an empty row, all checked. mode 'cons': D rows, the last one unchecked.
+    Results are cached; the cache is emptied whenever it reaches cache_limit entries, so memory stays bounded."""
     H = 2 + D; cache = {}
     top = H + 1 if mode == 'stab' else H - 1          # rows 1 .. top-1 are checked
     def check(b3, s3):
@@ -18,6 +19,7 @@ def make_check(D, mode):
                 n = sum(col[i][row + dr] for i in range(3) for dr in (-1, 0, 1)
                         if 0 <= row + dr <= H and not (i == 1 and dr == 0))
                 if not ok(col[1][row], n): r = False; break
+            if len(cache) >= cache_limit: cache.clear()
             cache[key] = r
         return r
     cand = sorted(range(1 << D), key=lambda x: (x.bit_length(), bin(x).count('1')))

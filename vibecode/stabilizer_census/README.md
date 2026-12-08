@@ -81,9 +81,16 @@ to `stab_census_log.txt`.
 | `--out` | hits file (appended to) | `stab_census_hits.jsonl` |
 | `--report-depth` | print each hit needing at least this many rows when found (0 = never) | 7 |
 | `--progress` | seconds between progress lines (0 = none) | 60 |
-| `--cache` | step-cache entries per automaton | 2,000,000 |
+| `--cache` | step-cache entries per automaton | 500,000 |
 
-Setup (building the automata) takes several seconds before sampling starts. A progress line looks like:
+Setup (building the automata) takes several seconds before sampling starts.
+
+**Memory.** Each worker process levels off at roughly 0.5 GB with the default `--cache` (measured
+under ordinary Python; about 0.8 GB and still slowly growing at 2,000,000, which runs about 20% faster).
+Total memory is about that times `--procs`, so on a machine with little memory use fewer processes
+or a smaller `--cache`.
+
+A progress line looks like:
 
 ```
 [   0.7 min] 9,088,000 columns (209,875/s); hits 15 (fail 3: 6, needs 6: 9)

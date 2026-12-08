@@ -126,7 +126,7 @@ def main():
     ap.add_argument('--report-depth', type=int, default=7,
                     help="print every hit needing at least this many rows as it is found (default 7; 0 = never)")
     ap.add_argument('--progress', type=float, default=60, help="seconds between progress lines (default 60; 0 = none)")
-    ap.add_argument('--cache', type=int, default=2_000_000, help="step-cache entries per automaton (default 2,000,000)")
+    ap.add_argument('--cache', type=int, default=500_000, help="step-cache entries per automaton (default 500000); larger is a little faster but uses more memory")
     a = ap.parse_args()
     seconds = a.seconds if a.seconds is not None else (a.minutes * 60 if a.minutes is not None else
               (a.hours * 3600 if a.hours is not None else 60))
