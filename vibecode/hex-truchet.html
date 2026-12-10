@@ -216,10 +216,7 @@
       </div>
 
       <div class="sec">
-        <button id="moves" title="Draw every loop in one colour and mark what flipping each tile would connect: a red wall separates each pair of its arcs that lie on different loops, and those are the walls a flip removes. A whole red Y is a merge (three loops meet), two red walls is a push, and none is a split. Under Maze, the red ones are drawn over its plain walls. Pinned border tiles get no red walls, since they cannot be flipped.">Walls</button>
-      </div>
-      <div class="sec explore-only">
-        <button id="kempe" title="Recolor the loops by Kempe's 1879 method, so adjacent loops differ and the whole board uses about four colors. Loops are the nodes and two are adjacent when a tile carries arcs of both. Kempe's chain step can fail at a degree-5 loop &mdash; the gap Heawood found &mdash; and each failure costs an extra color, counted as a jam. Click again for one color per loop.">4-color</button>
+        <span class="seg"><label>Color</label><span class="grp"><button data-g="color" data-v="loops" class="on" title="One color per loop.">Loops</button><button data-g="color" data-v="walls" title="Draw every loop in one colour and mark what flipping each tile would connect: a red wall separates each pair of its arcs that lie on different loops, and those are the walls a flip removes. A whole red Y is a merge (three loops meet), two red walls is a push, and none is a split. Under Maze, the red ones are drawn over its plain walls. Pinned border tiles get no red walls, since they cannot be flipped.">Walls</button><button data-g="color" data-v="kempe" class="explore-only" title="Recolor the loops by Kempe's 1879 method, so adjacent loops differ and the whole board uses about four colors. Loops are the nodes and two are adjacent when a tile carries arcs of both. Kempe's chain step can fail at a degree-5 loop &mdash; the gap Heawood found &mdash; and each failure costs an extra color, counted as a jam.">4-color</button></span></span>
       </div>
     </aside>
   </div>
@@ -242,7 +239,7 @@
       the outer ring so its walls close into a band, turning the figure into an
       enclosed maze; with it on, an odd radius can be clicked down to a single
       enclosed corridor, while an even one bottoms out at two.</p>
-    <p><b>Maze</b> draws the Y of walls each tile makes. <b>Walls</b> draws
+    <p><b>Maze</b> draws the Y of walls each tile makes. <b>Color: Walls</b> draws
       only the walls a flip would remove between two different loops, in red,
       and every loop in one colour: a red Y is a merge, two red walls a push,
       and none a split. Together they outline each loop's territory, with the
@@ -698,7 +695,7 @@ function remapColors(oldLab, oldColors, newLab, newN) {
 
 const el = (id) => document.getElementById(id);
 const state = { R: 3, fig: null, bits: null, lab: null, colors: null,
-                lock: false, moves: false, walls: false, grid: true, view: "path",
+                lock: false, color: "loops", moves: false, walls: false, grid: true, view: "path",
                 showOuter: false, last: null, lastCell: null, speed: 3,
                 kempe: false, kempeInfo: null, flashCell: null, shade: "off",
                 flips: 0, hint: false };
@@ -974,6 +971,7 @@ for (const b of document.querySelectorAll(".seg button"))
     for (const o of document.querySelectorAll(`.seg button[data-g="${g}"]`))
       o.classList.toggle("on", o === t);
     if (g === "mode") return;        // challenge.js owns that one
+    if (g === "color") { setColor(t.dataset.v); return; }
     state[g] = t.dataset.v;
     render();
   });
@@ -1266,17 +1264,18 @@ function kempeRecolor() {
   state.kempeInfo = { used, jams, saved };
 }
 
-el("moves").addEventListener("click", () => {
-  state.moves = !state.moves;
-  el("moves").classList.toggle("on", state.moves);
+/* Color: one color per loop, Walls (one color, the red walls a flip would
+   remove), or Kempe's four colors. */
+function setColor(v) {
+  const wasKempe = state.kempe;
+  state.color = v;
+  state.moves = v === "walls";
+  state.kempe = v === "kempe";
+  if (state.kempe !== wasKempe) { if (state.kempe) kempeRecolor(); else recolorFresh(); }
+  for (const b of document.querySelectorAll('.seg button[data-g="color"]'))
+    b.classList.toggle("on", b.dataset.v === v);
   render();
-});
-el("kempe").addEventListener("click", () => {
-  state.kempe = !state.kempe;
-  el("kempe").classList.toggle("on", state.kempe);
-  if (state.kempe) kempeRecolor(); else recolorFresh();
-  render();
-});
+}
 
 /* ---------------------------- challenge mode ----------------------------
 
@@ -1605,7 +1604,10 @@ function setMode(mode) {
     state.R = CH.R; el("radius").value = CH.R; el("rlabel").textContent = CH.R;
     state.lock = false; el("lock").checked = false;
     state.view = "path"; state.shade = "off"; state.walls = false;
-    state.showOuter = false; state.kempe = false;
+    state.showOuter = false;
+    if (state.kempe) { state.kempe = false; state.color = "loops"; }
+    for (const b of document.querySelectorAll('.seg button[data-g="color"]'))
+      b.classList.toggle("on", b.dataset.v === state.color);
     CH.start = null; CH.par = 0; state.flips = 0; HINT.sig = "";
     state.fig = makeFigure(state.R, 0);
     state.bits = randomBits(state.fig, false);
@@ -1615,7 +1617,8 @@ function setMode(mode) {
   } else {
     // challenge mode forced the view and shading; put the buttons back in step
     for (const b of document.querySelectorAll('.seg button[data-g="view"],'
-                                            + ' .seg button[data-g="shade"]'))
+                                            + ' .seg button[data-g="shade"],'
+                                            + ' .seg button[data-g="color"]'))
       b.classList.toggle("on", b.dataset.v === state[b.dataset.g]);
     rebuild();
   }
