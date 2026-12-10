@@ -132,6 +132,9 @@
   .hit polygon.tile:hover { fill: rgba(16, 36, 46, 0.10); }
   .walls line { stroke: #26323a; stroke-width: 2.2; stroke-linecap: round; }
   .loops path { fill: none; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+  .loops.mono path { stroke: var(--blue); }
+  .movewalls line { stroke: #d4451f; stroke-width: 2.6; stroke-linecap: round; }
+  .gaps polygon { fill: none; stroke: #fff; stroke-width: 4; stroke-linejoin: round; pointer-events: none; }
 
   footer { flex: none; font-size: 13px; color: var(--muted); }
   footer b { color: var(--ink); font-weight: 600; }
@@ -201,17 +204,20 @@
       </div>
 
       <div class="sec explore-only">
-        <span class="seg" title="How to draw the loops. Path is the curve itself. Filled shades each loop's territory instead: a tile cuts its hexagon into three rhombi, one per corner it wraps, and each belongs to one loop. None leaves just the walls and the board."><label>Loops</label><span class="grp"><button data-g="view" data-v="path" class="on">Path</button><button data-g="view" data-v="fill">Filled</button><button data-g="view" data-v="none">None</button></span></span>
+        <span class="seg" title="How to draw the loops. Path is the curve itself. Filled shades each loop's territory instead: a tile cuts its hexagon into three rhombi, one per corner it wraps, and each belongs to one loop. None leaves just the board, and the maze if Maze is on."><label>Loops</label><span class="grp"><button data-g="view" data-v="path" class="on">Path</button><button data-g="view" data-v="fill">Filled</button><button data-g="view" data-v="none">None</button></span></span>
         <span class="seg" title="Tint each hexagon by which way its Y points. With a single loop this is exactly the inside and outside of the curve. Up and Down choose which orientation gets the darker tint: a right-side-up Y has two arms up and one stem down. Under Filled loops the tint would be hidden, so it shows as a dot at each cell centre instead."><label>Orientation</label><span class="grp"><button data-g="shade" data-v="off" class="on">Off</button><button data-g="shade" data-v="up">Up</button><button data-g="shade" data-v="down">Down</button></span></span>
       </div>
 
       <div class="sec">
         <span class="chk" title="Draw the hexagon outlines, so you can see which tile is which."><input type="checkbox" id="grid" checked><label for="grid">Grid</label></span>
-        <span class="chk explore-only" title="Draw the Y of walls each tile makes. The loops run through the gaps between them."><input type="checkbox" id="walls"><label for="walls">Walls</label></span>
-        <span class="chk explore-only" title="Pin the outer ring of tiles so their walls close into a band around everything. That band is what turns the figure into an enclosed maze; pinned tiles are shaded and cannot be clicked."><input type="checkbox" id="lock" checked><label for="lock">Lock border</label></span>
+        <span class="chk explore-only" title="Draw the Y of walls each tile makes, so the board reads as a maze whose corridors never branch. The loops run through the gaps between the walls."><input type="checkbox" id="walls"><label for="walls">Maze</label></span>
+        <span class="chk explore-only" title="Pin the outer ring of tiles so their walls close into a band around everything. That band is what turns the figure into an enclosed maze; pinned tiles are shaded and cannot be clicked."><input type="checkbox" id="lock"><label for="lock">Lock border</label></span>
         <span class="chk explore-only" title="Also draw the path that runs out past the tiles. With the border locked that is a single loop, the ring enclosing everything else, and it is hidden by default. Unlock the border and the caps join many open paths with no one outer path among them, so they are all drawn and this has nothing to hide."><input type="checkbox" id="showouter"><label for="showouter">Show outer path</label></span>
       </div>
 
+      <div class="sec">
+        <button id="moves" title="Draw every loop in one colour and mark what flipping each tile would connect: a red wall separates each pair of its arcs that lie on different loops, and those are the walls a flip removes. A whole red Y is a merge (three loops meet), two red walls is a push, and none is a split. Under Maze, the red ones are drawn over its plain walls. Pinned border tiles get no red walls, since they cannot be flipped.">Walls</button>
+      </div>
       <div class="sec explore-only">
         <button id="kempe" title="Recolor the loops by Kempe's 1879 method, so adjacent loops differ and the whole board uses about four colors. Loops are the nodes and two are adjacent when a tile carries arcs of both. Kempe's chain step can fail at a degree-5 loop &mdash; the gap Heawood found &mdash; and each failure costs an extra color, counted as a jam. Click again for one color per loop.">4-color</button>
       </div>
@@ -236,6 +242,11 @@
       the outer ring so its walls close into a band, turning the figure into an
       enclosed maze; with it on, an odd radius can be clicked down to a single
       enclosed corridor, while an even one bottoms out at two.</p>
+    <p><b>Maze</b> draws the Y of walls each tile makes. <b>Walls</b> draws
+      only the walls a flip would remove between two different loops, in red,
+      and every loop in one colour: a red Y is a merge, two red walls a push,
+      and none a split. Together they outline each loop's territory, with the
+      red walls on the borders between loops.</p>
     <p><b>Solve</b> plays it out. Where a cell touches three loops it merges
       there, choosing the merge that leaves the remaining loops closest
       together; where none does, it searches for the shortest set of pushes
@@ -687,7 +698,7 @@ function remapColors(oldLab, oldColors, newLab, newN) {
 
 const el = (id) => document.getElementById(id);
 const state = { R: 3, fig: null, bits: null, lab: null, colors: null,
-                lock: true, walls: false, grid: true, view: "path",
+                lock: false, moves: false, walls: false, grid: true, view: "path",
                 showOuter: false, last: null, lastCell: null, speed: 3,
                 kempe: false, kempeInfo: null, flashCell: null, shade: "off",
                 flips: 0, hint: false };
@@ -822,6 +833,29 @@ function render() {
     out.push("</g>");
   }
 
+  /* The Walls button: what a flip of each tile would connect. The tile's three arcs
+     wrap the corners k with k % 2 == bit, and the arc at corner k carries
+     ports k and k+1, so its loop is lab[6i+k]. Its walls run from the centre
+     to the other three corners, and the wall to corner k+1 is the one between
+     the arcs at k and k+2. That wall is drawn red when those two arcs are on
+     different loops: a flip would join them there. A red Y is a merge, two
+     red walls a push, none a split. Drawn over the Maze walls, if shown. */
+  if (state.moves) {
+    out.push('<g class="movewalls">');
+    const X = (v) => (v * scale).toFixed(2);
+    fig.cells.forEach((c, i) => {
+      if (state.lock && fig.boundaryCells.has(i)) return;
+      const ctr = cellCenter(c[0], c[1]);
+      for (let k = 0; k < 6; k++) {
+        if (!wallsTo(bits[i], k)) continue;
+        if (lab[6 * i + (k + 5) % 6] === lab[6 * i + (k + 1) % 6]) continue;
+        const p = corner(c, k);
+        out.push(`<line x1="${X(ctr[0])}" y1="${X(-ctr[1])}" x2="${X(p[0])}" y2="${X(-p[1])}"/>`);
+      }
+    });
+    out.push("</g>");
+  }
+
   if (state.view === "fill" && shading) {
     out.push('<g class="orient">');
     fig.cells.forEach((c, i) => {
@@ -833,12 +867,22 @@ function render() {
   }
 
   if (state.view === "path") {
-    out.push('<g class="loops">');
+    out.push(`<g class="loops${state.moves ? " mono" : ""}">`);
     for (const j of order) {
       if (outer[j] && !state.showOuter) continue;
-      out.push(`<path d="${pathD(loops[j], scale)}" stroke="${colors[j]}"/>`);
+      const stroke = state.moves ? "" : ` stroke="${colors[j]}"`;
+      out.push(`<path d="${pathD(loops[j], scale)}"${stroke}/>`);
     }
     out.push("</g>");
+    /* Gaps where curves cross tile edges, as in Hex Connect, so the board
+       reads as separate tiles. Painted in the tiles' white, wider than the
+       grid line drawn down their middle. Left out under Maze, where they
+       would also nick the walls at every corner. */
+    if (!state.walls) {
+      out.push('<g class="gaps">');
+      for (const c of fig.cells) out.push(`<polygon points="${P(hexCorners(c))}"/>`);
+      out.push("</g>");
+    }
   }
 
   if (state.grid) {
@@ -1222,6 +1266,11 @@ function kempeRecolor() {
   state.kempeInfo = { used, jams, saved };
 }
 
+el("moves").addEventListener("click", () => {
+  state.moves = !state.moves;
+  el("moves").classList.toggle("on", state.moves);
+  render();
+});
 el("kempe").addEventListener("click", () => {
   state.kempe = !state.kempe;
   el("kempe").classList.toggle("on", state.kempe);
