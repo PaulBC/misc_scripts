@@ -151,6 +151,9 @@
   .hit polygon.tile { cursor: pointer; }
   .hit polygon.tile:hover { fill: rgba(16, 36, 46, 0.10); }
   .loops path { fill: none; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+  /* ?walls: every loop in one blue, and red walls where a flip would join two loops */
+  .loops.mono path { stroke: var(--blue); }
+  .movewalls line { stroke: #d4451f; stroke-width: 2.6; stroke-linecap: round; pointer-events: none; }
 
   /* How to play: the panel takes the play bar's place under the board while a
      tutorial board is up; the settings wait, dimmed, until the last step lights them */
@@ -736,7 +739,7 @@ function remapColors(oldLab, oldColors, newLab, newN) {
 
 const el = (id) => document.getElementById(id);
 const state = { R: 4, fig: null, bits: null, lab: null, colors: null,
-                grid: true, last: null, flashCell: null, flips: 0, help: "off" };
+                grid: true, last: null, flashCell: null, flips: 0, help: "off", walls: false };
 
 /* The marker on the cell just clicked. It clears itself shortly after: left
    up it spoils a finished board, which is the one view worth keeping clean. */
@@ -813,9 +816,32 @@ function render() {
 
   /* With the border open, the caps close every curve along the edge, so all
      loops are drawn; solved, the whole board is one path out through the caps. */
-  out.push('<g class="loops">');
+  /* ?walls: instead of a color per loop, mark what a flip of each tile would
+     connect. The tile's arcs wrap the corners k with k % 2 == bit, the arc at
+     corner k carrying ports k and k+1; its walls run from the centre to the
+     other three corners, and the wall to corner k+1 lies between the arcs at
+     k and k+2. That wall is drawn red when those arcs are on different loops:
+     a red Y is a merge, two red walls a push, none a split. The walls go
+     under the arcs, and the gaps below trim them at the corners. */
+  const walls = live && state.walls;
+  if (walls) {
+    const lab = loopLabels(fig, bits).lab, X = (v) => (v * scale).toFixed(2);
+    out.push('<g class="movewalls">');
+    fig.cells.forEach((c, i) => {
+      const ctr = cellCenter(c[0], c[1]);
+      for (let k = 0; k < 6; k++) {
+        if (!wallsTo(bits[i], k)) continue;
+        if (lab[6 * i + (k + 5) % 6] === lab[6 * i + (k + 1) % 6]) continue;
+        const p = corner(c, k);
+        out.push(`<line x1="${X(ctr[0])}" y1="${X(-ctr[1])}" x2="${X(p[0])}" y2="${X(-p[1])}"/>`);
+      }
+    });
+    out.push("</g>");
+  }
+
+  out.push(`<g class="loops${walls ? " mono" : ""}">`);
   for (const j of order)
-    out.push(`<path d="${pathD(loops[j], scale)}" stroke="${colors[j]}"/>`);
+    out.push(`<path d="${pathD(loops[j], scale)}"${walls ? "" : ` stroke="${colors[j]}"`}/>`);
   out.push("</g>");
 
   /* Gaps where curves cross tile edges, so the board reads as separate tiles
@@ -1555,7 +1581,7 @@ async function startPuzzle() {
 /* A board can be given in the address: ?board= followed by 61 characters of
    0 and 1, character i being hexagon i -- the same order as the library file
    and hextable.py. It is dealt in place of the first board, and a malformed
-   board is simply not used. (?gap= below is the only other parameter.)      */
+   board is simply not used. (?gap= and ?walls below are the only others.)    */
 function sharedBoard() {
   let s = null;
   try { s = new URLSearchParams(location.search).get("board"); } catch (e) { return null; }
@@ -1578,8 +1604,17 @@ function applyGapParam() {
   document.documentElement.style.setProperty("--gap", String(Math.min(+g, 40)));
 }
 
+/* ?walls (any value, or none: ?walls on its own works) draws the loops in one
+   color and marks, in red, the walls a flip would remove between two loops,
+   the view from the explorer's Color: Walls. Kept off the controls to spare
+   the narrow layout; this is for trying the game that way.                */
+function applyWallsParam() {
+  try { state.walls = new URLSearchParams(location.search).has("walls"); } catch (e) {}
+}
+
 async function startup() {
   applyGapParam();
+  applyWallsParam();
   CH.start = null; CH.par = 0; state.flips = 0; HINT.sig = "";
   state.fig = makeFigure(CH.R, 0);
   state.bits = new Uint8Array(state.fig.n);
