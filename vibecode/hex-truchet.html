@@ -187,10 +187,10 @@
       </div>
 
       <div class="sec explore-only">
-        <div class="grp" title="Rings of hexagons around the center cell. Odd radii are the interesting ones: with the border locked they can be brought down to a single enclosed corridor, while even ones stall at two.">
+        <div class="grp" title="Rings of hexagons around the center cell. With the border open, even radii can be brought down to a single loop and odd ones stall at two. With it locked it is the other way round: odd radii come down to a single enclosed corridor, and even ones stall at two.">
           <label for="radius">Radius</label>
-          <input type="range" id="radius" min="1" max="11" value="3">
-          <span id="rlabel">3</span>
+          <input type="range" id="radius" min="1" max="11" value="2">
+          <span id="rlabel">2</span>
         </div>
         <button id="shuffle" title="Deal a new random tiling. The outer ring stays pinned if Lock border is on.">Randomize</button>
       </div>
@@ -694,7 +694,7 @@ function remapColors(oldLab, oldColors, newLab, newN) {
 }
 
 const el = (id) => document.getElementById(id);
-const state = { R: 3, fig: null, bits: null, lab: null, colors: null,
+const state = { R: 2, fig: null, bits: null, lab: null, colors: null,
                 lock: false, color: "loops", moves: false, walls: false, grid: true, view: "path",
                 showOuter: false, last: null, lastCell: null, speed: 3,
                 kempe: false, kempeInfo: null, flashCell: null, shade: "off",
