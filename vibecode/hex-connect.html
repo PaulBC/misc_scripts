@@ -120,7 +120,15 @@
   .bar label, .bar button { white-space: nowrap; }
   #chllabel { font-variant-numeric: tabular-nums; min-width: 1.4em; font-size: 13px; }
   #chmlabel { font-variant-numeric: tabular-nums; min-width: 4.2em; font-size: 13px; }
-  .btns { display: flex; gap: 6px; }
+  .btns { display: flex; gap: 6px; align-items: center; }
+  /* the board code: small, quiet, and a text box so it can be copied or pasted */
+  .code { font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+          width: 17.5ch; padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px;
+          color: var(--muted); background: transparent; }
+  .code:focus { color: var(--ink); outline: 2px solid var(--accent); outline-offset: 0; }
+  .copy { padding: 3px 5px; line-height: 0; color: var(--muted); }
+  .copy svg { width: 14px; height: 14px; }
+  .copy.done { color: var(--accent); }
   .seg { display: inline-flex; }
   .seg button { border-radius: 0; margin-left: -1px; padding: 5px 11px; }
   .seg button:first-child { border-radius: 7px 0 0 7px; margin-left: 0; }
@@ -204,6 +212,9 @@
         <span class="btns">
           <button id="chnew">New board</button>
           <button id="chreset" title="Put back the board you were dealt and start the attempt over: flips used and the timer reset too." disabled>Reset</button>
+          <input id="chcode" class="code" spellcheck="false" autocomplete="off" autocapitalize="off"
+                 aria-label="Board code" title="This board's code, for keeping this position: copy it with the button beside it. To load a board, paste its code here and press Enter.">
+          <button id="chcopy" class="copy" title="Copy this board's code" aria-label="Copy board code"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-1a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1"/></svg></button>
         </span>
         <div class="info">
           <div class="readout">
@@ -291,6 +302,11 @@
       <b>Practice</b> boards are computed fresh. Under Puzzle, <b>at
       least</b> sets the fewest flips a puzzle may need. <b>Reset</b> puts
       back the board you were dealt for another try.</p>
+    <p>The small box after Reset is the <b>board code</b>: 16 characters
+      that stand for the board as it is now. The button beside it copies the
+      code, to keep the position. To come back to it, paste the code into the
+      box and press Enter, or open the page with <code>?board=</code> and the
+      code at the end of the address.</p>
     <p>The <b>+</b> button after <b>at least</b> deals only <i>enhanced</i>
       puzzles: ones that a trained model rarely solves in the fewest flips.
       Such a puzzle is marked <i>enhanced</i> when dealt, and solving it tells
@@ -1474,6 +1490,8 @@ function chNote(msg) {
 }
 
 function chRefresh() {
+  const box = el("chcode");
+  if (document.activeElement !== box) box.value = state.colors ? boardCode(state.bits) : "";
   const used = state.flips;
   const left = loopLabels(state.fig, state.bits).n;
   el("chpar").textContent = CH.par ? `best ${CH.par}` : "";
@@ -1505,6 +1523,7 @@ function chRefresh() {
    file the Puzzle button stays hidden and everything else works as before. */
 
 const LIB = { byN: new Map(), total: 0, last: null, best: new Map(), model: new Map(),
+              index: new Map(),                   // 61-character string -> the library's bits
               sampled: new Map(), done: false, enhanced: false };
 const ENH_SHARE = 0.25;     // enhanced: solved optimally in at most this share of sampled games
 
@@ -1543,6 +1562,7 @@ async function loadLibrary() {
       if (line.length !== fig.n || /[^01]/.test(line)) continue;   // skip junk
       const bits = Uint8Array.from(line, (c) => +c);
       if (score && /^\d+$/.test(score)) LIB.best.set(bits, +score);
+      LIB.index.set(line, bits);
       if (rated && /^-?\d+$/.test(rated)) LIB.model.set(bits, +rated);
       if (sampled && /^\d+\/\d+$/.test(sampled)) {
         const [k, K] = sampled.split("/").map(Number);
@@ -1792,15 +1812,84 @@ async function startPuzzle() {
   } : null);
 }
 
-/* A board can be given in the address: ?board= followed by 61 characters of
-   0 and 1, character i being hexagon i -- the same order as the library file
-   and hextable.py. It is dealt in place of the first board, and a malformed
-   board is simply not used. (?gap=, ?walls, ?enhanced, ?modelhint are the others.) */
+/* ---- board codes ----
+   A board as 16 hex digits: the number whose bit i is hexagon i, in the
+   library's order (so a code is the 61-character line read from the end, in
+   base 16). The small box after Reset always shows the code of the board as
+   it stands: click it to select and copy. Paste a code there (or a library
+   line of 0s and 1s) and press Enter to load that board. A board that is in
+   the library keeps its rating when loaded this way.                      */
+function boardCode(bits) {
+  let v = 0n;
+  for (let i = bits.length - 1; i >= 0; i--) v = (v << 1n) | BigInt(bits[i]);
+  return v.toString(16).padStart(16, "0");
+}
+function codeToBits(text) {
+  const s = String(text || "").trim().split(/\s+/)[0].toLowerCase(), n = state.fig.n;
+  if (s.length === n && !/[^01]/.test(s)) return Uint8Array.from(s, (c) => +c);
+  if (!/^[0-9a-f]{1,16}$/.test(s)) return null;
+  let v = BigInt("0x" + s);
+  if (v >> BigInt(n)) return null;                  // more than 61 bits
+  const bits = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { bits[i] = Number(v & 1n); v >>= 1n; }
+  return bits;
+}
+// deal a given board, with its library rating if it is a library puzzle
+function dealGiven(bits, what) {
+  const lib = LIB.index.get(bits.join(""));
+  CH.par = parOf(bits);
+  dealBoard(bits, what, lib && LIB.model.has(lib) ? {
+    model: LIB.model.get(lib), sampled: LIB.sampled.get(lib) || null, enh: enhanced(lib),
+  } : null);
+}
+async function dealFromCode(bits) {
+  setBusy(true);
+  const ok = await ensureTable();
+  setBusy(false);
+  if (ok) dealGiven(bits, "Board code");
+}
+{
+  const box = el("chcode");
+  const show = () => { box.value = state.colors ? boardCode(state.bits) : ""; };
+  box.addEventListener("focus", () => setTimeout(() => box.select(), 0));
+  box.addEventListener("blur", show);
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { box.blur(); return; }
+    if (e.key !== "Enter") return;
+    const bits = codeToBits(box.value);
+    if (!bits) { chNote("Not a board code: 16 hex digits, or 61 characters of 0 and 1."); return; }
+    box.blur();
+    dealFromCode(bits);
+  });
+  // the copy button: the clipboard API where the page is served securely
+  // (GitHub Pages, localhost), else select the box and use the old command
+  const copyBtn = el("chcopy"), icon = copyBtn.innerHTML;
+  copyBtn.addEventListener("click", async () => {
+    const code = state.colors ? boardCode(state.bits) : "";
+    if (!code) return;
+    let ok = false;
+    try { await navigator.clipboard.writeText(code); ok = true; } catch (e) {
+      box.value = code; box.select();
+      try { ok = document.execCommand("copy"); } catch (e2) {}
+      box.blur();
+    }
+    copyBtn.textContent = ok ? "\u2713" : "!";
+    copyBtn.classList.add("done");
+    copyBtn.title = ok ? "Copied" : "Could not copy: select the code and copy it";
+    setTimeout(() => { copyBtn.innerHTML = icon; copyBtn.classList.remove("done");
+                       copyBtn.title = "Copy this board's code"; }, 1200);
+  });
+}
+
+/* A board can be given in the address: ?board= followed by its code (above),
+   or by 61 characters of 0 and 1, character i being hexagon i -- the same
+   order as the library file and hextable.py. It is dealt in place of the
+   first board, and a malformed board is simply not used. (?gap=, ?walls,
+   ?enhanced, ?modelhint are the others.)                                   */
 function sharedBoard() {
   let s = null;
   try { s = new URLSearchParams(location.search).get("board"); } catch (e) { return null; }
-  if (!s || s.length !== state.fig.n || /[^01]/.test(s)) return null;
-  return Uint8Array.from(s, (c) => +c);
+  return s ? codeToBits(s) : null;
 }
 
 /* The board stays empty -- grid only, nothing clickable -- until the table is
@@ -1853,7 +1942,7 @@ async function startup() {
   syncPuzzleButton(false);
   const firstDeal = () => {
     const shared = sharedBoard();
-    if (shared) { CH.par = parOf(shared); dealBoard(shared, "Shared board"); }
+    if (shared) dealGiven(shared, "Shared board");
     else newBoard();
   };
   // someone in the tutorial gets their first board when they come out of it
