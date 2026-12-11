@@ -113,6 +113,10 @@
             gap: 7px; transition: opacity .15s; }
   .subopt input[type=range] { flex: 1 1 auto; width: auto; min-width: 0; }
   .subopt.off { opacity: 0.38; }
+  /* the Enhanced toggle at the end of the "at least" row */
+  .tog { padding: 2px 9px; font-weight: 700; line-height: 1.2; flex: 0 0 auto; }
+  .tog.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tog.on:hover { color: #fff; }
   .bar label, .bar button { white-space: nowrap; }
   #chllabel { font-variant-numeric: tabular-nums; min-width: 1.4em; font-size: 13px; }
   #chmlabel { font-variant-numeric: tabular-nums; min-width: 4.2em; font-size: 13px; }
@@ -241,6 +245,7 @@
           <label for="chmin">at least</label>
           <input type="range" id="chmin" min="0" max="20" step="1" value="0">
           <span id="chmlabel">any</span>
+          <button id="chenh" class="tog" style="display:none" aria-pressed="false" aria-label="Enhanced puzzles only" title="Enhanced puzzles only: deal just the puzzles that a trained model did not solve in the fewest flips. Each one is marked enhanced when dealt, and solving it compares your flips with the model's.">+</button>
         </div>
       </div>
       <div class="sec">
@@ -286,6 +291,11 @@
       <b>Practice</b> boards are computed fresh. Under Puzzle, <b>at
       least</b> sets the fewest flips a puzzle may need. <b>Reset</b> puts
       back the board you were dealt for another try.</p>
+    <p>The <b>+</b> button after <b>at least</b> deals only <i>enhanced</i>
+      puzzles: ones that a trained model did not solve in the fewest flips.
+      Such a puzzle is marked <i>enhanced</i> when dealt, and solving it tells
+      you how your flips compare with the model's. The button appears when
+      the puzzle library carries these ratings.</p>
     <p><b>Solution</b> rings every hexagon still to flip for one shortest
       way to a single loop, redrawn after every flip, and marks what each
       flip would do right now. A bar is a push: the curve on one side of it
@@ -948,7 +958,7 @@ el("grid").addEventListener("change", (e) => { state.grid = e.target.checked; re
    the one furthest above its (n-1)/2 floor is kept.                        */
 
 const CH = { R: 4, DB: "hexloops", STORE: "tables", KEY: "r4-v1",
-             lo: null, hi: null, par: 0, start: null, ready: false };
+             lo: null, hi: null, par: 0, start: null, ready: false, model: null };
 
 /* ---- the table ---- */
 
@@ -1234,7 +1244,137 @@ function solutionView() {
   return SOL;
 }
 
+/* ---- the trained model, as the hint (?modelhint) ----
+   hexnet.bin, beside this page, holds a small network trained (offline, by
+   hexlearn/ in this repository's history or a later one) to pick a flip on a
+   shortest path, from the tile bits and the red walls alone -- the walls
+   between arcs on different loops, as ?walls draws them. With ?modelhint in
+   the address it is loaded, and Hint rings the model's top choice instead
+   of an exact one: usually, not always, a step closer. Solution stays exact.
+   Without the parameter the file is never fetched; if it cannot be loaded,
+   Hint stays exact.
+
+   The network: hex convolutions over the 61 cells (each cell sees itself and
+   its six neighbours, one step per layer), residual blocks with ReLU, batch
+   norm folded into the weights, then one score per cell. The file starts
+   "HXN1", int32 channels, int32 blocks, int32 count, then float32 weights:
+   stem W[C][8][7] b[C]; per block W1[C][C][7] b1[C] W2[C][C][7] b2[C];
+   policy w[C] b; value W1[32][C] b1[32] W2[32] b2 (the value head, an
+   estimate of flips left, is read but not used here).                     */
+
+const MODEL = { want: false, net: null, sig: "", cell: -1 };
+
+const HexNet = (() => {
+  const R = 4, RING = [[1, 0], [1, 1], [0, 1], [-1, 0], [-1, -1], [0, -1]];
+  const CELLS = [];
+  for (let b = -R; b <= R; b++)
+    for (let a = -R; a <= R; a++)
+      if (Math.abs(a - b) <= R) CELLS.push([a, b]);
+  const N = CELLS.length, IN = 8;
+  const INDEX = new Map(CELLS.map((c, i) => [c[0] + "," + c[1], i]));
+  const TAPS = new Int32Array(N * 7);             // self, then neighbours 0..5 (-1: off the board)
+  CELLS.forEach((c, i) => {
+    TAPS[7 * i] = i;
+    for (let k = 0; k < 6; k++) {
+      const j = INDEX.get((c[0] + RING[k][0]) + "," + (c[1] + RING[k][1]));
+      TAPS[7 * i + 1 + k] = j === undefined ? -1 : j;
+    }
+  });
+  function conv(inp, cin, w, bias, cout, relu) {
+    const out = new Float32Array(cout * N);
+    for (let o = 0; o < cout; o++) {
+      const ob = o * N;
+      out.fill(bias[o], ob, ob + N);
+      for (let c = 0; c < cin; c++) {
+        const wb = (o * cin + c) * 7, ib = c * N;
+        for (let t = 0; t < 7; t++) {
+          const wt = w[wb + t];
+          if (wt === 0) continue;
+          for (let i = 0; i < N; i++) {
+            const j = TAPS[7 * i + t];
+            if (j >= 0) out[ob + i] += wt * inp[ib + j];
+          }
+        }
+      }
+      if (relu) for (let i = ob; i < ob + N; i++) if (out[i] < 0) out[i] = 0;
+    }
+    return out;
+  }
+  function load(buffer) {
+    const dv = new DataView(buffer);
+    if (String.fromCharCode(...new Uint8Array(buffer, 0, 4)) !== "HXN1") throw new Error("not hexnet.bin");
+    const C = dv.getInt32(4, true), B = dv.getInt32(8, true), n = dv.getInt32(12, true);
+    const all = new Float32Array(buffer.slice(16, 16 + 4 * n));
+    let at = 0;
+    const take = (len) => { const v = all.subarray(at, at + len); at += len; return v; };
+    const stem = { w: take(C * IN * 7), b: take(C) }, blocks = [];
+    for (let k = 0; k < B; k++)
+      blocks.push({ w1: take(C * C * 7), b1: take(C), w2: take(C * C * 7), b2: take(C) });
+    const pw = take(C), pb = take(1)[0];
+    take(32 * C); take(32); take(32); take(1);      // value head
+    if (at !== n) throw new Error("hexnet.bin does not match its header");
+    // scores per cell, from tile bits and port loop labels (lab[6i+k])
+    return function scores(bits, lab) {
+      const x = new Float32Array(IN * N);
+      for (let i = 0; i < N; i++) {
+        x[i] = 1;                                   // on the board
+        x[N + i] = bits[i];
+        for (let k = 0; k < 6; k++)                 // red wall to corner k
+          if (k % 2 !== bits[i] && lab[6 * i + (k + 5) % 6] !== lab[6 * i + (k + 1) % 6])
+            x[(2 + k) * N + i] = 1;
+      }
+      let h = conv(x, IN, stem.w, stem.b, C, true);
+      for (const bl of blocks) {
+        const z = conv(conv(h, C, bl.w1, bl.b1, C, true), C, bl.w2, bl.b2, C, false);
+        for (let m = 0; m < C * N; m++) { const v = h[m] + z[m]; h[m] = v > 0 ? v : 0; }
+      }
+      const out = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        let v = pb;
+        for (let c = 0; c < C; c++) v += pw[c] * h[c * N + i];
+        out[i] = v;
+      }
+      return out;
+    };
+  }
+  return { load };
+})();
+
+function applyModelHintParam() {
+  try { MODEL.want = new URLSearchParams(location.search).has("modelhint"); } catch (e) {}
+}
+
+async function loadModel() {
+  if (!MODEL.want) return;
+  try {
+    const r = await fetch("hexnet.bin");
+    if (!r.ok) return;
+    MODEL.net = HexNet.load(await r.arrayBuffer());
+    const hb = document.querySelector('#chhelp button[data-v="hint"]');
+    if (hb) hb.title = "Ring the trained model's choice of next flip. It is usually, "
+      + "not always, a step closer to a single loop; Solution shows an exact way.";
+    HINT.sig = "";
+    render();
+  } catch (e) { MODEL.net = null; }                // no model: Hint stays exact
+}
+
+// the model's top-scoring cell for the board as it stands (-1 when solved)
+function modelHintCell() {
+  const bits = state.bits, sig = bits.join("");
+  if (MODEL.sig === sig) return MODEL.cell;
+  const r = loopLabels(state.fig, bits);
+  let cell = -1;
+  if (r.n > 1) {
+    const s = MODEL.net(bits, r.lab);
+    cell = 0;
+    for (let i = 1; i < s.length; i++) if (s[i] > s[cell]) cell = i;
+  }
+  MODEL.sig = sig; MODEL.cell = cell;
+  return cell;
+}
+
 function hintCell() {
+  if (MODEL.net) return modelHintCell();
   if (!CH.lo) return -1;
   const bits = state.bits;
   const [l, h] = pack(bits);
@@ -1339,9 +1479,10 @@ function chRefresh() {
   el("chused").textContent = CH.par ? `${used} used` : "";
   if (CH.par && left === 1) {
     stopClock();
-    chNote((used === CH.par ? `solved in ${used} flips, the fewest possible`
-                            : `solved in ${used} flips (best is ${CH.par})`)
-           + ` \u2014 ${fmtTime(CLOCK.stop - CLOCK.t0)}`);
+    let note = used === CH.par ? `solved in ${used} flips, the fewest possible`
+                               : `solved in ${used} flips (best is ${CH.par})`;
+    if (isEnhanced()) note += " \u2014 " + vsTrained(used);
+    chNote(note + ` \u2014 ${fmtTime(CLOCK.stop - CLOCK.t0)}`);
   }
 }
 
@@ -1349,13 +1490,17 @@ function chRefresh() {
    hex-connect-levels.txt, beside this page, is a list of boards mined offline
    by hexlevels.py: one per line, 61 characters of 0/1 in the usual bit order,
    then optionally a space and the board's best (fewest flips), which spares
-   the page scoring it.
+   the page scoring it, then optionally a third number: the flips beyond the
+   best that a trained model needed (hexlearn/rate_levels.py; 0 = it found
+   the best, 2 per wrong move, -1 = it never finished). A puzzle rated other
+   than 0 is "enhanced": the model did not solve it in the fewest flips.
    Each is hard for its loop count and a trap for greedy play -- every merge,
    or every first push toward the nearest merge, is off all shortest paths.
    The page groups them by loop count and deals one at random. Without the
    file the Puzzle button stays hidden and everything else works as before. */
 
-const LIB = { byN: new Map(), total: 0, last: null, best: new Map(), done: false };
+const LIB = { byN: new Map(), total: 0, last: null, best: new Map(), model: new Map(),
+              done: false, enhanced: false };
 
 /* Scores normally come with the file. A line without one costs a scan of
    the table (~7 ms) instead, so those are scored lazily and remembered, and
@@ -1380,25 +1525,43 @@ const minFlips = () => +el("chmin").value;
 
 async function loadLibrary() {
   try {
-    const r = await fetch("hex-connect-levels.txt");
+    // the rated library if it is there (a third column: see above), else the plain one
+    let r = await fetch("hex-connect-levels-rated.txt");
+    if (!r.ok) r = await fetch("hex-connect-levels.txt");
     if (!r.ok) return;
     const text = await r.text();
     const fig = state.fig;
     for (const raw of text.split("\n")) {
-      const [line, score] = raw.trim().split(/\s+/);
+      const [line, score, rated] = raw.trim().split(/\s+/);
       if (!line || line[0] === "#") continue;
       if (line.length !== fig.n || /[^01]/.test(line)) continue;   // skip junk
       const bits = Uint8Array.from(line, (c) => +c);
       if (score && /^\d+$/.test(score)) LIB.best.set(bits, +score);
+      if (rated && /^-?\d+$/.test(rated)) LIB.model.set(bits, +rated);
       const n = loopLabels(fig, bits).n;
       if (!LIB.byN.has(n)) LIB.byN.set(n, []);
       LIB.byN.get(n).push(bits);
       LIB.total++;
     }
+    if (!LIB.model.size) LIB.enhanced = false;     // nothing rated: nothing to filter by
   } catch (e) { /* opened from disk, or no file: no library */ }
 }
 
-function libraryAt(n) { return LIB.byN.get(n) || []; }
+/* Enhanced (the + button after "at least", or ?enhanced in the address): deal
+   only puzzles the trained model did not solve in the fewest flips. Every
+   use of the library goes through libraryAt, so the loop counts, the
+   "at least" slider and the puzzle count all follow the filter. The button
+   shows only when the library file carries ratings.                      */
+const enhanced = (b) => (LIB.model.get(b) || 0) !== 0;
+function libraryAt(n) {
+  const pool = LIB.byN.get(n) || [];
+  return LIB.enhanced ? pool.filter(enhanced) : pool;
+}
+function libraryCount() {
+  let k = 0;
+  for (const n of LIB.byN.keys()) k += libraryAt(n).length;
+  return k;
+}
 
 // Puzzle or Practice. The switch shows only with a library; in Puzzle mode
 // New board is live only where some library board fits the loop count and
@@ -1470,12 +1633,17 @@ function syncPuzzleButton(busy) {
   const puzzle = CH.mode === "puzzle";
   el("chmin").disabled = !puzzle;
   el("chmingrp").classList.toggle("off", !puzzle);
+  const enh = el("chenh");
+  enh.style.display = LIB.model.size ? "" : "none";
+  enh.disabled = !puzzle;
+  enh.classList.toggle("on", LIB.enhanced);
+  enh.setAttribute("aria-pressed", String(LIB.enhanced));
   for (const b of el("chmode").children) b.classList.toggle("on", b.dataset.v === CH.mode);
   const block = CH.mode === "puzzle" ? puzzleBlocker() : "";
   const nb = el("chnew");
   nb.disabled = busy || !!block;
   nb.title = block || (CH.mode === "puzzle"
-    ? `Deal a board from the library of ${LIB.total} puzzles.`
+    ? `Deal a board from the library of ${libraryCount()} ${LIB.enhanced ? "enhanced " : ""}puzzles.`
     : "Compute a fresh board at that loop count.");
 }
 
@@ -1487,7 +1655,25 @@ function setBusy(busy) {
 }
 
 // put a dealt board in play, whichever way it was dealt
-function dealBoard(bits, what) {
+/* Enhanced puzzles: the trained model (hexlearn/) missed the fewest flips on
+   them. The status line says so on the deal, with the meaning in its tooltip,
+   and on solving it compares the model's flips with yours.                */
+const ENH_TIP = "Enhanced: a trained model did not solve this puzzle in the fewest flips.";
+const isEnhanced = () => CH.model !== null && CH.model !== 0;
+
+// how a solve compares with the trained model's flips (par + its rating)
+function vsTrained(used) {
+  if (CH.model < 0)
+    return used === CH.par ? "better than the trained model, which never finished"
+                           : "the trained model never finished";
+  const theirs = CH.par + CH.model;
+  return used < theirs ? `better than the trained model, which needed ${theirs}`
+       : used === theirs ? `the same as the trained model`
+       : `the trained model needed ${theirs}`;
+}
+
+function dealBoard(bits, what, model = null) {
+  CH.model = model;
   clearFlash();
   state.bits = bits;
   CH.start = bits.slice();
@@ -1496,7 +1682,9 @@ function dealBoard(bits, what) {
   resetSolution();
   recolorFresh();
   const n = loopLabels(state.fig, bits).n;
-  CH.dealNote = `${what}: ${n} loops, can be done in ${CH.par} flips`;
+  CH.dealNote = `${what}: ${n} loops, can be done in ${CH.par} flips`
+    + (isEnhanced() ? " \u2014 enhanced" : "");
+  el("chstatus").title = isEnhanced() ? ENH_TIP : "";
   chNote(CH.dealNote);
   el("chreset").disabled = false;
   armClock();
@@ -1575,13 +1763,13 @@ async function startPuzzle() {
   }
   LIB.last = pick;
   CH.par = libBest(pick);
-  dealBoard(pick.slice(), "Puzzle");
+  dealBoard(pick.slice(), "Puzzle", LIB.model.has(pick) ? LIB.model.get(pick) : null);
 }
 
 /* A board can be given in the address: ?board= followed by 61 characters of
    0 and 1, character i being hexagon i -- the same order as the library file
    and hextable.py. It is dealt in place of the first board, and a malformed
-   board is simply not used. (?gap= and ?walls below are the only others.)    */
+   board is simply not used. (?gap=, ?walls, ?enhanced, ?modelhint are the others.) */
 function sharedBoard() {
   let s = null;
   try { s = new URLSearchParams(location.search).get("board"); } catch (e) { return null; }
@@ -1612,9 +1800,17 @@ function applyWallsParam() {
   try { state.walls = new URLSearchParams(location.search).has("walls"); } catch (e) {}
 }
 
+// ?enhanced: start with the Enhanced (+) button on (see libraryAt)
+function applyEnhancedParam() {
+  try { LIB.enhanced = new URLSearchParams(location.search).has("enhanced"); } catch (e) {}
+}
+
 async function startup() {
   applyGapParam();
   applyWallsParam();
+  applyEnhancedParam();
+  applyModelHintParam();
+  loadModel();                                    // only with ?modelhint; in the background
   CH.start = null; CH.par = 0; state.flips = 0; HINT.sig = "";
   state.fig = makeFigure(CH.R, 0);
   state.bits = new Uint8Array(state.fig.n);
@@ -1645,6 +1841,10 @@ el("chnew").addEventListener("click", newBoard);
 for (const b of el("chmode").children)
   b.addEventListener("click", () => { CH.mode = b.dataset.v; syncPuzzleButton(BUSY); });
 el("chreset").addEventListener("click", resetBoard);
+el("chenh").addEventListener("click", () => {
+  LIB.enhanced = !LIB.enhanced;
+  syncPuzzleButton(BUSY);
+});
 el("chmin").addEventListener("input", (e) => {
   clampRange(e.target);
   syncPuzzleButton(BUSY);
