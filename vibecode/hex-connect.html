@@ -245,7 +245,7 @@
           <label for="chmin">at least</label>
           <input type="range" id="chmin" min="0" max="20" step="1" value="0">
           <span id="chmlabel">any</span>
-          <button id="chenh" class="tog" style="display:none" aria-pressed="false" aria-label="Enhanced puzzles only" title="Enhanced puzzles only: deal just the puzzles that a trained model did not solve in the fewest flips. Each one is marked enhanced when dealt, and solving it compares your flips with the model's.">+</button>
+          <button id="chenh" class="tog" style="display:none" aria-pressed="false" aria-label="Enhanced puzzles only" title="Enhanced puzzles only: deal just the puzzles that a trained model rarely solves in the fewest flips. Each one is marked enhanced when dealt, and solving it compares your flips with the model's.">+</button>
         </div>
       </div>
       <div class="sec">
@@ -292,7 +292,7 @@
       least</b> sets the fewest flips a puzzle may need. <b>Reset</b> puts
       back the board you were dealt for another try.</p>
     <p>The <b>+</b> button after <b>at least</b> deals only <i>enhanced</i>
-      puzzles: ones that a trained model did not solve in the fewest flips.
+      puzzles: ones that a trained model rarely solves in the fewest flips.
       Such a puzzle is marked <i>enhanced</i> when dealt, and solving it tells
       you how your flips compare with the model's. The button appears when
       the puzzle library carries these ratings.</p>
@@ -958,7 +958,8 @@ el("grid").addEventListener("change", (e) => { state.grid = e.target.checked; re
    the one furthest above its (n-1)/2 floor is kept.                        */
 
 const CH = { R: 4, DB: "hexloops", STORE: "tables", KEY: "r4-v1",
-             lo: null, hi: null, par: 0, start: null, ready: false, model: null };
+             lo: null, hi: null, par: 0, start: null, ready: false,
+             model: null, sampled: null, enh: false };
 
 /* ---- the table ---- */
 
@@ -1491,16 +1492,21 @@ function chRefresh() {
    by hexlevels.py: one per line, 61 characters of 0/1 in the usual bit order,
    then optionally a space and the board's best (fewest flips), which spares
    the page scoring it, then optionally a third number: the flips beyond the
-   best that a trained model needed (hexlearn/rate_levels.py; 0 = it found
-   the best, 2 per wrong move, -1 = it never finished). A puzzle rated other
-   than 0 is "enhanced": the model did not solve it in the fewest flips.
+   best that a trained model needed playing its top choice
+   (hexlearn/rate_levels.py; 0 = it found the best, 2 per wrong move, -1 =
+   it never finished), and optionally a fourth, k/K: how many of K games it
+   solved in the fewest flips when it chose each move at random by its own
+   probabilities ("-" where its top choice already solves it). A puzzle is
+   "enhanced" when the model rarely solves it: k at most a quarter of K, or,
+   in a file without the fourth column, a third column other than 0.
    Each is hard for its loop count and a trap for greedy play -- every merge,
    or every first push toward the nearest merge, is off all shortest paths.
    The page groups them by loop count and deals one at random. Without the
    file the Puzzle button stays hidden and everything else works as before. */
 
 const LIB = { byN: new Map(), total: 0, last: null, best: new Map(), model: new Map(),
-              done: false, enhanced: false };
+              sampled: new Map(), done: false, enhanced: false };
+const ENH_SHARE = 0.25;     // enhanced: solved optimally in at most this share of sampled games
 
 /* Scores normally come with the file. A line without one costs a scan of
    the table (~7 ms) instead, so those are scored lazily and remembered, and
@@ -1532,12 +1538,16 @@ async function loadLibrary() {
     const text = await r.text();
     const fig = state.fig;
     for (const raw of text.split("\n")) {
-      const [line, score, rated] = raw.trim().split(/\s+/);
+      const [line, score, rated, sampled] = raw.trim().split(/\s+/);
       if (!line || line[0] === "#") continue;
       if (line.length !== fig.n || /[^01]/.test(line)) continue;   // skip junk
       const bits = Uint8Array.from(line, (c) => +c);
       if (score && /^\d+$/.test(score)) LIB.best.set(bits, +score);
       if (rated && /^-?\d+$/.test(rated)) LIB.model.set(bits, +rated);
+      if (sampled && /^\d+\/\d+$/.test(sampled)) {
+        const [k, K] = sampled.split("/").map(Number);
+        if (K > 0) LIB.sampled.set(bits, [k, K]);
+      }
       const n = loopLabels(fig, bits).n;
       if (!LIB.byN.has(n)) LIB.byN.set(n, []);
       LIB.byN.get(n).push(bits);
@@ -1548,11 +1558,17 @@ async function loadLibrary() {
 }
 
 /* Enhanced (the + button after "at least", or ?enhanced in the address): deal
-   only puzzles the trained model did not solve in the fewest flips. Every
+   only puzzles the trained model rarely solves in the fewest flips. Every
    use of the library goes through libraryAt, so the loop counts, the
    "at least" slider and the puzzle count all follow the filter. The button
    shows only when the library file carries ratings.                      */
-const enhanced = (b) => (LIB.model.get(b) || 0) !== 0;
+function enhanced(b) {
+  if (LIB.sampled.size) {                         // the file has the fourth column
+    const s = LIB.sampled.get(b);
+    return !!s && s[0] <= ENH_SHARE * s[1];
+  }
+  return (LIB.model.get(b) || 0) !== 0;
+}
 function libraryAt(n) {
   const pool = LIB.byN.get(n) || [];
   return LIB.enhanced ? pool.filter(enhanced) : pool;
@@ -1655,14 +1671,20 @@ function setBusy(busy) {
 }
 
 // put a dealt board in play, whichever way it was dealt
-/* Enhanced puzzles: the trained model (hexlearn/) missed the fewest flips on
-   them. The status line says so on the deal, with the meaning in its tooltip,
+/* Enhanced puzzles: the trained model (hexlearn/) rarely finds the fewest
+   flips on them. The status line says so on the deal, with the meaning in its tooltip,
    and on solving it compares the model's flips with yours.                */
-const ENH_TIP = "Enhanced: a trained model did not solve this puzzle in the fewest flips.";
-const isEnhanced = () => CH.model !== null && CH.model !== 0;
+const ENH_TIP = "Enhanced: a trained model rarely solves this puzzle in the fewest flips.";
+const isEnhanced = () => !!CH.enh;
 
-// how a solve compares with the trained model's flips (par + its rating)
+// how a solve compares with the trained model: its sampled games if known,
+// else its top-choice game (par + its rating)
 function vsTrained(used) {
+  if (CH.sampled && used === CH.par) {
+    const [k, K] = CH.sampled;
+    return k === 0 ? `the trained model never managed that in ${K} tries`
+                   : `the trained model manages that in only ${k} of ${K} tries`;
+  }
   if (CH.model < 0)
     return used === CH.par ? "better than the trained model, which never finished"
                            : "the trained model never finished";
@@ -1672,8 +1694,10 @@ function vsTrained(used) {
        : `the trained model needed ${theirs}`;
 }
 
-function dealBoard(bits, what, model = null) {
-  CH.model = model;
+function dealBoard(bits, what, rated = null) {
+  CH.model = rated ? rated.model : null;          // top-choice rating, or null
+  CH.sampled = rated ? rated.sampled : null;      // [solved, tries], or null
+  CH.enh = rated ? rated.enh : false;
   clearFlash();
   state.bits = bits;
   CH.start = bits.slice();
@@ -1763,7 +1787,9 @@ async function startPuzzle() {
   }
   LIB.last = pick;
   CH.par = libBest(pick);
-  dealBoard(pick.slice(), "Puzzle", LIB.model.has(pick) ? LIB.model.get(pick) : null);
+  dealBoard(pick.slice(), "Puzzle", LIB.model.has(pick) ? {
+    model: LIB.model.get(pick), sampled: LIB.sampled.get(pick) || null, enh: enhanced(pick),
+  } : null);
 }
 
 /* A board can be given in the address: ?board= followed by 61 characters of
