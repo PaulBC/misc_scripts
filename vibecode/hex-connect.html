@@ -107,8 +107,7 @@
   .glyph line, .glyph polyline { fill: none; stroke: #10242e; stroke-width: 2.2;
                                  stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
   @keyframes hintpulse { 0%, 100% { opacity: .3 } 50% { opacity: 1 } }
-  /* the difficulty slider hangs off the mode switch: it is a Puzzle setting */
-  .modegrp { display: flex; flex-direction: column; gap: 5px; }
+  .modegrp { display: flex; flex-direction: column; gap: 9px; }
   .subopt { margin-left: 14px; padding-left: 9px; border-left: 2px solid var(--line);
             gap: 7px; transition: opacity .15s; }
   .subopt input[type=range] { flex: 1 1 auto; width: auto; min-width: 0; }
@@ -247,23 +246,23 @@
       <div class="sec">
         <button id="tutopen" title="A short walkthrough on small boards: tiles, loops, and the three kinds of flip.">How to play</button>
       </div>
-      <div id="chmodegrp" class="sec modegrp" style="display:none">
-        <span id="chmode" class="seg">
-          <button data-v="puzzle" class="on" title="Boards from a library found by computer search, each hard for its loop count. From 5 loops up, the obvious move (the nearest merge, or the shortest push toward one) is never right; at 3 loops the loops are simply far apart.">Puzzle</button>
-          <button data-v="practice" title="A freshly computed board at the chosen loop count.">Practice</button>
+      <div id="chmodegrp" class="sec modegrp">
+        <span id="chview" class="seg">
+          <button data-v="colors" class="on" title="Each loop in its own color.">Colors</button>
+          <button data-v="walls" title="Every loop in one color, with red walls where a flip would join two different loops: a red Y is a merge, two red walls a push, none a split.">Walls</button>
         </span>
-        <div id="chmingrp" class="grp subopt" title="Only deal puzzles that need at least this many flips. At the far left, any puzzle.">
-          <label for="chmin">at least</label>
-          <input type="range" id="chmin" min="0" max="20" step="1" value="0">
-          <span id="chmlabel">any</span>
-          <button id="chenh" class="tog" style="display:none" aria-pressed="false" aria-label="Enhanced puzzles only" title="Enhanced puzzles only: deal just the puzzles that a trained model rarely solves in the fewest flips. Each one is marked enhanced when dealt, and solving it compares your flips with the model's.">+</button>
-        </div>
       </div>
       <div class="sec">
         <div class="grp" title="How many loops the board starts with. The floor is (n-1)/2 flips, but boards at the same count vary a lot.">
           <label for="chloops">Loops</label>
           <input type="range" id="chloops" min="3" max="11" step="2" value="5">
           <span id="chllabel">5</span>
+        </div>
+        <div id="chmingrp" class="grp" style="display:none" title="Only deal puzzles that need at least this many flips. At the far left, any puzzle.">
+          <label for="chmin">at least</label>
+          <input type="range" id="chmin" min="0" max="20" step="1" value="0">
+          <span id="chmlabel">any</span>
+          <button id="chenh" class="tog" style="display:none" aria-pressed="false" aria-label="Enhanced puzzles only" title="Enhanced puzzles only: deal just the puzzles that a trained model rarely solves in the fewest flips. Each one is marked enhanced when dealt, and solving it compares your flips with the model's.">+</button>
         </div>
       </div>
       <div class="sec">
@@ -294,14 +293,18 @@
       Merging whenever you can is usually right but not always: sometimes the
       only way to match best is a flip that leaves the count alone, and taking
       the obvious merge costs you two flips later.</p>
-    <p><b>Puzzle</b> boards come from a library found by computer search:
+    <p>Boards come from a library of puzzles found by computer search:
       each is hard for its loop count, and from 5 loops up the obvious move
       &mdash; the nearest merge, or the shortest push toward one &mdash; is
       wrong. (With 3 loops it never is: the shortest push to a merge is always
-      right, so 3-loop puzzles are just long.)
-      <b>Practice</b> boards are computed fresh. Under Puzzle, <b>at
-      least</b> sets the fewest flips a puzzle may need. <b>Reset</b> puts
+      right, so 3-loop puzzles are just long.) <b>At least</b> sets the fewest
+      flips a puzzle may need. Without the library (the page opened straight
+      from a file, say) boards are computed fresh instead. <b>Reset</b> puts
       back the board you were dealt for another try.</p>
+    <p><b>Colors</b> gives each loop its own color. <b>Walls</b> draws every
+      loop in one color and marks in red the walls between two different
+      loops, the places a flip could join them: a tile with a red Y is a
+      merge, two red walls a push, none a split.</p>
     <p>The small box after Reset is the <b>board code</b>: 16 characters
       that stand for the board as it is now. The button beside it copies the
       code, to keep the position. To come back to it, paste the code into the
@@ -842,14 +845,14 @@ function render() {
 
   /* With the border open, the caps close every curve along the edge, so all
      loops are drawn; solved, the whole board is one path out through the caps. */
-  /* ?walls: instead of a color per loop, mark what a flip of each tile would
+  /* Walls: instead of a color per loop, mark what a flip of each tile would
      connect. The tile's arcs wrap the corners k with k % 2 == bit, the arc at
      corner k carrying ports k and k+1; its walls run from the centre to the
      other three corners, and the wall to corner k+1 lies between the arcs at
      k and k+2. That wall is drawn red when those arcs are on different loops:
      a red Y is a merge, two red walls a push, none a split. The walls go
      under the arcs, and the gaps below trim them at the corners. */
-  const walls = live && state.walls;
+  const walls = live && state.walls && !document.body.classList.contains("tut");   // the walkthrough talks colors
   if (walls) {
     const lab = loopLabels(fig, bits).lab, X = (v) => (v * scale).toFixed(2);
     out.push('<g class="movewalls">');
@@ -1520,7 +1523,8 @@ function chRefresh() {
    Each is hard for its loop count and a trap for greedy play -- every merge,
    or every first push toward the nearest merge, is off all shortest paths.
    The page groups them by loop count and deals one at random. Without the
-   file the Puzzle button stays hidden and everything else works as before. */
+   file New board computes fresh boards, the "at least" row stays hidden,
+   and everything else works as before.                                    */
 
 const LIB = { byN: new Map(), total: 0, last: null, best: new Map(), model: new Map(),
               index: new Map(),                   // 61-character string -> the library's bits
@@ -1599,14 +1603,15 @@ function libraryCount() {
   return k;
 }
 
-// Puzzle or Practice. The switch shows only with a library; in Puzzle mode
-// New board is live only where some library board fits the loop count and
-// (once all are scored) the minimum.
+// Puzzle or Practice, chosen by the page, not the player: with a library,
+// New board deals puzzles, and is live only where some library board fits
+// the loop count and (once all are scored) the minimum; without one (opened
+// from disk, say) it computes a fresh board.
 CH.mode = "practice";
 
 function puzzleBlocker() {
   const n = +el("chloops").value, pool = libraryAt(n);
-  if (!pool.length) return "No puzzles at this loop count; switch to Practice.";
+  if (!pool.length) return "No puzzles at this loop count.";
   if (LIB.done) {
     const hardest = Math.max(...pool.map(libBest));
     if (hardest < minFlips())
@@ -1665,16 +1670,14 @@ function syncSliders() {
 
 function syncPuzzleButton(busy) {
   syncSliders();
-  el("chmodegrp").style.display = LIB.total ? "" : "none";
   const puzzle = CH.mode === "puzzle";
+  el("chmingrp").style.display = puzzle ? "" : "none";
   el("chmin").disabled = !puzzle;
-  el("chmingrp").classList.toggle("off", !puzzle);
   const enh = el("chenh");
   enh.style.display = LIB.model.size ? "" : "none";
   enh.disabled = !puzzle;
   enh.classList.toggle("on", LIB.enhanced);
   enh.setAttribute("aria-pressed", String(LIB.enhanced));
-  for (const b of el("chmode").children) b.classList.toggle("on", b.dataset.v === CH.mode);
   const block = CH.mode === "puzzle" ? puzzleBlocker() : "";
   const nb = el("chnew");
   nb.disabled = busy || !!block;
@@ -1907,12 +1910,12 @@ function applyGapParam() {
   document.documentElement.style.setProperty("--gap", String(Math.min(+g, 40)));
 }
 
-/* ?walls (any value, or none: ?walls on its own works) draws the loops in one
-   color and marks, in red, the walls a flip would remove between two loops,
-   the view from the explorer's Color: Walls. Kept off the controls to spare
-   the narrow layout; this is for trying the game that way.                */
+/* ?walls (any value, or none: ?walls on its own works) starts the Colors |
+   Walls choice on Walls: the loops in one color, with the walls a flip would
+   remove between two loops in red, as the explorer's Color: Walls draws them. */
 function applyWallsParam() {
   try { state.walls = new URLSearchParams(location.search).has("walls"); } catch (e) {}
+  syncView();
 }
 
 // ?enhanced: start with the Enhanced (+) button on (see libraryAt)
@@ -1953,8 +1956,13 @@ function newBoard() {
   if (CH.mode === "puzzle" && !puzzleBlocker()) startPuzzle(); else startChallenge();
 }
 el("chnew").addEventListener("click", newBoard);
-for (const b of el("chmode").children)
-  b.addEventListener("click", () => { CH.mode = b.dataset.v; syncPuzzleButton(BUSY); });
+// Colors or Walls: how the loops are drawn (see render; ?walls starts on Walls)
+function syncView() {
+  for (const b of el("chview").children)
+    b.classList.toggle("on", b.dataset.v === (state.walls ? "walls" : "colors"));
+}
+for (const b of el("chview").children)
+  b.addEventListener("click", () => { state.walls = b.dataset.v === "walls"; syncView(); render(); });
 el("chreset").addEventListener("click", resetBoard);
 el("chenh").addEventListener("click", () => {
   LIB.enhanced = !LIB.enhanced;
@@ -2048,7 +2056,7 @@ const TUT_STEPS = [
       text: "Your turn: 5 loops, and it can be done in 3 flips. Clicking a tile again undoes it. Stuck? <i>Show me</i> rings every tile still to flip; a bar marks a push and arrows pointing in a merge. In the game that is <i>Help → Solution</i>." },
   ] },
   { controls: true,
-    text: "That's it. Under the board, <i>New board</i> deals another and <i>Reset</i> puts back the one you were dealt. On the right, <i>Puzzle</i> boards come from a library of hard ones and <i>Practice</i> boards are made fresh; <i>Loops</i> sets how many you start with; <i>Help</i> shows a hint or a whole solution." },
+    text: "That's it. Under the board, <i>New board</i> deals another and <i>Reset</i> puts back the one you were dealt. On the right, <i>Colors</i> and <i>Walls</i> switch how the loops are drawn; <i>Loops</i> sets how many you start with; <i>Help</i> shows a hint or a whole solution." },
 ];
 
 const TUT = { active: false, onBoard: false, step: 0, stage: 0, saved: null,
