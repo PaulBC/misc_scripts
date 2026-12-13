@@ -4,7 +4,7 @@ Takes the distinct windows (up to mirror image) needing --min-depth or more rows
 narrowest. Each is closed off with the fewest rows below and then, by default, with the fewest added
 live cells (MaxSAT). Window cells are marked (LifeHistory states 3 and 4); added cells are ordinary
 live cells. Cells forced below the window are marked: live ones as state 5, and with --mark-dead the
-forced dead ones as state 2. Windows that cannot be supported from above are skipped and counted.
+forced dead ones as state 2. Windows that cannot be closed off within 12 rows above (and 5 columns each side) are skipped and counted.
 
 Forcing (--forced):
   row     (default) row by row: each row deduced from the two rows above it only (row_forcing.py)
@@ -68,10 +68,10 @@ def main():
     tiles = []; impossible = 0
     for u in todo:
         g = None; D = None
-        for U, m in ((3, 3), (4, 3), (5, 4)):
+        for U, m in ((3, 3), (4, 3), (5, 4), (8, 4), (12, 5)):
             D, g = min_below(list(u), Dmax=best[u] + 3, U=U, m=m)
             if D is not None: break
-        note = "cannot be supported from above"
+        note = "not closed off within 12 rows above"
         if g:
             note = f"closed off with {D} rows below"
             if not a.no_min_cells:
@@ -138,7 +138,7 @@ def main():
             + ("; 2 = forced dead." if a.mark_dead and a.forced == 'row' else ".")),
            "#C Made with make_sheet.py.", f"x = {W}, y = {H}, rule = LifeHistory"]
     open(a.out, 'w').write("\n".join(hdr + lines) + "\n")
-    print(f"wrote {a.out}: {len(tiles)} still lifes, {impossible} skipped (impossible from above); check: {bad} cells wrong"
+    print(f"wrote {a.out}: {len(tiles)} still lifes, {impossible} skipped (not closed off within 12 rows above); check: {bad} cells wrong"
           + (f"; WARNING: {mismatches} forced cells disagree with the still life" if mismatches else ""))
 if __name__ == "__main__":
     main()

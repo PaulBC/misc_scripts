@@ -174,8 +174,10 @@ how many cells are wrong; this should be 0.
 - `global`: a cell is forced if every consistent continuation of 9 rows below agrees on it. This
   finds somewhat more cells, deeper, and is slower.
 
-A few pieces cannot be completed from above (`skipped (impossible from above)`), because the top row
-of a window is unchecked. They are counted and left out.
+A few pieces cannot be completed from above, because the top row of a window is unchecked. The
+sheet tries boxes of up to 12 rows above and 5 columns each side; pieces still not closed off are
+counted (`skipped (not closed off within 12 rows above)`) and left out. Some exactly-4 pieces need the
+larger boxes: their skew runs force several rows upward as well as downward.
 
 ## Typical workflow
 
