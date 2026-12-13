@@ -33,8 +33,9 @@ rows about 1.5–2 times per million columns, and 7 rows about 5 times per billi
 | `make_sheet.py` | — | draws census hits as a Golly sheet (run this) |
 | `stabdfa.py` | census | builds the D-row stabilization automaton |
 | `census.py` | census | backtracking test: can D rows below be filled in? |
-| `sample_table.py` | census | loads `below_dfa.txt` |
+| `sample_table.py` | census | loads `below_dfa.txt` (or the `--dfa` table) |
 | `below_dfa.txt` | census | the window filter, as a table |
+| `exact4_dfa.txt` | census, with `--dfa` | the two-row strips of exactly-4 still lifes, as a table |
 | `finite.py` | sheet | closes a window off as a finite still life (SAT) |
 | `mincells.py` | sheet | the same with the fewest added cells (MaxSAT) |
 | `row_forcing.py` | sheet | cells forced row by row below a window |
@@ -78,12 +79,22 @@ to `stab_census_log.txt`.
 | `--seed` | process *i* uses seed SEED·1000 + *i* | a fresh random seed, printed and logged |
 | `--procs` | worker processes | all cores |
 | `--strip-length` | columns per random strip | 4000 |
-| `--out` | hits file (appended to) | `stab_census_hits.jsonl` |
+| `--dfa` | table of the windows to sample | `below_dfa.txt` |
+| `--out` | hits file (appended to) | `stab_census_hits.jsonl`, or `exact4_census_hits.jsonl` with `exact4_dfa.txt` |
 | `--report-depth` | print each hit needing at least this many rows when found (0 = never) | 7 |
 | `--progress` | seconds between progress lines (0 = none) | 60 |
 | `--cache` | step-cache entries per automaton | 500,000 |
 
 Setup (building the automata) takes several seconds before sampling starts.
+
+**Exactly-4 strips.** With `--dfa exact4_dfa.txt` the census samples only two-row strips cut from
+exactly-4 still lifes (every 3×3 window holds exactly 4 live cells), uniformly, extendable forever in
+both directions. Everything else is the same, and `make_sheet.py --hits exact4_census_hits.jsonl`
+draws the hits. These strips rarely fail at 4 rows, so the scan runs faster than on general windows.
+
+```
+pypy3 stab_census.py --hours 1 --dfa exact4_dfa.txt
+```
 
 **Memory.** Each worker process levels off at roughly 0.5 GB with the default `--cache` (measured
 under ordinary Python; about 0.8 GB and still slowly growing at 2,000,000, which runs about 20% faster).
@@ -110,6 +121,7 @@ been seen.
 | `window` | the surrounding stretch of the strip (up to 40 columns each side) |
 | `piece_start` | where `piece` starts within the strip |
 | `seed`, `draw`, `strip_length` | the process seed and strip number that produced it |
+| `dfa` | the table the strip was sampled from |
 
 **Seeds and reproducing.** By default each run picks a fresh random seed and prints it (it is also in
 the log), so separate runs sample different strips. A given seed and strip length always produce the

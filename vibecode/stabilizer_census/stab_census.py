@@ -1,8 +1,9 @@
 """Stabilizer census: scan uniformly random strips for windows that need many rows below.
 
-Samples long strips uniformly from the two-row windows with no immediate contradiction below
-(below_dfa.txt), scans every column for minimal pieces that cannot be stabilized with 4 rows, then
-with 5 rows around those, and classifies each such piece:
+Samples long strips uniformly from the two-row windows accepted by a DFA table: by default
+below_dfa.txt (no immediate contradiction below); with --dfa exact4_dfa.txt, the two-row strips of
+exactly-4 still lifes (every 3x3 window holds 4 live cells). Scans every column for minimal pieces
+that cannot be stabilized with 4 rows, then with 5 rows around those, and classifies each such piece:
   needs D rows    (kind "stab"): D rows below, then an empty row, stabilize it; D - 1 do not
   fails at D rows (kind "fail"): not even D consistent rows exist below it
 Pieces needing 6 or more rows, or failing at 3 or more, are saved (one JSON line each) with the seed
@@ -13,8 +14,9 @@ examples
   python stab_census.py --minutes 10 --seed 7     # the same strips as an earlier run with seed 7
   pypy3 stab_census.py --hours 24 --procs 6
   pypy3 stab_census.py --hours 2 --report-depth 6 --progress 300
+  pypy3 stab_census.py --hours 2 --dfa exact4_dfa.txt   # strips cut from exactly-4 still lifes
 
-Needs, in the same folder: stabdfa.py, census.py, sample_table.py, below_dfa.txt.
+Needs, in the same folder: stabdfa.py, census.py, sample_table.py, below_dfa.txt (or the --dfa file).
 Standard library only, so it runs under PyPy (about 2.7x faster)."""
 import argparse, json, os, random, sys, time
 import multiprocessing as mp
@@ -86,8 +88,8 @@ def classify(w, tests):
         if not exists(w, cc, ccand): return ('fail', D)
     return ('open', DMAX)
 
-def worker(index, seconds, seed, L, cache_limit, progress, queue):
-    T, dead = load('below_dfa.txt'); draw = strip_sampler(T, dead, L); rng = random.Random(seed)
+def worker(index, seconds, seed, L, cache_limit, progress, queue, dfa):
+    T, dead = load(dfa); draw = strip_sampler(T, dead, L); rng = random.Random(seed)
     n4, n5 = NFA(4, cache_limit), NFA(5, cache_limit)
     tests = {D: (make_check(D, 'stab'), make_check(D, 'cons')) for D in range(1, DMAX + 1)}
     queue.put(('ready', index))
@@ -103,7 +105,7 @@ def worker(index, seconds, seed, L, cache_limit, progress, queue):
                 if kind == 'fail' and depth <= 2: continue
                 hits += 1
                 queue.put(('hit', {"seed": seed, "draw": strips, "kind": kind, "depth": depth,
-                                   "piece_start": x, "piece": piece, "window": w[lo:hi], "strip_length": L}))
+                                   "piece_start": x, "piece": piece, "window": w[lo:hi], "strip_length": L, "dfa": os.path.basename(dfa)}))
         if time.time() - last >= progress:
             queue.put(('progress', index, cols, hits)); last = time.time()
     queue.put(('done', index, cols, hits))
@@ -122,7 +124,10 @@ def main():
                     help="seed; process i uses SEED*1000+i (default: a fresh random seed, printed and logged)")
     ap.add_argument('--procs', type=int, default=os.cpu_count(), help="worker processes (default: all cores)")
     ap.add_argument('--strip-length', type=int, default=4000, help="columns per sampled strip (default 4000)")
-    ap.add_argument('--out', default='stab_census_hits.jsonl', help="hits file, appended to (default stab_census_hits.jsonl)")
+    ap.add_argument('--dfa', default='below_dfa.txt',
+                    help="DFA table of the windows to sample (default below_dfa.txt; exact4_dfa.txt for exactly-4 strips)")
+    ap.add_argument('--out', default=None,
+                    help="hits file, appended to (default stab_census_hits.jsonl, or exact4_census_hits.jsonl with exact4_dfa.txt)")
     ap.add_argument('--report-depth', type=int, default=7,
                     help="print every hit needing at least this many rows as it is found (default 7; 0 = never)")
     ap.add_argument('--progress', type=float, default=60, help="seconds between progress lines (default 60; 0 = none)")
@@ -131,12 +136,14 @@ def main():
     seconds = a.seconds if a.seconds is not None else (a.minutes * 60 if a.minutes is not None else
               (a.hours * 3600 if a.hours is not None else 60))
     progress = a.progress if a.progress > 0 else float('inf')
+    if a.out is None:
+        a.out = 'exact4_census_hits.jsonl' if 'exact4' in os.path.basename(a.dfa) else 'stab_census_hits.jsonl'
     queue = mp.Queue()
     fresh = a.seed is None
     if fresh: a.seed = random.SystemRandom().randrange(1, 10**6)
-    procs = [mp.Process(target=worker, args=(i, seconds, a.seed * 1000 + i, a.strip_length, a.cache, progress, queue))
+    procs = [mp.Process(target=worker, args=(i, seconds, a.seed * 1000 + i, a.strip_length, a.cache, progress, queue, a.dfa))
              for i in range(a.procs)]
-    print(f"stabilizer census: {a.procs} processes, seed {a.seed}{' (random)' if fresh else ''}, {seconds:.0f} s, strips of {a.strip_length}; "
+    print(f"stabilizer census ({a.dfa}): {a.procs} processes, seed {a.seed}{' (random)' if fresh else ''}, {seconds:.0f} s, strips of {a.strip_length}; "
           f"hits -> {a.out}", flush=True)
     for p in procs: p.start()
     cols = [0] * a.procs; hits_by = [0] * a.procs; done = 0; ready = 0; t_start = None
@@ -174,7 +181,7 @@ def main():
         out.close()
     for p in procs: p.join()
     summary = ", ".join(f"{'needs' if k[0] == 'stab' else k[0]} {k[1]}: {n}" for k, n in sorted(tally.items()))
-    line = (f"seed {a.seed}, {a.procs} procs, {seconds:.0f} s, strips {a.strip_length}: {sum(cols):,} columns; "
+    line = (f"{a.dfa}, seed {a.seed}, {a.procs} procs, {seconds:.0f} s, strips {a.strip_length}: {sum(cols):,} columns; "
             f"{sum(tally.values())} hits ({summary or 'none'})")
     with open('stab_census_log.txt', 'a') as f: f.write(line + "\n")
     print("done: " + line)

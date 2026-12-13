@@ -1,0 +1,28 @@
+# Minimal DFA: two-row strips of exactly-4 still lifes (every 3x3 window holds 4 live cells),
+# extendable forever both ways; top row unchecked, as in the census.
+# Letters: 0 = ./. , 1 = o/. (top live), 2 = ./o (bottom live), 3 = o/o.
+# 24 states, start 0, dead state 1 (the only rejecting state).
+0 2 3 3 4
+1 1 1 1 1
+2 5 6 6 7
+3 2 8 8 9
+4 10 11 11 12
+5 1 13 13 13
+6 14 15 15 9
+7 14 11 11 12
+8 2 16 16 13
+9 10 14 14 1
+10 5 17 17 18
+11 19 5 5 1
+12 20 1 1 1
+13 14 14 14 1
+14 5 5 5 1
+15 2 21 21 1
+16 21 16 16 13
+17 1 9 9 9
+18 1 12 12 12
+19 1 7 7 7
+20 1 18 18 18
+21 5 22 22 13
+22 14 23 23 13
+23 21 21 21 1
