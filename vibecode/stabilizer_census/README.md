@@ -36,6 +36,8 @@ rows about 1.5–2 times per million columns, and 7 rows about 5 times per billi
 | `sample_table.py` | census | loads `below_dfa.txt` (or the `--dfa` table) |
 | `below_dfa.txt` | census | the window filter, as a table |
 | `exact4_dfa.txt` | census, with `--dfa` | the two-row strips of exactly-4 still lifes, as a table |
+| `window_dfa.txt` | frieze census (or census, with `--dfa`) | windows with no immediate contradiction above or below, as a table |
+| `frieze_census.py` | frieze census | finds strips that fit no still life repeating every K rows (needs numpy and numba) |
 | `finite.py` | sheet | closes a window off as a finite still life (SAT) |
 | `mincells.py` | sheet | the same with the fewest added cells (MaxSAT) |
 | `row_forcing.py` | sheet | cells forced row by row below a window |
@@ -188,3 +190,48 @@ python make_sheet.py --min-depth 6 --max-depth 6 --out sheet6.rle
 ```
 
 Then open the `.rle` files in Golly.
+
+## Frieze census
+
+A frieze of period K is a still life on a cylinder of circumference K: rows wrap around, every cell is
+checked, and nothing is assumed outside. A two-row strip fits if it is two adjacent rows of such a
+frieze, extendable forever left and right. With K = 8, the six other rows must support the strip from
+below and from above at the same time, and almost every strip that is part of some still life fits.
+
+`frieze_census.py` draws long strips uniformly from the windows with no immediate contradiction above
+or below (`window_dfa.txt`), and writes every minimal piece that fits no frieze to a hits file. With
+`--depth D` it also finds how many rows each piece needs below and above, using the census test and
+the same test with the rows swapped. The two sides are independent, so a piece with both finite is part
+of a finite still life. Those are the hits worth looking at: strips of real still lifes that no period-K
+frieze contains. Most hits are not of that kind; they cannot be closed off on one side at all.
+
+The frieze test is exact. The cylinder's column graph is built once and cached in
+`frieze_graph_k<K>.npz`, which takes a few seconds at K = 8. Unlike the other scripts here, this one
+needs CPython with numpy and numba (`pip install numpy numba`), as `friezes.py` does; run it with
+`python`, not PyPy. It scans about 30,000 columns a second on one core.
+
+```
+python frieze_census.py --hours 2 --depth 7
+python frieze_census.py --k 9 --minutes 30 --depth 7 --out fr9_hits.jsonl
+```
+
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `--k` | frieze period, at most 10 | 8 |
+| `--minutes`, `--hours` | run time | 1 minute |
+| `--strip-length` | columns per sampled strip | 2000 |
+| `--depth` | rows tried below and above for each piece (0 skips) | 0 |
+| `--context` | strip columns saved on each side of a piece | 20 |
+| `--seed` | random seed | fresh each run |
+| `--out` | hits file (appended to) | `frieze<K>_hits.jsonl` |
+| `--table` | window filter | `window_dfa.txt` |
+
+Each hit line has `piece`, `window` (the piece with context), `lo` and `hi` (its place in the strip),
+`seed`, `draw`, `k`, and with `--depth` also `below`, `above` and `still_life`. Pieces of finite still
+lifes also get `kind` "stab" and `depth` (rows below), so `make_sheet.py --hits frieze8_hits.jsonl
+--min-depth 1` draws them. A summary line goes to `frieze_census_log.txt`.
+
+In a 6-minute run at K = 8 (10.3 million columns), 3,428 pieces fit no frieze, and 115 of those were
+part of a finite still life, about 11 per million columns. Their rows needed below and above ranged
+from 2/4 to 6/3, most often 4/4.
+
