@@ -235,3 +235,8 @@ In a 6-minute run at K = 8 (10.3 million columns), 3,428 pieces fit no frieze, a
 part of a finite still life, about 11 per million columns. Their rows needed below and above ranged
 from 2/4 to 6/3, most often 4/4.
 
+
+## Periodic tails
+
+The `periodic` folder tests whether the rows below a strip can be made periodic after a few transient
+rows. See `periodic/README.md`.
