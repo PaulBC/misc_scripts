@@ -1,0 +1,102 @@
+# wall_census
+
+Exhaustive check that every walled piece of a Life still life can be finished.
+
+A **walled piece** of width *w* is a pair of rows, each *w* cells wide, with dead cells beyond both ends that must
+stay dead. Rows are added below one at a time. A new row may follow when every cell of the row above it obeys the
+still-life rule and none of the dead cells just outside the piece is born. As in the stabilizer census, the top
+row of the starting pair (the seed) is not checked.
+
+A piece is **viable** if rows can be added forever. The question is whether every viable piece can also be
+**finished**: brought to an empty row after finitely many rows, so the half-plane below is empty.
+
+## Result
+
+For every width from 3 to 14, every viable walled piece can be finished.
+
+| width | viable pieces | never finish | deepest (census-style) | pieces at that depth |
+|---|---|---|---|---|
+| 3 | 46 | 0 | 4 | 4 |
+| 4 | 181 | 0 | 5 | 8 |
+| 5 | 675 | 0 | 5 | 10 |
+| 6 | 2,572 | 0 | 6 | 10 |
+| 7 | 9,637 | 0 | 7 | 4 |
+| 8 | 35,825 | 0 | 7 | 12 |
+| 9 | 134,084 | 0 | 7 | 28 |
+| 10 | 500,776 | 0 | 7 | 36 |
+| 11 | 1,865,699 | 0 | 7 | 114 |
+| 12 | 6,961,710 | 0 | 8 | 4 |
+| 13 | 25,964,833 | 0 | 7 | 472 |
+| 14 | 96,796,585 | 0 | 8 | 18 |
+
+"Census-style depth" is the number of nonempty rows below the seed before a single empty row, as in the
+stabilizer census. The program itself counts rows until two empty rows in a row (its state is a pair of rows), so
+its number is the census depth plus 2.
+
+Width 14 takes about 9 minutes on 2 cores and 270 MB. Each extra column multiplies time and memory by about 4:
+width 15 needs 1.1 GB, width 16 needs 4.3 GB.
+
+### Comparing with the census
+
+The setting differs from the stabilizer census in three ways, so the depths are not directly comparable:
+
+1. **Sides.** A census window has open ends: the stabilizing rows may spread sideways. A walled piece is confined
+   to its columns. For the same seed, the walled depth is at least the open-ended depth and can be much more. The
+   deepest walled seeds at widths 12 and 14 all fit in finite still lifes with at most 4 rows below the seed once
+   they may use a few extra columns on each side (checked by SAT, minimizing the bounding box).
+2. **Which seeds count.** The census counts genuine windows: ones that extend several rows up and down with open
+   ends. Here, viable means continuing forever between the walls.
+3. **The seed's surroundings.** A census window is cut from a longer strip. A walled seed has dead cells beside
+   it in both seed rows too.
+
+At width 12 the deepest cases contain no skew-crystal windows. By eye, they look like short skew edges that cannot
+leave the piece and have to be finished against a wall.
+
+## Build and run
+
+```
+gcc -O3 -march=native -fopenmp -o walled walled.c
+./walled 12
+```
+
+OpenMP is optional; without `-fopenmp` the program runs on one core. Options:
+
+| option | meaning |
+|---|---|
+| `--show K` | print K of the deepest pieces with a canonical closing (default 2) |
+| `--dump D FILE` | write every viable piece needing at least D rows (program's count), with its canonical closing |
+| `--sample K SEED FILE` | write K random viable and K random non-viable pieces, for independent checking |
+| `--quiet` | no progress lines |
+
+The **canonical closing** is the one taken step by step: from each pair, the next pair one row closer to the end
+whose new row has the fewest live cells, ties broken by reading the row left to right with `.` before `o`. It is
+consistent: a piece's closing is its first new row followed by the canonical closing of the pair that row makes.
+
+### Method
+
+The program stores one byte per pair of rows (4^width of them) and no edges. Legal next rows are generated when
+needed, by a backtracking search across the columns. Viability is found by repeated passes that delete pairs with
+no viable next row, until nothing changes. Distances to the empty pair are then assigned level by level.
+
+## Independent check
+
+`verify_walled.py` checks pieces by SAT and shares no code with `walled.c`. It encodes the still-life rule
+directly, by forbidding every 3-by-3 neighbourhood whose middle cell would change.
+
+```
+pip install python-sat
+./walled 12 --dump 9 deep12.txt
+python verify_walled.py deep12.txt
+./walled 12 --sample 300 12345 sample12.txt
+python verify_walled.py sample12.txt
+```
+
+- **A viable piece said to need D rows:** it confirms the empty pair is reached in D rows and not in D − 1.
+- **A non-viable piece:** it confirms that for some depth up to a limit (default 30), no continuation exists.
+
+Checked so far, with no mismatches:
+- every piece needing the most rows at widths 12, 13 and 14 (160, 472 and 1,712 pieces);
+- 300 random viable and 300 random non-viable pieces at each of widths 8, 10, 12, 13 and 14.
+
+An earlier version of the program that stored all edges and used a queue gave identical counts and histograms for
+widths 3 to 12.
