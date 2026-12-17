@@ -175,6 +175,9 @@ if __name__ == '__main__':
     ap.add_argument('--dfa', default='wd2.txt'); ap.add_argument('--procs', type=int, default=2)
     ap.add_argument('--batch', type=int, default=200, help='strips per work unit')
     a = ap.parse_args()
+    import os
+    if not os.path.exists(a.dfa):
+        sys.exit(f'strip automaton {a.dfa} not found: build it with  python deep_window_dfa.py 2 {a.dfa}  (or pass --dfa)')
     seed = a.seed if a.seed is not None else random.randrange(1 << 30)
     widths = [int(x) for x in a.widths.split(',')]
     print(f'seed {seed}: period {a.period}, {a.transient} transient rows, widths {widths}', flush=True)
