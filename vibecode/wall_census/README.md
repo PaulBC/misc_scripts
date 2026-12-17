@@ -78,6 +78,21 @@ The program stores one byte per pair of rows (4^width of them) and no edges. Leg
 needed, by a backtracking search across the columns. Viability is found by repeated passes that delete pairs with
 no viable next row, until nothing changes. Distances to the empty pair are then assigned level by level.
 
+### Running one width and keeping the outputs
+
+`run_width.sh` runs `walled` for one width and saves everything it produces:
+
+```
+./run_width.sh 15 2718            # width 15, sample seed 2718
+./run_width.sh 15 2718 --verify   # the same, then check the results with verify_walled.py
+./run_width.sh 16                 # seed taken from the clock and printed
+```
+
+For width W it writes `walledW.txt` (summary, histogram and 4 deepest closings), `walledW.log` (progress),
+`deepW.txt` (every piece needing 9 or more rows to the empty pair, i.e. census depth 7 or more, with closings),
+`sampleW.txt` (300 random viable and 300 random non-viable pieces) and, with `--verify`, `verifyW.txt`. Set
+`PYTHON` to choose the interpreter for the check, e.g. `PYTHON=py ./run_width.sh 15 2718 --verify`.
+
 ## Independent check
 
 `verify_walled.py` checks pieces by SAT and shares no code with `walled.c`. It encodes the still-life rule
