@@ -162,7 +162,7 @@ All files are in this folder and need only Python 3.
 
 | file | what it does |
 |---|---|
-| `zig.py`, `solve.py` | column rules for 2 rows below; column search and solution recovery |
+| `zig.py`, `zigsolve.py` | column rules for 2 rows below; column search and solution recovery |
 | `zigstab.py` | stabilizes zigzags on both sides and writes RLE (`--torus`, `--rows TOP BOTTOM`, `--random N`) |
 | `auto.py` | the subset-automaton proof for runs ≥ 2 |
 | `zigD.py`, `autoD.py`, `worst.py` | any depth; used for the runs-of-1 results |

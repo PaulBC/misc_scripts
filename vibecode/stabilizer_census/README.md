@@ -207,7 +207,7 @@ frieze contains. Most hits are not of that kind; they cannot be closed off on on
 
 The frieze test is exact. The cylinder's column graph is built once and cached in
 `frieze_graph_k<K>.npz`, which takes a few seconds at K = 8. Unlike the other scripts here, this one
-needs CPython with numpy and numba (`pip install numpy numba`), as `friezes.py` does; run it with
+needs CPython with numpy and numba (`pip install numpy numba`), as `../friezes.py` does; run it with
 `python`, not PyPy. It scans about 30,000 columns a second on one core.
 
 ```

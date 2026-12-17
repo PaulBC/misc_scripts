@@ -8,6 +8,8 @@ A strip *fits* with period P and T transient rows if the rows below it can be fi
 equals row T, row T+P+1 equals row T+1, and so on forever, with every cell under the strip obeying the
 still-life rule. The strip's ends are open, as in the census.
 
+The results so far, and the conjecture they support, are collected in [RESULTS.md](RESULTS.md).
+
 ## Files
 
 | file | what it does |

@@ -44,9 +44,9 @@ A zigzag is a word over T/B: in each column exactly one of the two rows is live,
 | `game.py`, `prefix_test.py` | no greedy rule with bounded lookahead; the B¹² obstruction |
 | `rule.py`, `rule2.py` | SAT searches showing no run-local rule exists (need pysat) |
 | `runrel.py`, `runDFA.py` | relations between junction states (T runs ≥ 12 join everything) |
-| `phase.py`, `phasetab.py`, `phasemodel.py`, `phasemodel2.py` | phase relations (earlier, partial models) |
+| `phase.py`, `phasetab.py`, `phasemodel.py`, `phasemodel2.py` | phase relations (earlier, partial models); the last two save `phasemodel.pkl` and `phasemodel2.pkl` |
 | `validate.py` … `validate4.py` | checks of those partial models (validate4 tests "singles under every B run", which fails) |
-| `shortB.py` | short B runs without singles |
+| `shortB.py`, `shortB.pkl` | short B runs without singles (reads `phasemodel2.pkl`, saves its result in `shortB.pkl`) |
 | `model3.py`, `model3.pkl` | the exact run model: `python model3.py check 60` (the .pkl saves the 20-minute `learn` step) |
 | `maketables.py` | writes `zigzag_tables.md` |
 | `trap.py`, `persols.py` | the greedy dead end and the periodic solutions used in the write-up |
