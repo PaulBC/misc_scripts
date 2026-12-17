@@ -93,6 +93,27 @@ For width W it writes `walledW.txt` (summary, histogram and 4 deepest closings),
 `sampleW.txt` (300 random viable and 300 random non-viable pieces) and, with `--verify`, `verifyW.txt`. Set
 `PYTHON` to choose the interpreter for the check, e.g. `PYTHON=py ./run_width.sh 15 2718 --verify`.
 
+### Drawing the deepest pieces
+
+`walled_rle.py` turns a dump file into a LifeHistory RLE for Golly:
+
+```
+python walled_rle.py deep15.txt deep15.rle            # the deepest pieces in the file
+python walled_rle.py deep15.txt deep15.rle --min 9    # everything needing 9 or more rows
+```
+
+It keeps one piece of each mirror pair and draws each twice. First, completed between walls: the canonical
+closing from the file below the seed, and above it the closing with the fewest rows, then fewest cells, using up
+to 6 free columns on each side. Second, the same seed in its smallest finite still life with no walls: the fewest
+rows, then the narrowest, then the fewest cells (`--no-box` skips this). The seed window is marked: live cells in
+state C, dead cells in state D.
+
+Because a seed's top row is not checked, a few seeds have a top row that no row above can make stable, so they are
+not part of any still life with dead cells beside the piece. They are listed in the file's comments and left out of
+the picture; `--unstable` draws them anyway, in a separate last row that is not stable. At width 15, 3 of the 34
+deepest seeds (up to reflection) are like this. The whole picture is checked cell by cell before the file is
+written. The script needs python-sat and makes its own still-life clauses.
+
 ## Independent check
 
 `verify_walled.py` checks pieces by SAT and shares no code with `walled.c`. It encodes the still-life rule
