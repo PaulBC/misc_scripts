@@ -56,6 +56,31 @@ At width 12 the deepest cases contain no skew-crystal windows. By eye, they look
 leave the piece and have to be finished against a wall. At width 15 a short stretch of skew crystal first shows
 up among the deepest pieces.
 
+## Cylinders
+
+With `--wrap` the piece is a cylinder: column w−1 is next to column 0, and there are no dead cells outside. A
+cylinder state is a pair of rows of a strip that repeats with period dividing w. A viable cylinder state that never
+reaches the empty pair is a periodic strip that cannot be stabilized by an empty half-plane.
+
+| circumference | viable states | never finish | deepest (census-style) |
+|---|---|---|---|
+| 3 | 57 | 27 | 4 |
+| 4 | 163 | 0 | 8 |
+| 5 | 693 | 0 | 5 |
+| 6 | 2,729 | 0 | 6 |
+| 7 | 9,544 | 0 | 5 |
+| 8 | 36,787 | 0 | 5 |
+| 9 | 139,206 | 18 | 6 |
+| 10 | 512,661 | 0 | 6 |
+| 11 | 1,926,873 | 0 | 6 |
+| 12 | 7,207,693 | 72 | 7 |
+
+Counts include every rotation and reflection of a state. At circumference 3 the states that never finish belong to
+a comb: vertical lines 3 columns apart, each with a one-cell tooth every third row (rows `o..`, `o..`, `oo.`
+repeating). With period 3 every line must be ended the same way, and that is impossible. On cylinders of
+circumference 6 or 9 the same rows can be finished, because neighbouring lines may then be ended differently. At 9, the 18 states that never finish are one row pair up to rotation
+and reflection, `...oo..oo` over `.oo...oo.`, from the skew crystal. At 12 there are 3 such row pairs.
+
 ## Build and run
 
 ```
@@ -70,6 +95,8 @@ OpenMP is optional; without `-fopenmp` the program runs on one core. Options:
 | `--show K` | print K of the deepest pieces with a canonical closing (default 2) |
 | `--dump D FILE` | write every viable piece needing at least D rows (program's count), with its canonical closing |
 | `--sample K SEED FILE` | write K random viable and K random non-viable pieces, for independent checking |
+| `--wrap` | cylinder of circumference WIDTH (3 to 16) instead of a walled piece |
+| `--never FILE` | write every viable state that never reaches the empty pair |
 | `--quiet` | no progress lines |
 
 The **canonical closing** is the one taken step by step: from each pair, the next pair one row closer to the end
@@ -96,6 +123,10 @@ For width W it writes `walledW.txt` (summary, histogram and 4 deepest closings),
 `deepW.txt` (every piece needing 9 or more rows to the empty pair, i.e. census depth 7 or more, with closings),
 `sampleW.txt` (300 random viable and 300 random non-viable pieces) and, with `--verify`, `verifyW.txt`. Set
 `PYTHON` to choose the interpreter for the check, e.g. `PYTHON=py ./run_width.sh 15 2718 --verify`.
+
+`run_width_wrapped.sh W` does the same for a cylinder of circumference W: it writes `cylinderW.txt`,
+`cylinderW.log`, `deep_cylW.txt` and `never_cylW.txt` (the states that never empty). There is no sample or check
+option, because `verify_walled.py` handles walled pieces only.
 
 ### Drawing the deepest pieces
 
