@@ -12,7 +12,7 @@ A piece is **viable** if rows can be added forever. The question is whether ever
 
 ## Result
 
-For every width from 3 to 14, every viable walled piece can be finished.
+For every width from 3 to 16, every viable walled piece can be finished.
 
 | width | viable pieces | never finish | deepest (census-style) | pieces at that depth |
 |---|---|---|---|---|
@@ -28,13 +28,16 @@ For every width from 3 to 14, every viable walled piece can be finished.
 | 12 | 6,961,710 | 0 | 8 | 4 |
 | 13 | 25,964,833 | 0 | 7 | 472 |
 | 14 | 96,796,585 | 0 | 8 | 18 |
+| 15 | 360,958,474 | 0 | 8 | 68 |
+| 16 | 1,345,887,610 | 0 | 8 | 102 |
 
 "Census-style depth" is the number of nonempty rows below the seed before a single empty row, as in the
 stabilizer census. The program itself counts rows until two empty rows in a row (its state is a pair of rows), so
 its number is the census depth plus 2.
 
 Width 14 takes about 9 minutes on 2 cores and 270 MB. Each extra column multiplies time and memory by about 4:
-width 15 needs 1.1 GB, width 16 needs 4.3 GB.
+width 15 needs 1.1 GB, width 16 needs 4.3 GB. On an 11-core laptop, width 15 took 20 minutes and width 16 just
+under 2 hours.
 
 ### Comparing with the census
 
@@ -50,7 +53,8 @@ The setting differs from the stabilizer census in three ways, so the depths are 
    it in both seed rows too.
 
 At width 12 the deepest cases contain no skew-crystal windows. By eye, they look like short skew edges that cannot
-leave the piece and have to be finished against a wall.
+leave the piece and have to be finished against a wall. At width 15 a short stretch of skew crystal first shows
+up among the deepest pieces.
 
 ## Build and run
 
@@ -131,8 +135,17 @@ python verify_walled.py sample12.txt
 - **A non-viable piece:** it confirms that for some depth up to a limit (default 30), no continuation exists.
 
 Checked so far, with no mismatches:
-- every piece needing the most rows at widths 12, 13 and 14 (160, 472 and 1,712 pieces);
-- 300 random viable and 300 random non-viable pieces at each of widths 8, 10, 12, 13 and 14.
+- every piece needing the most rows at widths 12, 13, 14, 15 and 16 (160, 472, 1,712, 68 and 102 pieces);
+- 300 random viable and 300 random non-viable pieces at each of widths 8, 10, 12, 13, 14, 15 and 16.
+
+## Histograms for widths 15 and 16
+
+Rows to the empty pair (census depth + 2): number of pieces.
+
+```
+width 15: 0:1 1:10608 2:1330235 3:15677234 4:82386869 5:179501404 6:73793202 7:7836092 8:418368 9:4393 10:68
+width 16: 0:1 1:19512 2:3395874 3:47730071 4:290021903 5:688332660 6:285470577 7:29372555 8:1530203 9:14152 10:102
+```
 
 An earlier version of the program that stored all edges and used a queue gave identical counts and histograms for
 widths 3 to 12.
