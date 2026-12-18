@@ -74,12 +74,29 @@ reaches the empty pair is a periodic strip that cannot be stabilized by an empty
 | 10 | 512,661 | 0 | 6 |
 | 11 | 1,926,873 | 0 | 6 |
 | 12 | 7,207,693 | 72 | 7 |
+| 13 | 26,819,835 | 0 | 6 |
+| 14 | 100,191,431 | 0 | 8 |
+| 15 | 373,822,587 | 180 | 7 |
+| 16 | 1,393,417,843 | 0 | 7 |
 
-Counts include every rotation and reflection of a state. At circumference 3 the states that never finish belong to
-a comb: vertical lines 3 columns apart, each with a one-cell tooth every third row (rows `o..`, `o..`, `oo.`
-repeating). With period 3 every line must be ended the same way, and that is impossible. On cylinders of
-circumference 6 or 9 the same rows can be finished, because neighbouring lines may then be ended differently. At 9, the 18 states that never finish are one row pair up to rotation
-and reflection, `...oo..oo` over `.oo...oo.`, from the skew crystal. At 12 there are 3 such row pairs.
+Counts include every rotation and reflection of a state. On a laptop with 11 cores, circumference 15 took 47
+minutes and 16 took 3.8 hours.
+
+At circumference 3 the states that never finish belong to a comb: vertical lines 3 columns apart, each with a
+one-cell tooth every third row (rows `o..`, `o..`, `oo.` repeating). With period 3 every line must be ended the
+same way, and that is impossible. On cylinders of circumference 6 or 9 the same rows can be finished, because
+neighbouring lines may then be ended differently.
+
+From circumference 4 on, every state that never finishes belongs to the skew crystal family, and each repeats
+every 3 rows:
+
+- at 9, the skew crystal itself: one row pair up to rotation and reflection, `...oo..oo` over `.oo...oo.`;
+- at 12, the crystal with one 3-column insert, a single tooth-and-line unit of the comb (its 3 row pairs are one
+  pattern in its 3 phases);
+- at 15, the crystal with two inserts, either side by side or apart (2 patterns, 180 states).
+
+Deleting an insert from a 12- or 15-column pattern leaves the pattern 3 columns shorter. So states that never
+finish should occur only at circumferences 9 + 3k, and 13, 14 and 16 have none.
 
 ## Build and run
 
