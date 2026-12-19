@@ -16,6 +16,9 @@
    Passes run in parallel with OpenMP; updates only remove viability or assign a fixed level, so the order of
    updates within a pass does not matter.
 
+   With --open the piece has no walls: the cells beyond both ends are free and nothing outside is checked. A
+   cell in column 0 or WIDTH-1 only has to obey the rule for some choice of the three outside cells next to it,
+   chosen afresh at every step (the outside is not remembered), so the sides cannot immediately contradict.
    With --wrap the piece is a cylinder instead: column n-1 is next to column 0 and there are no dead cells outside.
    A cylinder state that can continue forever but never reaches the empty pair is a horizontally periodic strip
    (period dividing n) that cannot be stabilized by an empty half-plane, e.g. a skew crystal of a fitting period.
@@ -29,6 +32,7 @@
      --show K        print K examples of the deepest states with a canonical closing (default 2)
      --dump D FILE   write every viable state needing at least D rows, with its canonical closing, to FILE
      --sample K SEED FILE  write K random viable states and K random non-viable states (for independent checks)
+     --open          no walls: the outside cells are free, chosen afresh at each step
      --wrap          cylinder of circumference WIDTH (3..16) instead of a walled piece
      --never FILE    write every viable state that never reaches the empty pair ('A B' per line)
      --quiet         no progress lines
@@ -48,7 +52,7 @@
 #define PARALLEL(x)
 #endif
 
-static int n, wrap; static uint64_t N, S;
+static int n, wrap, open_; static uint64_t N, S;
 static uint8_t *st;                       /* per state: bit 7 viable, bits 0..6 distance */
 #define VIA 0x80
 #define DMASK 0x7f
@@ -59,7 +63,12 @@ static inline int bit(uint64_t x, int j) {
     return (int)((x >> j) & 1);
 }
 static inline int ok_col(uint64_t A, uint64_t B, uint64_t C, int j) {
+    if (open_ && (j < 0 || j >= n)) return 1;            /* open: cells outside the piece are not checked */
     int c = bit(A, j - 1) + bit(A, j) + bit(A, j + 1) + bit(B, j - 1) + bit(B, j + 1) + bit(C, j - 1) + bit(C, j) + bit(C, j + 1);
+    if (open_) {                                         /* the free outside cells may add 0..extra neighbours */
+        int extra = 3 * (j == 0) + 3 * (j == n - 1);
+        return bit(B, j) ? (c <= 3 && c + extra >= 2) : (c != 3 || extra > 0);
+    }
     return bit(B, j) ? (c == 2 || c == 3) : (c != 3);
 }
 
@@ -113,7 +122,7 @@ static uint64_t rng_state;
 static uint64_t rnd(void) { rng_state ^= rng_state << 13; rng_state ^= rng_state >> 7; rng_state ^= rng_state << 17; return rng_state; }
 
 int main(int argc, char **argv) {
-    if (argc < 2) { fprintf(stderr, "usage: walled WIDTH [--wrap] [--show K] [--dump D FILE] [--sample K SEED FILE] [--never FILE] [--quiet]\n"); return 1; }
+    if (argc < 2) { fprintf(stderr, "usage: walled WIDTH [--open | --wrap] [--show K] [--dump D FILE] [--sample K SEED FILE] [--never FILE] [--quiet]\n"); return 1; }
     n = atoi(argv[1]);
     int show = 2, dumpd = -1, samplek = 0, quiet = 0; const char *dumpf = NULL, *samplef = NULL, *neverf = NULL; uint64_t seed = 0;
     for (int i = 2; i < argc; i++) {
@@ -122,9 +131,11 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--sample") && i + 3 < argc) { samplek = atoi(argv[++i]); seed = strtoull(argv[++i], 0, 10); samplef = argv[++i]; }
         else if (!strcmp(argv[i], "--quiet")) quiet = 1;
         else if (!strcmp(argv[i], "--wrap")) wrap = 1;
+        else if (!strcmp(argv[i], "--open")) open_ = 1;
         else if (!strcmp(argv[i], "--never") && i + 1 < argc) neverf = argv[++i];
         else { fprintf(stderr, "unknown option %s\n", argv[i]); return 1; }
     }
+    if (wrap && open_) { fprintf(stderr, "--open and --wrap cannot be combined\n"); return 1; }
     if (n < (wrap ? 3 : 2) || n > 16) { fprintf(stderr, "WIDTH must be %d..16\n", wrap ? 3 : 2); return 1; }
     N = 1ULL << n; S = N * N;
     st = malloc(S);
@@ -164,7 +175,7 @@ int main(int argc, char **argv) {
     uint64_t hist[128] = {0}, nv = 0, never = 0;
     for (uint64_t s = 0; s < S; s++) if (st[s] & VIA) { nv++; if ((st[s] & DMASK) == UNK) never++; else hist[st[s] & DMASK]++; }
     printf("%s %d: %llu states, %llu viable; never reach the empty pair: %llu; most rows to the empty pair: %d (%.0fs)\n",
-           wrap ? "cylinder" : "width", n, (unsigned long long)S, (unsigned long long)nv, (unsigned long long)never, maxd, now() - t0);
+           wrap ? "cylinder" : open_ ? "open width" : "width", n, (unsigned long long)S, (unsigned long long)nv, (unsigned long long)never, maxd, now() - t0);
     printf("  census-style depth (nonempty rows before an empty row) = rows to the empty pair - 2; deepest: %d\n", maxd >= 2 ? maxd - 2 : 0);
     printf("  rows: states");
     for (int d = 0; d <= maxd; d++) printf("  %d: %llu", d, (unsigned long long)hist[d]);
@@ -183,7 +194,7 @@ int main(int argc, char **argv) {
     }
     if (samplef) {
         FILE *f = fopen(samplef, "w"); rng_state = seed * 2654435761ULL + 88172645463325252ULL;
-        fprintf(f, "# %s %d seed %llu: lines 'viable D A B' (D = rows to the empty pair) and 'dead A B'\n", wrap ? "cylinder" : "width", n, (unsigned long long)seed);
+        fprintf(f, "# %s %d seed %llu: lines 'viable D A B' (D = rows to the empty pair) and 'dead A B'\n", wrap ? "cylinder" : open_ ? "open width" : "width", n, (unsigned long long)seed);
         int gv = 0, gd = 0; char a[80], b[80];
         for (long tries = 0; (gv < samplek || gd < samplek) && tries < 100000000L; tries++) {
             uint64_t s = rnd() % S; row_str(s / N, a); row_str(s % N, b);

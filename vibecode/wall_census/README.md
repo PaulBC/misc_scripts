@@ -98,6 +98,33 @@ every 3 rows:
 Deleting an insert from a 12- or 15-column pattern leaves the pattern 3 columns shorter. So states that never
 finish should occur only at circumferences 9 + 3k, and 13, 14 and 16 have none.
 
+## Open pieces
+
+With `--open` there are no walls. The cells beyond both ends are free and are never checked, and a cell in the first
+or last column only has to obey the rule for some choice of the three outside cells next to it. That choice is
+made afresh at every step: the outside is not remembered, so the only condition on the sides is that they cannot
+immediately contradict the piece. This allows every continuation that real open ends would allow, and possibly a
+few more, so its depths are lower bounds for open-ended pieces.
+
+| width | viable pieces | never finish | deepest (census-style) |
+|---|---|---|---|
+| 2 | 16 | 0 | 0 |
+| 3 | 58 | 0 | 2 |
+| 4 | 219 | 0 | 2 |
+| 5 | 825 | 0 | 3 |
+| 6 | 3,073 | 0 | 4 |
+| 7 | 11,481 | 0 | 4 |
+| 8 | 42,863 | 0 | 5 |
+| 9 | 159,819 | 0 | 5 |
+| 10 | 596,038 | 0 | 5 |
+| 11 | 2,222,698 | 0 | 5 |
+| 12 | 8,287,179 | 0 | 6 |
+| 13 | 30,899,404 | 0 | 6 |
+
+Every viable open piece finishes, about two rows sooner than walled pieces of the same width. Open pieces are
+slower to compute than walled ones (width 13 took 165 s on 2 cores), because the first and last columns can only be
+checked loosely.
+
 ## Build and run
 
 ```
@@ -112,6 +139,7 @@ OpenMP is optional; without `-fopenmp` the program runs on one core. Options:
 | `--show K` | print K of the deepest pieces with a canonical closing (default 2) |
 | `--dump D FILE` | write every viable piece needing at least D rows (program's count), with its canonical closing |
 | `--sample K SEED FILE` | write K random viable and K random non-viable pieces, for independent checking |
+| `--open` | no walls: the cells beyond both ends are free (see Open pieces) |
 | `--wrap` | cylinder of circumference WIDTH (3 to 16) instead of a walled piece |
 | `--never FILE` | write every viable state that never reaches the empty pair |
 | `--quiet` | no progress lines |
@@ -131,27 +159,27 @@ no viable next row, until nothing changes. Distances to the empty pair are then 
 `run_width.sh` runs `walled` for one width and saves everything it produces:
 
 ```
-./run_width.sh 15 2718            # width 15, sample seed 2718
+./run_width.sh 15 2718            # walled piece of width 15, sample seed 2718
 ./run_width.sh 15 2718 --verify   # the same, then check the results with verify_walled.py
 ./run_width.sh 16                 # seed taken from the clock and printed
+./run_width.sh --open 14          # open piece (no walls)
+./run_width.sh --wrap 15          # cylinder of circumference 15
 ```
 
-For width W it writes `walledW.txt` (summary, histogram and 4 deepest closings), `walledW.log` (progress),
-`deepW.txt` (every piece needing 9 or more rows to the empty pair, i.e. census depth 7 or more, with closings),
-`sampleW.txt` (300 random viable and 300 random non-viable pieces) and, with `--verify`, `verifyW.txt`. Set
-`PYTHON` to choose the interpreter for the check, e.g. `PYTHON=py ./run_width.sh 15 2718 --verify`.
-
-`run_width_wrapped.sh W` does the same for a cylinder of circumference W: it writes `cylinderW.txt`,
-`cylinderW.log`, `deep_cylW.txt` and `never_cylW.txt` (the states that never empty). There is no sample or check
-option, because `verify_walled.py` handles walled pieces only.
+With NAME = `walled`, `open` or `cylinder`, for width W it writes `NAMEW.txt` (summary, histogram and 4 deepest
+closings), `NAMEW.log` (progress), `NAMEW_deep.txt` (every state needing 9 or more rows to the empty pair, i.e.
+census depth 7 or more, with closings), `NAMEW_never.txt` (every viable state that never empties),
+`NAMEW_sample.txt` (300 random viable and 300 random non-viable states) and, with `--verify`, `NAMEW_verify.txt`.
+`--verify` works for walled pieces only. Set `PYTHON` to choose the interpreter for the check, e.g.
+`PYTHON=py ./run_width.sh 15 2718 --verify`.
 
 ### Drawing the deepest pieces
 
 `walled_rle.py` turns a dump file into a LifeHistory RLE for Golly:
 
 ```
-python walled_rle.py deep15.txt deep15.rle            # the deepest pieces in the file
-python walled_rle.py deep15.txt deep15.rle --min 9    # everything needing 9 or more rows
+python walled_rle.py walled15_deep.txt deep15.rle            # the deepest pieces in the file
+python walled_rle.py walled15_deep.txt deep15.rle --min 9    # everything needing 9 or more rows
 ```
 
 It keeps one piece of each mirror pair and draws each twice. First, completed between walls: the canonical
