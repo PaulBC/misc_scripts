@@ -106,24 +106,60 @@ made afresh at every step: the outside is not remembered, so the only condition 
 immediately contradict the piece. This allows every continuation that real open ends would allow, and possibly a
 few more, so its depths are lower bounds for open-ended pieces.
 
-| width | viable pieces | never finish | deepest (census-style) |
-|---|---|---|---|
-| 2 | 16 | 0 | 0 |
-| 3 | 58 | 0 | 2 |
-| 4 | 219 | 0 | 2 |
-| 5 | 825 | 0 | 3 |
-| 6 | 3,073 | 0 | 4 |
-| 7 | 11,481 | 0 | 4 |
-| 8 | 42,863 | 0 | 5 |
-| 9 | 159,819 | 0 | 5 |
-| 10 | 596,038 | 0 | 5 |
-| 11 | 2,222,698 | 0 | 5 |
-| 12 | 8,287,179 | 0 | 6 |
-| 13 | 30,899,404 | 0 | 6 |
+| width | viable pieces | never finish | deepest (census-style) | pieces at that depth |
+|---|---|---|---|---|
+| 2 | 16 | 0 | 0 | 12 |
+| 3 | 58 | 0 | 2 | 3 |
+| 4 | 219 | 0 | 2 | 21 |
+| 5 | 825 | 0 | 3 | 23 |
+| 6 | 3,073 | 0 | 4 | 2 |
+| 7 | 11,481 | 0 | 4 | 53 |
+| 8 | 42,863 | 0 | 5 | 2 |
+| 9 | 159,819 | 0 | 5 | 22 |
+| 10 | 596,038 | 0 | 5 | 171 |
+| 11 | 2,222,698 | 0 | 5 | 1,105 |
+| 12 | 8,287,179 | 0 | 6 | 2 |
+| 13 | 30,899,404 | 0 | 6 | 14 |
+| 14 | 115,209,245 | 0 | 6 | 128 |
+| 15 | 429,548,728 | 0 | 6 | 859 |
 
 Every viable open piece finishes, about two rows sooner than walled pieces of the same width. Open pieces are
 slower to compute than walled ones (width 13 took 165 s on 2 cores), because the first and last columns can only be
-checked loosely.
+checked loosely. On an 11-core laptop, width 14 took 7 minutes and width 15 took 42.
+
+## Comparing the three counts
+
+Viable pieces for each kind of edge (for cylinders, width means circumference):
+
+| width | walled | cylinder | open | cylinder / walled | open / walled |
+|---|---|---|---|---|---|
+| 3 | 46 | 57 | 58 | 1.239 | 1.261 |
+| 4 | 181 | 163 | 219 | 0.901 | 1.210 |
+| 5 | 675 | 693 | 825 | 1.027 | 1.222 |
+| 6 | 2,572 | 2,729 | 3,073 | 1.061 | 1.195 |
+| 7 | 9,637 | 9,544 | 11,481 | 0.990 | 1.191 |
+| 8 | 35,825 | 36,787 | 42,863 | 1.027 | 1.196 |
+| 9 | 134,084 | 139,206 | 159,819 | 1.038 | 1.192 |
+| 10 | 500,776 | 512,661 | 596,038 | 1.024 | 1.190 |
+| 11 | 1,865,699 | 1,926,873 | 2,222,698 | 1.033 | 1.191 |
+| 12 | 6,961,710 | 7,207,693 | 8,287,179 | 1.035 | 1.190 |
+| 13 | 25,964,833 | 26,819,835 | 30,899,404 | 1.033 | 1.190 |
+| 14 | 96,796,585 | 100,191,431 | 115,209,245 | 1.035 | 1.190 |
+| 15 | 360,958,474 | 373,822,587 | 429,548,728 | 1.036 | 1.190 |
+| 16 | 1,345,887,610 | 1,393,417,843 | - | 1.035 | - |
+
+From width 6 on, open pieces outnumber walled ones by less than 20%, and the ratio settles at about 1.19. Cylinders
+settle at about 1.035 times the walled count.
+
+Open is always the largest, because dead walls and wrapping around are each one of the choices that the free outside
+cells allow: every viable walled piece and every viable cylinder state is also a viable open piece.
+
+The ratios stay fixed because all three counts grow by the same factor, about 3.73 per extra column. This suggests
+that the edge rule matters only near the ends of a typical piece: a few columns in, the cells no longer depend on
+what the edge was, so changing the edge rule multiplies the count by a constant instead of changing its growth rate.
+
+This is a statement about typical pieces, not all of them. Rare long-range effects do not show up in the counts. The
+skew crystal, for example, accounts for only 18 of the 139,206 viable states at circumference 9.
 
 ## Build and run
 
