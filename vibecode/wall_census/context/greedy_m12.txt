@@ -1,0 +1,138 @@
+ windows not yet cut: 8279123 (100.0000%)
+  pick  1: cuts 35.279% of the remaining.  columns (seed, seed, rows below): .. .. .. .. .. ..
+ windows not yet cut: 5358347 (64.7212%)
+  pick  2: cuts 39.016% of the remaining.  columns (seed, seed, rows below): .o o. .. .. .. ..
+ windows not yet cut: 3267709 (39.4693%)
+  pick  3: cuts 42.288% of the remaining.  columns (seed, seed, rows below): oo o. .. oo .o ..
+ windows not yet cut: 1885844 (22.7783%)
+  pick  4: cuts 45.955% of the remaining.  columns (seed, seed, rows below): .. o. .o .. oo ..
+ windows not yet cut: 1019201 (12.3105%)
+  pick  5: cuts 41.078% of the remaining.  columns (seed, seed, rows below): o. o. .. oo .. ..
+ windows not yet cut: 600533 (7.2536%)
+  pick  6: cuts 36.455% of the remaining.  columns (seed, seed, rows below): o. .. oo .. .. ..
+ windows not yet cut: 381607 (4.6093%)
+  pick  7: cuts 39.277% of the remaining.  columns (seed, seed, rows below): .o oo .. oo .o ..
+ windows not yet cut: 231722 (2.7989%)
+  pick  8: cuts 33.589% of the remaining.  columns (seed, seed, rows below): oo .o .. oo o. ..
+ windows not yet cut: 153889 (1.8588%)
+  pick  9: cuts 26.841% of the remaining.  columns (seed, seed, rows below): o. .o .. .. .. ..
+ windows not yet cut: 112584 (1.3599%)
+  pick 10: cuts 27.308% of the remaining.  columns (seed, seed, rows below): .. o. oo .. oo ..
+ windows not yet cut: 81839 (0.9885%)
+  pick 11: cuts 20.483% of the remaining.  columns (seed, seed, rows below): .. oo .. .. .. ..
+ windows not yet cut: 65076 (0.7860%)
+  pick 12: cuts 18.993% of the remaining.  columns (seed, seed, rows below): oo .. .. .. .. ..
+ windows not yet cut: 52716 (0.6367%)
+  pick 13: cuts 19.372% of the remaining.  columns (seed, seed, rows below): .o .o .. oo .. ..
+ windows not yet cut: 42504 (0.5134%)
+  pick 14: cuts 14.337% of the remaining.  columns (seed, seed, rows below): o. oo .. oo .o ..
+ windows not yet cut: 36410 (0.4398%)
+  pick 15: cuts 14.397% of the remaining.  columns (seed, seed, rows below): .. .o oo .. oo ..
+ windows not yet cut: 31168 (0.3765%)
+  pick 16: cuts 13.774% of the remaining.  columns (seed, seed, rows below): .. .. .o .o .. ..
+ windows not yet cut: 26875 (0.3246%)
+  pick 17: cuts 13.020% of the remaining.  columns (seed, seed, rows below): .o .. .o oo o. .o
+ windows not yet cut: 23376 (0.2823%)
+  pick 18: cuts 14.357% of the remaining.  columns (seed, seed, rows below): o. .. .o .o .o ..
+ windows not yet cut: 20020 (0.2418%)
+  pick 19: cuts 15.929% of the remaining.  columns (seed, seed, rows below): o. .. o. oo .o o.
+ windows not yet cut: 16831 (0.2033%)
+  pick 20: cuts 15.157% of the remaining.  columns (seed, seed, rows below): .o .. o. o. o. ..
+ windows not yet cut: 14280 (0.1725%)
+  pick 21: cuts 14.587% of the remaining.  columns (seed, seed, rows below): .. .o o. .. .. ..
+ windows not yet cut: 12197 (0.1473%)
+  pick 22: cuts 15.446% of the remaining.  columns (seed, seed, rows below): o. .. .o o. .o o.
+ windows not yet cut: 10313 (0.1246%)
+  pick 23: cuts 14.933% of the remaining.  columns (seed, seed, rows below): .. oo o. .. .. ..
+ windows not yet cut: 8773 (0.1060%)
+  pick 24: cuts 13.576% of the remaining.  columns (seed, seed, rows below): .o .. .o o. o. .o
+ windows not yet cut: 7582 (0.0916%)
+  pick 25: cuts 12.477% of the remaining.  columns (seed, seed, rows below): oo o. .. .o .o ..
+ windows not yet cut: 6636 (0.0802%)
+  pick 26: cuts 12.643% of the remaining.  columns (seed, seed, rows below): .. .o .o .. oo ..
+ windows not yet cut: 5797 (0.0700%)
+  pick 27: cuts 13.093% of the remaining.  columns (seed, seed, rows below): .o .. o. .o o. .o
+ windows not yet cut: 5038 (0.0609%)
+  pick 28: cuts 12.565% of the remaining.  columns (seed, seed, rows below): oo .o .. .. .o .o
+ windows not yet cut: 4405 (0.0532%)
+  pick 29: cuts 13.167% of the remaining.  columns (seed, seed, rows below): .. .o oo .. .. ..
+ windows not yet cut: 3825 (0.0462%)
+  pick 30: cuts 14.222% of the remaining.  columns (seed, seed, rows below): .o .. .. .. .. ..
+ windows not yet cut: 3281 (0.0396%)
+  pick 31: cuts 14.112% of the remaining.  columns (seed, seed, rows below): .. oo .o .. .. ..
+ windows not yet cut: 2818 (0.0340%)
+  pick 32: cuts 14.336% of the remaining.  columns (seed, seed, rows below): oo .. o. .o .o ..
+ windows not yet cut: 2414 (0.0292%)
+  pick 33: cuts 11.889% of the remaining.  columns (seed, seed, rows below): .. .o .. oo .o ..
+ windows not yet cut: 2127 (0.0257%)
+  pick 34: cuts 10.860% of the remaining.  columns (seed, seed, rows below): oo .o .. o. o. ..
+ windows not yet cut: 1896 (0.0229%)
+  pick 35: cuts 11.551% of the remaining.  columns (seed, seed, rows below): o. .. o. oo .. ..
+ windows not yet cut: 1677 (0.0203%)
+  pick 36: cuts 10.733% of the remaining.  columns (seed, seed, rows below): .o o. .. o. .o ..
+ windows not yet cut: 1497 (0.0181%)
+  pick 37: cuts 11.490% of the remaining.  columns (seed, seed, rows below): .. .o o. .. oo ..
+ windows not yet cut: 1325 (0.0160%)
+  pick 38: cuts 12.906% of the remaining.  columns (seed, seed, rows below): .. oo .o .. oo ..
+ windows not yet cut: 1154 (0.0139%)
+  pick 39: cuts 12.825% of the remaining.  columns (seed, seed, rows below): .. o. o. o. o. oo
+ windows not yet cut: 1006 (0.0122%)
+  pick 40: cuts 10.835% of the remaining.  columns (seed, seed, rows below): .. oo o. .. oo ..
+ windows not yet cut: 897 (0.0108%)
+  pick 41: cuts 11.037% of the remaining.  columns (seed, seed, rows below): oo o. .. .. o. o.
+ windows not yet cut: 798 (0.0096%)
+  pick 42: cuts 10.276% of the remaining.  columns (seed, seed, rows below): .. .o .o .. o. o.
+ windows not yet cut: 716 (0.0086%)
+  pick 43: cuts 11.173% of the remaining.  columns (seed, seed, rows below): .. o. o. .. oo ..
+ windows not yet cut: 636 (0.0077%)
+  pick 44: cuts 12.421% of the remaining.  columns (seed, seed, rows below): .. o. .o .. oo o.
+ windows not yet cut: 557 (0.0067%)
+  pick 45: cuts 12.029% of the remaining.  columns (seed, seed, rows below): o. .. .. .. .. ..
+ windows not yet cut: 490 (0.0059%)
+  pick 46: cuts 13.061% of the remaining.  columns (seed, seed, rows below): o. .. .o oo .. ..
+ windows not yet cut: 426 (0.0051%)
+  pick 47: cuts 11.502% of the remaining.  columns (seed, seed, rows below): .o .. .o oo .. ..
+ windows not yet cut: 377 (0.0046%)
+  pick 48: cuts 12.467% of the remaining.  columns (seed, seed, rows below): oo .. .o .o .o ..
+ windows not yet cut: 330 (0.0040%)
+  pick 49: cuts 13.636% of the remaining.  columns (seed, seed, rows below): .. .o .o o. o. ..
+ windows not yet cut: 285 (0.0034%)
+  pick 50: cuts 13.333% of the remaining.  columns (seed, seed, rows below): o. .. o. .o .o ..
+ windows not yet cut: 247 (0.0030%)
+  pick 51: cuts 13.765% of the remaining.  columns (seed, seed, rows below): .. oo .o o. o. o.
+ windows not yet cut: 213 (0.0026%)
+  pick 52: cuts 14.554% of the remaining.  columns (seed, seed, rows below): o. o. .. .. .. ..
+ windows not yet cut: 182 (0.0022%)
+  pick 53: cuts 15.934% of the remaining.  columns (seed, seed, rows below): oo o. .. oo .. ..
+ windows not yet cut: 153 (0.0018%)
+  pick 54: cuts 18.301% of the remaining.  columns (seed, seed, rows below): .. o. .o o. .. ..
+ windows not yet cut: 125 (0.0015%)
+  pick 55: cuts 16.800% of the remaining.  columns (seed, seed, rows below): .. o. .. o. o. oo
+ windows not yet cut: 104 (0.0013%)
+  pick 56: cuts 15.385% of the remaining.  columns (seed, seed, rows below): .o .. o. .o .o ..
+ windows not yet cut: 88 (0.0011%)
+  pick 57: cuts 17.045% of the remaining.  columns (seed, seed, rows below): .. o. o. .. .o .o
+ windows not yet cut: 73 (0.0009%)
+  pick 58: cuts 20.548% of the remaining.  columns (seed, seed, rows below): .. oo .. o. o. ..
+ windows not yet cut: 58 (0.0007%)
+  pick 59: cuts 22.414% of the remaining.  columns (seed, seed, rows below): .o o. o. .. oo ..
+ windows not yet cut: 45 (0.0005%)
+  pick 60: cuts 24.444% of the remaining.  columns (seed, seed, rows below): .. .o o. .o .. ..
+ windows not yet cut: 34 (0.0004%)
+  pick 61: cuts 26.471% of the remaining.  columns (seed, seed, rows below): o. .. .o o. o. ..
+ windows not yet cut: 25 (0.0003%)
+  pick 62: cuts 32.000% of the remaining.  columns (seed, seed, rows below): o. .o o. .o .o o.
+ windows not yet cut: 17 (0.0002%)
+  pick 63: cuts 35.294% of the remaining.  columns (seed, seed, rows below): .. .. .o o. .. ..
+ windows not yet cut: 11 (0.0001%)
+  pick 64: cuts 36.364% of the remaining.  columns (seed, seed, rows below): .. .. o. .o .. ..
+ windows not yet cut: 7 (0.0001%)
+  pick 65: cuts 28.571% of the remaining.  columns (seed, seed, rows below): o. .. oo o. o. oo
+ windows not yet cut: 5 (0.0001%)
+  pick 66: cuts 40.000% of the remaining.  columns (seed, seed, rows below): .o .. .. oo .. ..
+ windows not yet cut: 3 (0.0000%)
+  pick 67: cuts 66.667% of the remaining.  columns (seed, seed, rows below): .o .. .o o. .o oo
+ windows not yet cut: 1 (0.0000%)
+  pick 68: cuts 100.000% of the remaining.  columns (seed, seed, rows below): .. .. .. o. .. o.
+ windows not yet cut: 0 (0.0000%)
+K=4 m=12 windows 8279123
