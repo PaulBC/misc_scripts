@@ -122,10 +122,11 @@ few more, so its depths are lower bounds for open-ended pieces.
 | 13 | 30,899,404 | 0 | 6 | 14 |
 | 14 | 115,209,245 | 0 | 6 | 128 |
 | 15 | 429,548,728 | 0 | 6 | 859 |
+| 16 | 1,601,553,663 | 0 | 6 | 4,881 |
 
 Every viable open piece finishes, about two rows sooner than walled pieces of the same width. Open pieces are
 slower to compute than walled ones (width 13 took 165 s on 2 cores), because the first and last columns can only be
-checked loosely. On an 11-core laptop, width 14 took 7 minutes and width 15 took 42.
+checked loosely. On an 11-core laptop, width 14 took 7 minutes, width 15 took 42 and width 16 took 2 hours 39 minutes.
 
 ## Comparing the three counts
 
@@ -146,7 +147,7 @@ Viable pieces for each kind of edge (for cylinders, width means circumference):
 | 13 | 25,964,833 | 26,819,835 | 30,899,404 | 1.033 | 1.190 |
 | 14 | 96,796,585 | 100,191,431 | 115,209,245 | 1.035 | 1.190 |
 | 15 | 360,958,474 | 373,822,587 | 429,548,728 | 1.036 | 1.190 |
-| 16 | 1,345,887,610 | 1,393,417,843 | - | 1.035 | - |
+| 16 | 1,345,887,610 | 1,393,417,843 | 1,601,553,663 | 1.035 | 1.190 |
 
 From width 6 on, open pieces outnumber walled ones by less than 20%, and the ratio settles at about 1.19. Cylinders
 settle at about 1.035 times the walled count.
