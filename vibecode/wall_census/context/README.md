@@ -104,6 +104,22 @@ Results so far (exhaustive):
 | 8 | 7 | 10 |
 | 9 | 7 | 10 |
 | 10 | 7 | 10 |
+| 11 | 7 | 11 |
+| 12 | 8 | 10 |
+
+So any piece up to 12 columns wide that can be completed between two of the 20 slices needs at most census depth 11. At width 12 only 9 (window, context) cases reach depth 10, in 6 of the 400 contexts, and each of those contexts uses slice 16, 17 or 19.
+
+### The two ends act almost independently
+
+Write J(s, t) for the number of joinable windows with slice s on the left and t on the right. Slice 1 is dead below the seed. If the two ends did not affect each other, J(s, t) would equal J(s, 1) × J(1, t) / J(1, 1). At width 12 this holds within 2% for all 400 contexts, and within 1% for 397 of them. At width 11 it is within 3% for all, and within 1% for 389.
+
+| Left, right | Left end alone | Right end alone | Product | Actual (width 12) |
+|---|---|---|---|---|
+| 19, 17 | 20.9% | 20.9% | 4.39% | 4.35% |
+| 17, 17 | 28.4% | 20.9% | 5.95% | 5.90% |
+| 20, 18 | 79.0% | 79.0% | 62.3% | 62.2% |
+
+These are totals. They do not rule out rare windows where the two ends do interact.
 
 ### Build and run
 
@@ -118,7 +134,7 @@ gcc -O3 -march=native -fopenmp ctx.c -o ctx
 - Measured on 2 cores: m = 8 takes 13 s and m = 9 takes 58 s. Each extra column costs about 4.5 times more, so m = 12 is about 1.5 hours on 2 cores.
 - Memory is about 4^m bytes per table (16 MB at m = 12), with a few tables per thread.
 - Without `-fopenmp` it runs single-threaded.
-- Nothing is written until the run finishes.
+- Each context's line is written as soon as that context finishes.
 
 ### Output
 
@@ -128,7 +144,7 @@ gcc -O3 -march=native -fopenmp ctx.c -o ctx
 
 ### Why width 12
 
-Windows of width 12 laid side by side at margin 2 can leave up to 12 columns between neighbouring cuts (2m − 4 − 2 × margin). Width 12 in this test covers every such piece.
+Windows of width m laid side by side, each cut at the given margin or more from its edges, can leave up to 2m − 4 − 2 × margin columns between neighbouring cuts. For windows of width 10 at margin 2 that is 12 columns, so width 12 in this test covers every such piece.
 
 This test does not check that neighbouring cuts can be chosen to join each other. It only bounds the depth once they are placed.
 
