@@ -1,0 +1,20 @@
+#N Off-grid still life from one tile (tile 4 of the grid-only 7x7 set)
+#C Repeats by (7,1) and (-1,7). Every four corners form a tub instead of a block.
+#C Plain 50x50 torus, no shift.
+x = 50, y = 50, rule = B3/S23:T50,50
+o5bobo3bobo4bo5b2o$7bo5bobo3bobo4bo5b2o$14bo5bobo3bobo4bo5b2o$21bo5bob
+o3bobo4bo5b2o$3b2o23bo5bobo3bobo4bo$4bo5b2o23bo5bobo3bobo$o3bobo4bo5b
+2o23bo5bo$5bobo3bobo4bo5b2o23bo$6bo5bobo3bobo4bo5b2o$13bo5bobo3bobo4bo
+5b2o$20bo5bobo3bobo4bo5b2o$2b2o23bo5bobo3bobo4bo$3bo5b2o23bo5bobo3bobo
+$3bobo4bo5b2o23bo5bobo$4bobo3bobo4bo5b2o23bo$5bo5bobo3bobo4bo5b2o$12bo
+5bobo3bobo4bo5b2o$19bo5bobo3bobo4bo5b2o$b2o23bo5bobo3bobo4bo$2bo5b2o
+23bo5bobo3bobo$2bobo4bo5b2o23bo5bobo$3bobo3bobo4bo5b2o23bo$4bo5bobo3bo
+bo4bo5b2o$11bo5bobo3bobo4bo5b2o$18bo5bobo3bobo4bo5b2o$2o23bo5bobo3bobo
+4bo$bo5b2o23bo5bobo3bobo$bobo4bo5b2o23bo5bobo$2bobo3bobo4bo5b2o23bo$3b
+o5bobo3bobo4bo5b2o$10bo5bobo3bobo4bo5b2o$17bo5bobo3bobo4bo5b2o$o23bo5b
+obo3bobo4bo5bo$o5b2o23bo5bobo3bobo$obo4bo5b2o23bo5bobo$bobo3bobo4bo5b
+2o23bo$2bo5bobo3bobo4bo5b2o$9bo5bobo3bobo4bo5b2o$16bo5bobo3bobo4bo5b2o
+$23bo5bobo3bobo4bo5b2o$5b2o23bo5bobo3bobo4bo$bo4bo5b2o23bo5bobo3bo$obo
+3bobo4bo5b2o23bo$bo5bobo3bobo4bo5b2o$8bo5bobo3bobo4bo5b2o$15bo5bobo3bo
+bo4bo5b2o$22bo5bobo3bobo4bo5b2o$4b2o23bo5bobo3bobo4bo$o4bo5b2o23bo5bob
+o3bo$bo3bobo4bo5b2o23bo5bo!
