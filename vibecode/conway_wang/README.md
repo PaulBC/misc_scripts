@@ -4,7 +4,13 @@ Eleven 7 × 7 Life patterns that tile the plane as a still life, but never perio
 
 Sixteen border tiles and four corner pieces turn any rectangle of tiles into a finite still life:
 
-![A 9 × 5 patch with its border](examples/patch_9x5.png)
+![A 9 × 5 patch with its border, drawn as gumballs](examples/gumball_patch.png)
+
+Cells near the middle of an edge show that edge's color: 0 yellow, 1 red, 2 blue, 3 green. Cells in the corners and centers are white, because they don't say which tiles can go together. Here are the 11 tiles, and the Wang tiles they stand for:
+
+![The 11 Life tiles](examples/gumball_tiles.png)
+
+![The 11 Jeandel-Rao Wang tiles, with the same numbers and colors](examples/wang_tiles.png)
 
 ## Background and credits
 
@@ -38,12 +44,13 @@ The off-grid step relies on SAT solvers being correct. Three of them agree, but 
 |---|---|
 | `tiles.py` | The tiles, border tiles and edge colors, as text pictures, plus small helpers. |
 | `make_patch.py` | Makes a random patch with its border, or a catalog of all 31 tiles (`--catalog`), as LifeHistory RLE. Checks each patch before writing it. Instant up to about 12 × 8, slow well beyond that. Standard library only. |
+| `draw_tiles.py` | Draws the gumball and Wang tile pictures. The highlight on each gumball is off-center, so a turned or flipped tile gives itself away. Needs Pillow. |
 | `check_tiles.py` | Checks the claims above. `--part 1` (on the grid) needs only the standard library. Part 2 (off the grid) takes a few minutes and needs python-sat. |
 | `find_tiles.py` | The search. It solves for tiles, looks for misaligned arrangements that stay stable, bans those, and repeats. With the default seed it finds a self-aligning set in about 3 minutes, different from the one in `tiles.py`. Needs python-sat. |
 | `find_border.py` | Designs border tiles for a set of tiles, in seconds. Needs python-sat. |
 | `sat_life.py` | Life's still-life rule as SAT clauses, used by the two search scripts. |
 
-`pip install python-sat` provides the solver. The scripts take `--help`.
+`pip install python-sat` provides the solver, and `pip install pillow` the drawing library. The scripts take `--help`.
 
 The set in `tiles.py` came from an earlier, rougher version of `find_tiles.py`.
 
@@ -52,7 +59,10 @@ The set in `tiles.py` came from an earlier, rougher version of `find_tiles.py`.
 | File | What it is |
 |---|---|
 | `examples/tiles.rle` | All 31 tiles, spaced apart ([picture](examples/tiles.png)). A catalog, not a stable pattern. |
-| `examples/patch_9x5.rle`, `examples/patch_12x8.rle` | Finite still lifes, with the tiles checkered and the border in a third color. |
+| `examples/patch_9x5.rle`, `examples/patch_12x8.rle` | Finite still lifes, with the tiles checkered and the border in a third color ([picture](examples/patch_9x5.png) of the first, as Golly shows it). |
+| `examples/gumball_patch.png`, `examples/wang_patch.png` | The 9 × 5 patch as gumballs, and the same arrangement as [Wang tiles](examples/wang_patch.png). |
+| `examples/gumball_tiles.png`, `examples/wang_tiles.png` | The 11 tiles, both ways. |
+| `examples/gumball_border.png` | The [border tiles and corner pieces](examples/gumball_border.png). |
 | `examples/grid_only_tiles.rle`, `examples/grid_only_patch_9x5.rle` | The same for the first 7 × 7 set (below). |
 | `examples/grid_only_tile4_tubs.rle` | Tile 4 of the first set, repeated off the grid. |
 
