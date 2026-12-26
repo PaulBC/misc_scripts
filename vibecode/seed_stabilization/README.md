@@ -1,16 +1,55 @@
 # Stabilizing two-row seeds of still lifes
 
-Two experiments on one question about Conway's Game of Life. Take two consecutive rows of a still life. Can they always be stabilized from below within a bounded number of rows?
+Experiments on one question about Conway's Game of Life. Take two consecutive rows of a still life. Can they always be stabilized from below, and how many rows does it take?
 
-- [`six_rows/`](six_rows/README.md): **a simple set of seeds that always stabilize in 6 rows, at any length.** Avoiding 336 small windows is enough. Checked for all lengths.
-- [`homes/`](homes/README.md): **slices where the past can be forgotten.** With 141 of them and crystals left out, no seed of up to 24 columns gets stuck. Not known for longer seeds.
+| Folder | What it has |
+|---|---|
+| [`six_rows/`](six_rows/README.md) | **A simple set of seeds that always stabilize in 6 rows, at any length.** Avoiding 336 small windows is enough. Checked for all lengths. |
+| [`homes/`](homes/README.md) | **Slices where the past can be forgotten.** With 141 of them and crystals left out, no seed of up to 24 columns gets stuck. Not known for longer seeds. |
+| [`finish_dfa/`](finish_dfa/README.md) | **The exact automaton for "4 rows are enough".** It has 21,367,148 states, and it decides seeds of any length. |
+| [`hard_seeds/`](hard_seeds/README.md) | **What makes a seed need many rows.** Fair samples of hard seeds, a tool that shows what a seed forces, and counterexamples to two simple conjectures. |
+| [`resets/`](resets/README.md) | **When a seed can be split in two.** Random seeds forget what was to the left within about 22 columns. |
 
-## Terms used in both
+## What we know so far
+
+**Proved by complete computer checks, for every length**
+
+- Any seed that avoids one of the window lists in `six_rows/` stabilizes in 6 rows.
+- The automata in `finish_dfa/` decide exactly which seeds stabilize in 1, 2, 3 or 4 rows.
+- A seed can be split at any reset: it can be finished if and only if both parts can. The parts overlap in the reset.
+
+**Proved for short seeds only**
+
+- The shortest seeds that need more than 6 rows are 16 columns wide. There are 410 shortest ones up to 20 columns, counting mirror images once and leaving out those with no still life above.
+- Up to 23 columns, a seed that needs more than 6 rows always forces a live cell in row 3.
+
+**Seen in samples**
+
+- **Forcing is the main cause of depth.** All 71 seeds in a fair sample that need 7 rows force a live cell in row 4 or 5.
+- **The deeper you go, the more it is crystals.** A crystal run of 8 or more columns is in 5% of the shortest pieces that need more than 4 rows, 26% for 5 rows and 87% for 6 rows.
+- **Hard seeds are rare.** About 1 random 40-column seed in 85 needs more than 4 rows, 1 in 24,000 more than 5, and 1 in 4 million more than 6.
+
+**Counterexamples**
+
+- *"A seed that needs k rows forces a live cell in row k - 4 or lower."* False: a 39-column seed needs 7 rows and forces nothing, and a 64-column seed needs 8 and forces nothing. In most of the known cases, settling a single cell forces live cells deep down whichever way it is settled.
+- *"Some list of short windows describes the hard seeds."* It doesn't look that way. New shortest hard pieces kept turning up at every width tried, and a crystal can be stretched to any length.
+
+## Next steps
+
+1. **Separate crystals from the rest.** Is there a fixed number of rows that is always enough for a seed with no long crystal run? The 7-row pieces without one are the place to start: can any of them be extended to need more?
+2. **Prove something about crystals alone.** In the cases tried, each S block sends the forcing down one row and Y blocks carry it sideways without loss. A proof that every S-Y crystal can be finished in about as many rows as it has S blocks would settle the case that seems to matter most.
+3. **Test a shrinking lemma.** Can every seed that can be continued be continued so that its live part gets a column narrower within some fixed number of rows? That would bound the depth by a multiple of the width.
+4. **See whether hidden forcing adds up.** One either/or choice hid about 3 rows of depth in the seeds tried. Several in a row might hide more.
+5. **Resets and homes** haven't paid off yet. They may be useful in a proof, because they say how far apart two parts of a seed can affect each other.
+
+## Terms used in all of them
 
 - **Seed:** the two given rows, A above B. Nothing is assumed above A, so row A is not checked. A filling makes row B and everything below it stable.
 - **Rows** are counted below the seed: row 1 is the first new row. "Stabilized in 6 rows" means rows 1 to 6 may have live cells and everything from row 7 down is dead.
 - **Window:** a few adjacent columns of a seed.
 - **Contradiction:** a seed is contradicted within *n* rows if no choice of rows 1 to *n* keeps row B and rows 1 to *n* − 1 stable. Such a seed is in no still life.
+- **Forced:** a cell is forced if it has the same state in every stable continuation of the seed.
+- **Slice:** two neighbouring columns, from row A down to the last row allowed.
 - **Crystal:** a run of the skew pattern below. It forces the rows under it, sometimes for a long way down.
 
 ```
@@ -18,8 +57,16 @@ oo...oo..oo...oo
 ..oo..oo...oo..o
 ```
 
+A crystal is a row of 3 x 3 blocks of two kinds, and repeats every 3 rows. An **S block** moves the pattern one step down, and a **Y block** leaves it at the same level. These are the blocks in their first phase; the other two phases have the same rows in rotation.
+
+```
+S:  ...     Y:  ..o
+    .oo         .o.
+    oo.         oo.
+```
+
 In the text files a column of a seed is often one digit: 0 for both cells dead, 1 for A live, 2 for B live, 3 for both.
 
-The questions and several of the main ideas are Paul Callahan's, including looking for a simple language of seeds that needs a constant number of rows. Claude (Anthropic's AI model) wrote the code, ran the searches and drafted these notes. The results are computer checks, not peer-reviewed proofs.
+The questions and several of the main ideas are Paul Callahan's, including looking for a simple language of seeds that needs a constant number of rows, and that forced live cells are what makes a seed deep. Claude (Anthropic's AI model) wrote the code, ran the searches and drafted these notes. The results are computer checks, not peer-reviewed proofs.
 
 *Made by Claude.*

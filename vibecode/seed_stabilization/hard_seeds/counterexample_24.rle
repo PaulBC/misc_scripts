@@ -1,0 +1,8 @@
+#C Made by Claude
+#C A 24-column seed (marked rows) that needs 7 rows below, though no live cell
+#C is forced below row 2. Yellow: live cells it forces. Other live cells below
+#C are one choice.
+x = 25, y = 11, rule = LifeHistory
+8.2A.2A6.2A$6.A2.A.A4.A.A2.A$C5D2C3DC4D2CDCDC2D$3CD2C5D2CD2C3D2CD2C$
+3.2E2.3E.E3.E.2E3.E$AE4.2E2.E2.2E2.E2.2E2.A$A9.A.2A3.A3.A.2A$2.A8.A3.
+A.2A2.A$.2A9.3A.A3.2A$14.A.A$15.A!
