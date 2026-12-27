@@ -38,7 +38,7 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 
 ## Next steps
 
-1. **Separate crystals from the rest.** Is there a fixed number of rows that is always enough for a seed with no long crystal run? Seven rows is not enough: a 31-column seed without one needs 8. None has been found that needs 9.
+1. **Separate crystals from the rest.** Is there a fixed number of rows that is always enough for a seed with no long crystal run? Eight rows is not enough. A 31-column seed without one needs 8 (`hard_seeds/no_crystal_8_rows.rle`), and a 44-column seed, `00132102210011111310032022001033010130020103`, needs 9. There may be no such number.
 2. **Prove something about crystals alone.** In the cases tried, each S block sends the forcing down one row and Y blocks carry it sideways without loss. A proof that every S-Y crystal can be finished in about as many rows as it has S blocks would settle the case that seems to matter most.
 3. **Test a shrinking lemma.** Can every seed that can be continued be continued so that its live part gets a column narrower within some fixed number of rows? That would bound the depth by a multiple of the width.
 4. **See whether hidden forcing adds up.** One either/or choice hid about 3 rows of depth in the seeds tried. Several in a row might hide more.
