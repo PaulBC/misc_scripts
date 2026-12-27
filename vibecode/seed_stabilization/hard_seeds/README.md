@@ -11,11 +11,11 @@ These are random 40-column seeds with blank sides and no contradiction one row a
 | Seeds drawn | 6 million | 22 million | 286 million |
 | Hard ones | 71,370 | 929 | 71 |
 | Typical width of a piece | 11 | 16 | 18 |
-| Crystal run of 8 or more columns | 5% | 26% | **87%** |
+| Crystal run of 8 or more columns | 6% | 29% | **87%** |
 | Two S blocks side by side | 6% | 40% | **79%** |
 | No live cell forced within 3 rows of the bottom | 19% | 11% | **0%** |
 
-The percentages for 4 rows are from 900 of the seeds. In random windows of the same widths, 1% to 3% have a long crystal run or two S blocks side by side.
+The other percentages for 4 rows are from 900 of the seeds. A crystal counts in any orientation, including upside down. In random windows of the same widths, 1% to 3% have a long crystal run, and about as many have two S blocks side by side.
 
 - **At 4 rows there are many small causes.** 16,990 different pieces turned up, 13,195 of them only once. The 5 commonest explain 25% of the hard seeds, and the 100 commonest 54%.
 - **At 6 rows it is nearly always a crystal.** All 71 force a live cell in row 4 or 5.
@@ -39,6 +39,8 @@ ooo.oo.....oo.oo...oo.oo
 Each side can finish in 4 rows, but not both at once. `either_or.rle` shows both cases.
 
 395 seeds of this kind came up in earlier searches. For 352 of them, one choice was enough to force a live cell within 3 rows of the bottom, and two were enough for 23 more. For the other 20, one choice forced a live cell within 4 rows. These came from searches that favored certain kinds of seed, so the counts are not fair shares.
+
+**Crystals are not the only way to need 8 rows.** The 31-column seed in `no_crystal_8_rows.rle` needs 8, though it has no two S blocks side by side and no crystal run of 8 or more columns, in the seed or in the rows it forces. In a sample of 368 seeds that need more than 7 rows, all 368 had a crystal, so this kind is rare.
 
 **A few windows don't describe the hard seeds.** Banning two S blocks side by side, in every alignment, costs 3% of 20-column seeds and catches 322 of the 410 shortest pieces that need more than 6 rows. The other 88 are still there, and after banning those too, new ones kept turning up at every width from 21 to 25.
 
@@ -79,8 +81,8 @@ The sampling uses the 4-row automaton to pass about 99% of the seeds at once. An
 | `pieces_4.txt` | The 16,990 shortest pieces for 4 rows and how often each came up. Mirror images are counted together. |
 | `shortest_pieces_6.txt` | The 410 shortest pieces of 16 to 20 columns that need more than 6 rows. |
 | `exceptions.txt` | The 36 seeds that need 7 or 8 rows but force much less. |
-| `other_pieces_20.rle` | 70 of the 410 as finite still lifes: the 64 with no long crystal run, and 6 that need 8 rows. |
-| `counterexample_24.rle`, `either_or.rle` | The two counterexamples above. |
+| `other_pieces_20.rle` | 70 of the 410 as finite still lifes: 64 with no long crystal run by an earlier count that missed upside-down crystals, and 6 that need 8 rows. |
+| `counterexample_24.rle`, `either_or.rle`, `no_crystal_8_rows.rle` | The counterexamples above. |
 
 In the RLE files, yellow cells are forced.
 

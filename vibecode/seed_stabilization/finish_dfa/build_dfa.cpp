@@ -1,6 +1,7 @@
 // The smallest automaton that accepts a seed exactly when it can be stabilized in K rows (blank to both sides, empty from row K+1 down).
 //   g++ -std=c++17 -O3 -march=native -fopenmp -DK=4 build_dfa.cpp -o build_dfa4
-//   ./build_dfa4 OUT [LOG2_TABLE]        LOG2_TABLE: 21 is plenty up to K = 3; K = 4 needs 27 (the default)
+//   ./build_dfa4 OUT [LOG2_TABLE] [SLICES N]        LOG2_TABLE: 21 is plenty up to K = 3; K = 4 needs 27 (the default)
+// With SLICES and N, only the first N slices of that list may be used (see ../approx_dfa/choose_slices.cpp).  Then a yes is still right, but a no may not be.
 // Subset construction: a state is the set of slices the seed so far can reach.  Slices that another slice in the set can replace are dropped
 // (simulation), which keeps the sets small.  Then equivalent states are merged.  Sets are told apart by 96-bit fingerprints and, when merging,
 // 64-bit hashes, so two different states could in principle be confused, with negligible probability.
@@ -13,10 +14,14 @@
 #include <cstring>
 #include <omp.h>
 int main(int argc, char **argv) {
-  if (argc < 2) { puts("usage: build_dfa OUT [LOG2_TABLE]"); return 1; }
+  if (argc < 2) { puts("usage: build_dfa OUT [LOG2_TABLE] [SLICES N]"); return 1; }
   auto t0 = chrono::steady_clock::now(); auto sec = [&] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
   const u64 HS = 1ull << (argc > 2 ? atoi(argv[2]) : 27), HM = HS - 1;
-  build_slices(); vector<char> ends = can_end();
+  build_slices();
+  if (argc > 4) { int N = atoi(argv[4]), c; u32 u; double n; vector<vector<char>> in(16, vector<char>(NSL, 0)); in[0][0] = 1; FILE *f = fopen(argv[3], "r"); if (!f) { puts("cannot read the slices"); return 1; } for (int i = 0; i < N && fscanf(f, "%d %u %lf", &c, &u, &n) == 3; i++) in[c][u] = 1; fclose(f);
+    for (int k = 0; k < 16; k++) for (u32 v = 0; v < NSL; v++) usable[k][v] &= in[k][v];
+    for (int t = 0; t < 64; t++) { size_t w = 0; vector<u32> h(NSL + 1, 0); for (u32 v = 0; v < NSL; v++) { if (usable[t & 15][v]) for (u32 j = head[t][v]; j < head[t][v + 1]; j++) { int z = succ[t][j]; if (usable[t >> 2][v % CC * CC + z]) succ[t][w++] = z; } h[v + 1] = w; } succ[t].resize(w); head[t].swap(h); } }
+  vector<char> ends = can_end();
   // keep only slices from which some seed can still come to an end
   vector<vector<char>> fin(16, vector<char>(NSL, 0)); fin[0][0] = 1;
   for (bool ch = true; ch;) { ch = false; for (int t = 0; t < 64; t++) for (u32 u = 0; u < NSL; u++) if (usable[t & 15][u] && !fin[t & 15][u]) for (u32 j = head[t][u]; j < head[t][u + 1]; j++) if (fin[t >> 2][u % CC * CC + succ[t][j]]) { fin[t & 15][u] = 1; ch = true; break; } }

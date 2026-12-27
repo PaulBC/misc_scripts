@@ -7,6 +7,7 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 | [`six_rows/`](six_rows/README.md) | **A simple set of seeds that always stabilize in 6 rows, at any length.** Avoiding 336 small windows is enough. Checked for all lengths. |
 | [`homes/`](homes/README.md) | **Slices where the past can be forgotten.** With 141 of them and crystals left out, no seed of up to 24 columns gets stuck. Not known for longer seeds. |
 | [`finish_dfa/`](finish_dfa/README.md) | **The exact automaton for "4 rows are enough".** It has 21,367,148 states, and it decides seeds of any length. |
+| [`approx_dfa/`](approx_dfa/README.md) | **Automata for 6 and 7 rows that settle nearly every random seed.** One-sided: a yes means it can be done, a no only means "not settled". The best has 791,827 states and accepts 99.99% of random 40-column seeds. |
 | [`hard_seeds/`](hard_seeds/README.md) | **What makes a seed need many rows.** Fair samples of hard seeds, a tool that shows what a seed forces, and counterexamples to two simple conjectures. |
 | [`resets/`](resets/README.md) | **When a seed can be split in two.** Random seeds forget what was to the left within about 22 columns. |
 
@@ -26,7 +27,8 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 **Seen in samples**
 
 - **Forcing is the main cause of depth.** All 71 seeds in a fair sample that need 7 rows force a live cell in row 4 or 5.
-- **The deeper you go, the more it is crystals.** A crystal run of 8 or more columns is in 5% of the shortest pieces that need more than 4 rows, 26% for 5 rows and 87% for 6 rows.
+- **The deeper you go, the more it is crystals.** A crystal run of 8 or more columns is in 6% of the shortest pieces that need more than 4 rows, 29% for 5 rows and 87% for 6 rows.
+- **Almost every random seed can be settled by a fairly small automaton.** The three in `finish_dfa/` and `approx_dfa/` together settle 99.999% of random 40-column seeds and 99.994% of 100-column ones. They have been tested but not verified state by state.
 - **Hard seeds are rare.** About 1 random 40-column seed in 85 needs more than 4 rows, 1 in 24,000 more than 5, and 1 in 4 million more than 6.
 
 **Counterexamples**
@@ -36,7 +38,7 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 
 ## Next steps
 
-1. **Separate crystals from the rest.** Is there a fixed number of rows that is always enough for a seed with no long crystal run? The 7-row pieces without one are the place to start: can any of them be extended to need more?
+1. **Separate crystals from the rest.** Is there a fixed number of rows that is always enough for a seed with no long crystal run? Seven rows is not enough: a 31-column seed without one needs 8. None has been found that needs 9.
 2. **Prove something about crystals alone.** In the cases tried, each S block sends the forcing down one row and Y blocks carry it sideways without loss. A proof that every S-Y crystal can be finished in about as many rows as it has S blocks would settle the case that seems to matter most.
 3. **Test a shrinking lemma.** Can every seed that can be continued be continued so that its live part gets a column narrower within some fixed number of rows? That would bound the depth by a multiple of the width.
 4. **See whether hidden forcing adds up.** One either/or choice hid about 3 rows of depth in the seeds tried. Several in a row might hide more.

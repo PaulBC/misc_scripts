@@ -13,7 +13,7 @@
 
 The dead state is counted. These are the smallest possible sizes, so no other method can give a smaller deterministic automaton. 5 rows hasn't been tried. It probably needs hundreds of millions of states or more.
 
-4 rows are not enough for every seed, so this doesn't settle the main question. It is a complete answer to a smaller one.
+4 rows are not enough for every seed, so this doesn't settle the main question. It is a complete answer to a smaller one. For 6 and 7 rows, see the approximate automata in [`../approx_dfa/`](../approx_dfa/README.md).
 
 ## How many seeds is that?
 

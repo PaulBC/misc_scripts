@@ -158,7 +158,7 @@ def fewest_choices(f, target, most=2, seconds=60):
 
 
 def crystal_run(seed, _known={}):
-    """Longest stretch of the seed that is a piece of an S-Y crystal (or its mirror image)."""
+    """Longest stretch of the seed that is a piece of an S-Y crystal, in any orientation."""
     def pieces(n):
         if n not in _known:
             out, words = set(), {((), p) for p in range(3)}
@@ -169,7 +169,9 @@ def crystal_run(seed, _known={}):
                 for r in range(3):
                     d = "".join(str((a == "o") + 2 * (b == "o")) for a, b in zip(rows[r], rows[(r + 1) % 3]))
                     for i in range(3):
-                        out |= {d[i:i + n], d[i:i + n][::-1]}
+                        e = d[i:i + n]
+                        u = e.translate(str.maketrans("12", "21"))        # upside down
+                        out |= {e, e[::-1], u, u[::-1]}
             _known[n] = out
         return _known[n]
     best = 0
