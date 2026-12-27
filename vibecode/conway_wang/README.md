@@ -72,7 +72,12 @@ An earlier set has a single live cell at every corner, so four tiles always meet
 
 Off the grid, its corners can also meet as tubs around a one-cell hole, and then tile 4 alone gives a periodic still life. That is what led to mixing two kinds of corner and searching for tiles that align themselves.
 
+## Tiles that reject turning and flipping
+
+The tiles above must all face the same way. [`orientation_8x8/`](orientation_8x8/README.md) has an 8 × 8 set for the grid in which any tile turned or flipped relative to a neighbor is unstable, so that rule isn't needed. It has its own border tiles, checker and examples.
+
 ## Open questions
 
+- Is there a set that does both: aligns itself off the grid, and rejects turned and flipped tiles?
 - Is there a self-aligning set smaller than 7 × 7? With single-cell corners, and sides of the same color identical two cells deep, there are no 6 × 6 or 5 × 5 tiles even on the grid. Looser rules haven't been tried.
 - Can the off-grid step be turned into a machine-checked proof?
