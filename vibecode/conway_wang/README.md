@@ -76,6 +76,10 @@ Off the grid, its corners can also meet as tubs around a one-cell hole, and then
 
 The tiles above must all face the same way. [`orientation_8x8/`](orientation_8x8/README.md) has an 8 × 8 set for the grid in which any tile turned or flipped relative to a neighbor is unstable, so that rule isn't needed. It has its own border tiles, checker and examples.
 
+## Physical tiles
+
+[`physical_tiles/`](physical_tiles/README.md) has the 11 tiles as STL files and heightmaps for 3D printing, with a round button for each live cell, and the script that makes them.
+
 ## Open questions
 
 - Is there a set that does both: aligns itself off the grid, and rejects turned and flipped tiles?
