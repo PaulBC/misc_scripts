@@ -7,7 +7,7 @@ This program looks for seeds that need 8 or more rows and have no crystal. [Next
 - the whole `seed_stabilization` folder
 - `g++` with OpenMP, and `xz`
 - a bit over 2 GB of free memory
-- Python with python-sat (`pip install python-sat`), only to look at the results
+- Python with python-sat (`pip install python-sat`), only to look at the results or draw them
 
 ## Start it
 
@@ -49,6 +49,15 @@ python combine.py results/*.txt
 ```
 
 This checks each find with a separate solver and writes `finds.txt`. Most finds have a **hidden crystal**: the seed has none, but the rows it forces do. The interesting ones are listed at the end under "Crystal-free, deepest first".
+
+To see one as a pattern, give `draw.py` the part in brackets from its "found" line. It prints RLE for Golly or LifeViewer:
+
+```
+python draw.py 330203101032113020210201
+python draw.py --crystal-free > crystal_free.rle      all the crystal-free ones, after combine.py
+```
+
+Red and white are the seed, yellow are the live cells it forces, and green are the other live cells, which are one choice.
 
 ## Share them
 
