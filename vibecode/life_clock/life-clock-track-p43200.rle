@@ -1,0 +1,25 @@
+#N Twelve-hour clock, period 43200
+#C One glider laps a 900-generation track (15 minutes at 1 gen/s).
+#C Counters: quadri-Snark (quarters), then quadri-Snark x tremi-Snark (hours).
+#C Shown at 12:00. Components: Scorbie Splitter (praosylen, D. Lee), Snark (M. Playle),
+#C quadri-Snark and tremi-Snark (T. Jacobi). Patterns from conwaylife.com.
+x = 125, y = 161, rule = B3/S23
+31b2o31b2o2bo$31bo31bob4o$29bobo31bo$29b2o30b2ob7o$59bo2bobo6bo$59b2o
+3bob2o2b2o$63b2ob2o7b2o$76bo$74bo$74b5o$64bo13bo$63bobo6b4o$63bobo6bo
+2bo$64bo$4b2o73b2o$5bo68b2obo2bo$3bo19b2o45bo3b2ob2o$3b2o18bo45bobo$b
+2o3bo4b2o8bobo46bo$o2b4o3bo2bo7b2o33bo$2obo7b2o43bobo$bobob2o49b2o5b
+2o$bobob2o57bo$2obo57b3o$3bo57bo$3bobo$4b2o2$13b2o$14bo$11b3o20bo$11b
+o22b3o$37bo$36b2o32bo$70b3o$73bo$72b2o2$47b2ob2o$47b2obo2bo$52b2o$39b
+2o52b2o$39b2o4bo2bo44bobo$45b4o46bo$51bo43b2o$47b5o$47bo$49bo40b2o$
+36b2ob2o7b2o40bobo$32b2o3bob2o2b2o47bo$32bo2bobo6bo47b2o$34b2ob7o$36b
+o$36bob4o$37b2o2bo2$81b2o$81b2o$73b2o$74bo$71b3o$71bo$39bo$39b3o30bo$
+42bo28bobo$41b2o28bobo$69b3ob2o$68bo$30b2ob2o34b3ob2o$30b2obo37bob2o$
+33bo$33b3o7b3o35b2o$31b2o3bo6bo2bo34b2o7b2o$30bo2b4o6b2obo43bo$30b2ob
+o11bo3b2o37bobo$31bo2b3o12bobo36b2o$31bo5bo13bo$32b5o14b2o$34bo$68b2o
+$68b2o5$84bo$83bobo$83bobo$84bo$85b3o$87bo$67bo$67b3o$70bo$69bobo$69b
+obo$70bo5$85b2o$85b2o$120bo$102b2o14b5o$103bo13bo5bo$65b2o36bobo12b3o
+2bo$64bobo37b2o15bob2o$64bo53b4o2bo$63b2o7b2o39b2o3bo3b2o$72b2o39b2o
+4b3o$121bo$80b2obo37bob2o$80b2ob3o34b2ob2o$86bo$80b2ob3o$81bobo28b2o$
+81bobo28bo$82bo30b3o$115bo$83bo$81b3o$80bo$80b2o$72b2o$72b2o6$61b2o$
+62bo$62bobo$63b2o3$58b2o$59bo$59bobo$60b2o5$81b2o$81bo$82b3o$84bo9$
+81b2o$81bobo$83bo$83b2o!

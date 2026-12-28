@@ -1,0 +1,23 @@
+#N Smallest twelve-hour clock, period 43200
+#C One generation per second. Shown at 12:00.
+#C The period-60 gun is the second hand. It drives dividers 3,4,5 (minutes) and 4,3 (hours).
+#C Components: p60 gun (Caleb R. Hilton); tremi-Snark, quadri-Snark (Tanner Jacobi);
+#C stable 5x pulse divider (LifeWiki, Quinti-Snark page). Patterns from conwaylife.com.
+x = 92, y = 61, rule = B3/S23
+16b2o$16bo$17bo$4bo11b2o$4b3o11b2o$7bo8b2o2bo$6b2o9bobo$b2o7bo4bobob
+2o$2bo6bobo3b2o$2bobo4bo2bo32b2o$3b2o5b2o11bo22bo$21b3o4bob2o12bo5b2o
+$20bo6b2o3bo11b2o5bo15b2o2bo$b2o17b2o6bo4bo17bob2o11bob4o$2bo26b2ob2o
+10b2o2b2obo2bo11bo$bo27bo2bo11b2o3bob2o11b2ob7o$b2o25bo2bo17bo12bo2bo
+bo6bo$4b2o22bo2bo16b2o12b2o3bob2o2b2o$b2ob2o22b2o25b2o9b2ob2o$obo10b
+2o40bobo$o3b4o4bobo42bo$b3o3bo5bo43bob2o$4bo25b2o15b2o5b2obobo8b2o$3b
+2o25bo16b2o5b2obobo8b2o8b2o$31b3o23bob2o17bo$33bo4b2o14b4o2bo15bobo$
+15b2o20bobo14bo3b2o16b2o$16bo20bo18b2o$13b3o20b2o19bo$13bo41bo$55b2o
+3$12b2o52b2o$13bo53bo$13bobo48b3o$14b2o8bo18bo20bo21bo$24b3o16b3o23b
+2o14bob2o$27bo18bo23bo5b3o10bo$26b2o17b2o23bob2obo3bo5bo2bobo$71bo8bo
+6bo2bo$77bo3bo6b2o$76bobo2bo$73bo3bo3bo$56b2ob2o13bo5bo$56b2obo2bo6b
+2o4bo3bo$36b2o23b2o6b2o5b3o$36bobo7bo$38bo6bobo6bo2bo$28b2o8b2o5bobo
+6b4o$28b2o16bo13bo24bo4b2o$56b5o23bob3o2bo$56bo22bo3bo3bob2o$58bo17b
+3obo2bobo3bo$26b2ob2o14b2ob2o7b2o13b2obobo3bobo3bo3bo$22b2o3bob2o2b2o
+6b2o3bob2o2b2o18bob2o3bobobobob5o$22bo2bobo6bo6bo2bobo6bo23bo3bobob2o
+$24b2ob7o9b2ob7o20b2ob2obobobo4b2o$26bo18bo27bo3bob2o2bo5bo$26bob4o
+13bob4o20bobo3bo5b2o3bo$27b2o2bo14b2o2bo20b2o3b2o10b2o!

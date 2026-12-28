@@ -1,0 +1,28 @@
+#N Compact twelve-hour clock, period 43200
+#C One generation per second. Generation 0 is 11:55:12, when only the gun is active.
+#C The period-60 gun is the second hand. It drives dividers 3,4,5 (minutes) and 4,3 (hours).
+#C Components: p60 gun (Caleb R. Hilton); tremi-Snark, quadri-Snark (Tanner Jacobi);
+#C stable 5x pulse divider (LifeWiki, Quinti-Snark page). Patterns from conwaylife.com.
+#C
+#C TIME BY GENERATION: generation = seconds since 12:00:00, plus 288 (mod 43200).
+#C On the hour: 12=288  1=3888  2=7488  3=11088  4=14688  5=18288
+#C 6=21888  7=25488  8=29088  9=32688  10=36288  11=39888
+#C Add 60 for each minute and 1 for each second.
+x = 90, y = 70, rule = B3/S23
+27bo2b2o$27b4obo$32bo$25b7ob2o$24bo6bobo2bo$24b2o2b2obo3b2o$19b2o7b2o
+b2o$19bo$21bo$17b5o42b2o2bo$17bo45bob4o$20b4o39bo$20bo2bo4b2o31b2ob7o
+$28b2o29bo2bobo6bo$15b2o42b2o3bob2o2b2o$15bo2bob2o41b2ob2o7b2o$17b2ob
+2o54bo$74bo$74b5o$78bo$72b4o$31b2o33b2o4bo2bo$31bo34b2o$32b3o44b2o$
+34bo39b2obo2bo$74b2ob2o3$4b2o$5bo23b2o$3bo19b2o5bo32b2o$3b2o18bo6bobo
+31bo$b2o3bo14bobo7b2o8bo19b3o$o2b4o14b2o18b3o17bo$2obo40bo$bobob2o5b
+2o29b2o$bobob2o5b2o50b2o$2obo61bo$3bo61bobo$3bobo60b2o$4b2o65bo$70bob
+o$13b2o38b2o15bobo$14bo19b2o17bobo15bo$11b3o3b2o6bo8b3o18bo$11bo6bo5b
+3o7b2obo7b2o8b2o$18bobo3b4o8bobo6b2o31b2o$19b2o7bo6bo2bo39bo$25bo2b2o
+6b2o38bobo$24bobob3o45b2o4bobo$25bo2b2o13b2ob2o34b2obo$22bo5bo10b2o3b
+ob2o2b2o33bo$17b2o4b5o11bo2bobo6bo30b3ob2obo$17b2o5b3o14b2ob7o11b2o
+17bo2bobob2o$25bo17bo17bobo4b2o11b2o$43bob4o12bo6b2o$44b2o2bo11b2o$
+33b3o2b2o40bo$32b5o2bo39bobo$25b3o3bobobob2o40bo2bo$24b5o2bo2bo2bo42b
+2o$20b2obobobobobo3bo3bo$20bob2o2bo2bobobob5o28b2o13b2o$25bo3bobob2o
+34bo13bobo$21b2ob2obobobo4b2o31bob2o12bo$21bo3bob2o2bo5bo28b2obob2o6b
+2o4b2o$19bobo3bo5b2o3bo29bobo10bo$19b2o3b2o10b2o30bob2obob2o3b3o$68bo
+2bob2obo5bo$69b2o!
