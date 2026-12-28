@@ -10,6 +10,8 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 | [`approx_dfa/`](approx_dfa/README.md) | **Automata for 6 and 7 rows that settle nearly every random seed.** One-sided: a yes means it can be done, a no only means "not settled". The best has 791,827 states and accepts 99.99% of random 40-column seeds. |
 | [`hard_seeds/`](hard_seeds/README.md) | **What makes a seed need many rows.** Fair samples of hard seeds, a tool that shows what a seed forces, and counterexamples to two simple conjectures. |
 | [`width_limits/`](width_limits/README.md) | **How wide every seed can be finished.** All seeds of up to 25 columns, in at most 9 rows. |
+| [`forcing/`](forcing/README.md) | **What can keep forcing rows for ever.** Only the S-Y crystals, when whole rows are directly forced. Proved for every repeat length. |
+| [`hunt/`](hunt/README.md) | **A long-running search for hard seeds without crystals.** Anyone can run it, and results can be added together. |
 | [`resets/`](resets/README.md) | **When a seed can be split in two.** Random seeds forget what was to the left within about 22 columns. |
 
 ## What we know so far
@@ -18,6 +20,7 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 
 - Any seed that avoids one of the window lists in `six_rows/` stabilizes in 6 rows.
 - The automata in `finish_dfa/` decide exactly which seeds stabilize in 1, 2, 3 or 4 rows.
+- If a pattern that repeats sideways directly forces 5 whole rows in a row, it is an S-Y crystal, and then it forces every row for ever. See `forcing/`.
 - A seed can be split at any reset: it can be finished if and only if both parts can. The parts overlap in the reset.
 
 **Proved for short seeds only**
@@ -40,7 +43,7 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 
 ## Next steps
 
-1. **Separate crystals from the rest.** Is there a fixed number of rows that is always enough for a seed with no long crystal run? Nine rows is not enough. Seeds without one are known that need 8 rows (31 columns), 9 rows (44 columns) and 10 rows (81 columns); see `hard_seeds/no_crystal_*.rle`. There may be no such number.
+1. **Separate crystals from the rest.** Is there a fixed number of rows that is always enough for a seed with no long crystal run? Nine rows is not enough. Seeds without one are known that need 8 rows (31 columns), 9 rows (44 columns) and 10 rows (81 columns); see `hard_seeds/no_crystal_*.rle`. There may be no such number. [`hunt/`](hunt/README.md) draws such seeds fairly, to see how quickly they get rarer with each extra row. If the drop is steady, there is probably no limit. If they stop turning up, there may be one.
 2. **Prove something about crystals alone.** In the cases tried, each S block sends the forcing down one row and Y blocks carry it sideways without loss. A proof that every S-Y crystal can be finished in about as many rows as it has S blocks would settle the case that seems to matter most.
 3. **Test a shrinking lemma.** Can every seed that can be continued be continued so that its live part gets a column narrower within some fixed number of rows? That would bound the depth by a multiple of the width.
 4. **See whether hidden forcing adds up.** One either/or choice hid about 3 rows of depth in the seeds tried. Several in a row might hide more.

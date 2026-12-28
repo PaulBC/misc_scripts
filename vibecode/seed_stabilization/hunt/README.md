@@ -1,0 +1,46 @@
+# Running the hunt
+
+This program looks for seeds that need 8 or more rows and have no crystal. [Next steps](../README.md#next-steps) in the parent README says why. It is meant to run for hours, on any number of machines.
+
+## What you need
+
+- the whole `seed_stabilization` folder
+- `g++` with OpenMP, and `xz`
+- a bit over 2 GB of free memory
+- Python with python-sat (`pip install python-sat`), only to look at the results
+
+## Start it
+
+```
+./run.sh              60 columns, 1 hour, all cores
+./run.sh 60 12        12 hours
+./run.sh 60 12 6      12 hours on 6 threads
+```
+
+If it says permission denied, use `sh run.sh`.
+
+It takes a few seconds to get ready, then prints a line every minute and each find as it comes. **An hour or more without a find is normal on a slow machine.**
+
+## Stop it
+
+Press Ctrl-C, or let the time run out. Start it again whenever you like. Every start uses new random numbers, so runs never repeat each other and nobody has to coordinate. A crash loses at most the last 5 minutes of the count, and no finds.
+
+## Look at the results
+
+```
+python combine.py results/*.txt
+```
+
+This checks each find with a separate solver and writes `finds.txt`. Most finds have a **hidden crystal**: the seed has none, but the rows it forces do. The interesting ones are listed at the end under "Crystal-free, deepest first".
+
+## Share them
+
+Send the files in `results/`. They are small text files, named with a random code for the machine and the width. To add other people's, put their files in `results/` and run `combine.py` again.
+
+**Please stay with 60 columns**, so that everyone's results can be added together. The narrowest known seeds without a crystal have 31 columns for 8 rows and 44 for 9, so 60 leaves room for both.
+
+## Speed
+
+Two cores of an ordinary server draw about 19,000 seeds a second at 60 columns. In short tests they came across a find every few minutes. About 1 in 10 was free of crystals, going by a single one.
+
+*Made by Claude.*
