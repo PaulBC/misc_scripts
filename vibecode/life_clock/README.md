@@ -4,6 +4,8 @@ A twelve-hour clock made from a single oscillator in Conway's Game of Life. Run 
 
 ![The labeled clock at 11:55:12, with the key to its digits](life-clock-labeled.png)
 
+To see it running without Golly, open [`../life-clock.html`](../life-clock.html), a web page that sets it to the current time and reads the time from the cells.
+
 ## Quick start in Golly
 
 1. Open `life-clock-compact-labeled.rle`.
