@@ -131,7 +131,7 @@ def main():
     ap.add_argument("--out", type=Path, help="folder to write into (default heightmaps/ or stl/)")
     ap.add_argument("--stl", action="store_true", help="write STL files instead of heightmaps")
     ap.add_argument("--tile-mm", type=float, default=28, help="side of a tile (default 28, so cells are 4 mm)")
-    ap.add_argument("--button", type=float, default=0.85, help="button diameter as a fraction of a cell")
+    ap.add_argument("--button", type=float, default=0.95, help="button diameter as a fraction of a cell (default 0.95)")
     ap.add_argument("--base-mm", type=float, default=2.4, help="thickness of the tile under the buttons (default 2.4)")
     ap.add_argument("--relief-mm", type=float, default=0.6, help="height of a button above that (default 0.6)")
     ap.add_argument("--fillet-mm", type=float, default=0.5, help="edge rounding, flat profile only")
@@ -181,8 +181,8 @@ def main():
             else:
                 save(out/("tile_%02d.png" % k), tile_height(tiles[k], stamp), dict(
                     info, Tile=k, Size_mm="%g x %g" % (a.tile_mm, a.tile_mm)), a.bits)
-    print("Cells %.2f mm, buttons %.2f mm across, %.2f mm from the edge of the tile."
-          % (cell, diameter, (cell-diameter)/2))
+    print("Tile %g mm square, %d cells of %.4g mm. Buttons %.4g mm across, %.2g mm from the edge of the tile."
+          % (a.tile_mm, N, cell, diameter, (cell-diameter)/2))
     if a.stl:
         print("Tile %g mm thick, %g mm to the top of a button." % (a.base_mm, total))
     else:

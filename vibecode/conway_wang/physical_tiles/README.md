@@ -9,7 +9,7 @@ The 11 [7 × 7 tiles](../README.md) for 3D printing. Each live cell is a round b
 | Tile | 28 mm square, so 4 mm per cell | `--tile-mm` |
 | Thickness | 2.4 mm | `--base-mm` |
 | Button height | 0.6 mm above that, 3 mm in all | `--relief-mm` |
-| Button diameter | 3.4 mm | `--button 0.85` (fraction of a cell) |
+| Button diameter | 3.8 mm, so 0.2 mm between neighbors | `--button 0.95` (fraction of a cell) |
 | Edge of a button | 0.5 mm fillet | `--fillet-mm`, or `--profile round` for domes |
 
 There are no connectors: the undersides are flat. The tiles are exactly 28 mm, with no clearance between neighbors.
