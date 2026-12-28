@@ -7,11 +7,21 @@ A twelve-hour clock made from a single oscillator in Conway's Game of Life. Run 
 ## Quick start in Golly
 
 1. Open `life-clock-compact-labeled.rle`.
-2. Choose **File > Run Script** and pick `set-life-clock.lua`. Type a time such as `04:12:36`. The box starts out filled with the current time.
+2. Choose **File > Run Script...** and pick `set-life-clock.lua`. Type a time such as `04:12:36`. The box starts out filled with the current time.
 3. In **Preferences > Control**, set the minimum delay to 1000 ms. You only need to do this once.
 4. With the step exponent at 0, press **Slower** once, then start generating.
 
 The delay is added to the time Golly spends computing and drawing, so the clock may slowly fall behind. Run `set-life-clock.lua` again to correct it, or use `run-life-clock.lua` instead of steps 2 to 4. That script sets the clock to the current time and keeps pace with the computer's clock until you press Escape. It needs Golly 3.3 or later.
+
+## Running the scripts
+
+Golly has Lua built in, so there is nothing to install. A script is just a file that you open from Golly, and it can stay in this folder. Open one of the clock patterns first, then use any of these:
+
+- **From the menu:** choose **File > Run Script...** and pick the `.lua` file. After that it is also listed under **File > Run Recent**.
+- **From the file panel:** choose **File > Set Folder...** and pick this folder, then turn on **File > Show Files**. Clicking a pattern opens it, and clicking a script runs it.
+- **With a key:** assign a shortcut to the script in **Preferences > Keyboard**.
+
+To stop a running script, press Escape. `set-life-clock.lua` finishes by itself. `run-life-clock.lua` runs until you stop it.
 
 ## Reading the time
 
