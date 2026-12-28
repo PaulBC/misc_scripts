@@ -1,0 +1,12 @@
+#C Made by Claude
+#C A seed that needs 9 rows below it to stabilize, with no crystal:
+#C no two S blocks side by side, and no crystal run of 8 or more columns,
+#C in the seed or in the rows it forces.
+#C The two marked rows are the seed.  Yellow cells are forced below it.
+x = 45, y = 15, rule = LifeHistory
+16.A10.2A2.A7.2A$15.A.A9.A2.A.A4.3A$8.A.2A4.A7.A4.2A.A3.A4.A$6.3A.A2.
+A8.7A4.2A2.4A.A$2D2CDC3DC2D7C2DC6DCD2CDCD2C4DCDC$3D2C2D2C8DC3D2CD2C4D
+2C4DC2DC3DC$.E6.E.E3.2E3.E.E3.E2.E4.E.E3.2E2.EA$.4A2.A2.3E2.E.E.2E2.
+2E3.2E.2E.2E.E.E$4.A2.2A4.2E2.2E5.E.E.E3.E3.E.E2.E$3.A8.A2.AE3.4E2.2E
+2.2E2.2E2.E.2E$3.2A7.2A3.2A.A2.A.E5.E.2E3.E.A$17.A.A4.2A5.A4.E.E.A$
+32.A.2A.A.A$33.2A2.A$36.2A!
