@@ -21,6 +21,23 @@ If it says permission denied, use `sh run.sh`.
 
 It takes a few seconds to get ready, then prints a line every minute and each find as it comes. **An hour or more without a find is normal on a slow machine.**
 
+## Building it
+
+`run.sh` does this for you. The first time, it unpacks two data files into `build/` and compiles `hunt.cpp`, which takes under a minute. It compiles again only if `hunt.cpp` changes. To use another compiler, name it: `CXX=g++-14 ./run.sh`. It must support OpenMP. The `g++` that comes with a Mac doesn't, but the one from Homebrew's `gcc` does.
+
+By hand, in this folder:
+
+```
+mkdir -p build results
+g++ -std=c++17 -O3 -march=native -fopenmp hunt.cpp -o build/hunt
+xz -dc ../approx_dfa/six_rows.bin.xz > build/six_rows.bin
+xz -dc no_crystal.txt.xz > build/no_crystal.txt
+
+./build/hunt build/six_rows.bin ../width_limits/slices/blank_7.txt build/no_crystal.txt one_row.txt 60 1 results/mine_60.txt
+```
+
+The last three arguments are the width, the hours and the file for the results. `-march=native` makes a program for the machine it is built on, so build it again on each machine rather than copying it.
+
 ## Stop it
 
 Press Ctrl-C, or let the time run out. Start it again whenever you like. Every start uses new random numbers, so runs never repeat each other and nobody has to coordinate. A crash loses at most the last 5 minutes of the count, and no finds.
