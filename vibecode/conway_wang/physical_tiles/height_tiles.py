@@ -2,12 +2,19 @@
 
     python height_tiles.py                         one PNG per tile, into heightmaps/
     python height_tiles.py --stl                   one STL per tile, into stl/
+    python height_tiles.py --snaps                 STLs that snap together, into stl_snaps/ (needs manifold3d)
     python height_tiles.py --profile round         domes instead of flat buttons
     python height_tiles.py --tile-mm 35 --base-mm 3 --relief-mm 1
     python height_tiles.py --patch 9 5 --out .     a whole patch as one heightmap (no border)
 
 STL files are in mm, built from true circles rather than pixels. Each is one closed solid with a flat underside at
 z = 0, right way up as seen from above, with its lower left corner at the origin.
+
+With --snaps the tiles are 3 mm thick with 1 mm buttons, and trimmed by half of --gap-mm on every side, but still
+repeat every --tile-mm. Each side has a snap, which only lets tiles face the same way, and a loose key whose
+position gives the color, so sides that don't match won't close. The underside has the tile number, underlined, in
+the middle and the color of each side next to it, upright when you turn the tile over like a page. If the snaps
+are too tight, try --loosen-mm 0.05. check_snaps.py checks the fit.
 
 Heightmaps are grayscale, 16-bit unless you ask for --bits 8. Black is the underside of the tile and white is the
 top of a button, so white is --base-mm plus --relief-mm high. By default that is 2.4 + 0.6 = 3 mm, and the
@@ -25,7 +32,7 @@ from PIL import Image, PngImagePlugin
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the tiles are in the parent directory
 
 from make_patch import fill  # noqa: E402
-from tiles import N, load  # noqa: E402
+from tiles import COLORS, N, load  # noqa: E402
 
 
 def button(px, cell_mm, diameter, relief, fillet, profile):
@@ -117,10 +124,106 @@ def solid(live, w, h, cell, base, side):
     return np.concatenate(parts + [np.array(walls)])
 
 
+# Snaps and keys. Sizes in mm, from hand-made tiles that work. Positions run left to right or top to bottom.
+SNAP_AT = {"right": 14.0, "left": 14.0, "top": 16.0, "bottom": 16.0}  # center of the snap, on a 28 mm side
+KEY_AT = {"right": (4.0, 8.7, 19.3, 24.0), "top": (4.0, 8.7, 21.3, 24.6)}  # center of the key for colors 0-3
+KEY_AT["left"], KEY_AT["bottom"] = KEY_AT["right"], KEY_AT["top"]
+TAB_DEEP, SOCKET_DEEP = 1.42, 1.39  # past the line where two tiles meet; the ridge is at half the thickness
+OUTER_TABS, OUTER_SOCKET = ((-2.15, -0.75), (0.75, 2.15)), (-0.85, 0.85)  # right and bottom
+INNER_TAB, INNER_SOCKETS = (-0.74, 0.74), ((-2.35, -0.64), (0.64, 2.35))  # left and top
+KEY_TAB, KEY_SOCKET = (-1.4, 1.4), (-1.7, 1.7)
+
+
+def side_parts(side, color):
+    """Tabs and sockets of one side, as (start, end) along it."""
+    at, key = SNAP_AT[side], KEY_AT[side][color]
+    if side in ("right", "bottom"):
+        tabs, sockets, keys = OUTER_TABS, (OUTER_SOCKET,), (KEY_TAB,)
+    else:
+        tabs, sockets, keys = (INNER_TAB,), INNER_SOCKETS, ()
+    tabs = [(at + a, at + b) for a, b in tabs]
+    sockets = [(at + a, at + b) for a, b in sockets]
+    if keys:
+        return tabs, [(key + a, key + b) for a, b in keys], sockets
+    return tabs, [], sockets + [(key + a, key + b) for a, b in (KEY_SOCKET,)]
+
+
+SEGMENTS = dict(zip("0123456789", "abcdef i abged abgcd fgbc afgcd afgedc abc abcdefg abcdfg".split()))
+
+
+def digit_bars(text, x, y, height, stroke):
+    """Seven-segment digits centered on (x, y), as rectangles (x0, y0, x1, y1)."""
+    w, h, t = 0.6*height, height, stroke
+    shape = {"a": (0, h-t, w, h), "g": (0, (h-t)/2, w, (h+t)/2), "d": (0, 0, w, t),
+             "f": (0, h/2-t/2, t, h), "b": (w-t, h/2-t/2, w, h), "e": (0, 0, t, h/2+t/2), "c": (w-t, 0, w, h/2+t/2),
+             "i": (w/2 - 0.75*t, 0, w/2 + 0.75*t, h)}  # a lone stroke prints narrow, so it is wider
+    step = w + 1.3*t
+    left = x - (step*len(text) - 1.3*t)/2
+    return [(left + i*step + a, y - h/2 + b, left + i*step + c, y - h/2 + d)
+            for i, ch in enumerate(text) for a, b, c, d in (shape[k] for k in SEGMENTS[ch])]
+
+
+def underside(number, colors, size):
+    """Rectangles to engrave, as seen from above, so mirrored left to right."""
+    m, far = size/2, size - 5.2
+    bars = digit_bars(str(number), m, m + 0.3, 7, 1.1)
+    half = 2.1 if number < 10 else 4.9
+    bars.append((m - half, m - 5.1, m + half, m - 4.2))
+    for color, (x, y) in zip(colors, ((m, far), (5.2, m), (m, 5.2), (far, m))):  # as seen from below
+        bars += digit_bars(str(color), x, y, 5, 0.9)
+    return [(size - c, b, size - a, d) for a, b, c, d in bars]
+
+
+def snap_solid(live, colors, size, base, gap, loosen, button_side, number=None):
+    """One tile with snaps and keys, as a manifold3d solid."""
+    from manifold3d import CrossSection, Manifold
+    cell, mid, trim = size/N, base/2, gap/2
+    place = {"right": lambda u, v: (size + v, size - u), "left": lambda u, v: (-v, size - u),
+             "top": lambda u, v: (u, size + v), "bottom": lambda u, v: (u, -v)}
+
+    def prism(side, span, profile):  # profile is a convex outline of (distance outward, z)
+        return Manifold.hull_points([(*place[side](u, v), z) for u in span for v, z in profile])
+
+    body = Manifold.cube((size - gap, size - gap, base)).translate((trim, trim, 0))
+    column = Manifold.cube((size - gap, size - gap, base + button_side[-1][1])).translate((trim, trim, 0))
+    ring = CrossSection([[(0, base - 0.5), (button_side[0][0], base - 0.5)] + list(button_side)])
+    one = Manifold.revolve(ring, 64)
+    buttons = [one.translate(((x + 0.5)*cell, (N - y - 0.5)*cell, 0)) for x, y in sorted(live)]
+    out = body + (Manifold.batch_boolean(buttons, _add()) ^ column)
+    deep, hollow = min(TAB_DEEP, mid - 0.08), min(SOCKET_DEEP, mid - 0.11)
+    wedge = [(deep, mid), (0, mid - deep), (0, mid + deep), (-1, mid - deep), (-1, mid + deep)]
+    notch = [(-hollow, mid), (0.11, mid - hollow - 0.11), (0.11, mid + hollow + 0.11)]
+    cuts = []
+    for side, color in zip(("top", "right", "bottom", "left"), colors):
+        tabs, keys, sockets = side_parts(side, color)
+        for a, b in tabs + keys:
+            tab = prism(side, (a + loosen, b - loosen), wedge)
+            for c, d in sockets:  # keep the foot of a tab clear of the socket beside it
+                tab -= prism(side, (c, d), [(-2, -1), (-2, base + 1), (0.12, -1), (0.12, base + 1)])
+            out += tab
+        cuts += [prism(side, span, notch) for span in sockets]
+    if number is not None:
+        cuts += [Manifold.cube((c - a, d - b, 1.4)).translate((a, b, -1))
+                 for a, b, c, d in underside(number, colors, size)]
+    for cut in cuts:
+        out -= cut
+    return out
+
+
+def _add():
+    from manifold3d import OpType
+    return OpType.Add
+
+
+def triangles_of(solid_):
+    mesh = solid_.to_mesh()
+    return np.asarray(mesh.vert_properties)[:, :3][np.asarray(mesh.tri_verts)].astype(float)
+
+
 def save_stl(path, triangles):
     data = np.zeros(len(triangles), dtype=[("normal", "<f4", 3), ("corners", "<f4", (3, 3)), ("extra", "<u2")])
     normal = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
-    data["normal"] = normal/np.linalg.norm(normal, axis=1, keepdims=True)
+    data["normal"] = normal/np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
     data["corners"] = np.round(triangles, 5) + 0.0  # so that shared corners are identical
     with open(path, "wb") as f:
         f.write(b"7x7 Conway Wang tile, mm".ljust(80) + np.uint32(len(data)).tobytes() + data.tobytes())
@@ -130,10 +233,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, help="folder to write into (default heightmaps/ or stl/)")
     ap.add_argument("--stl", action="store_true", help="write STL files instead of heightmaps")
+    ap.add_argument("--snaps", action="store_true", help="write STL files with snaps and color keys")
+    ap.add_argument("--numbers", action=argparse.BooleanOptionalAction, default=True,
+                    help="with --snaps, engrave the tile number and colors underneath, 0.4 mm deep")
+    ap.add_argument("--gap-mm", type=float, default=0.2, help="space between snapped tiles (default 0.2)")
+    ap.add_argument("--loosen-mm", type=float, default=0, help="take this much off each side of every tab")
     ap.add_argument("--tile-mm", type=float, default=28, help="side of a tile (default 28, so cells are 4 mm)")
     ap.add_argument("--button", type=float, default=0.95, help="button diameter as a fraction of a cell (default 0.95)")
-    ap.add_argument("--base-mm", type=float, default=2.4, help="thickness of the tile under the buttons (default 2.4)")
-    ap.add_argument("--relief-mm", type=float, default=0.6, help="height of a button above that (default 0.6)")
+    ap.add_argument("--base-mm", type=float, help="tile thickness under the buttons (default 2.4, or 3 with --snaps)")
+    ap.add_argument("--relief-mm", type=float, help="height of a button above that (default 0.6, or 1 with --snaps)")
     ap.add_argument("--fillet-mm", type=float, default=0.5, help="edge rounding, flat profile only")
     ap.add_argument("--profile", choices=("flat", "round"), default="flat")
     ap.add_argument("--cell-px", type=int, default=100, help="pixels per cell (default 100)")
@@ -141,6 +249,13 @@ def main():
     ap.add_argument("--patch", type=int, nargs=2, metavar=("WIDTH", "HEIGHT"), help="one patch, not separate tiles")
     ap.add_argument("--seed", type=int, default=1)
     a = ap.parse_args()
+    a.stl = a.stl or a.snaps
+    if a.base_mm is None:
+        a.base_mm = 3.0 if a.snaps else 2.4
+    if a.relief_mm is None:
+        a.relief_mm = 1.0 if a.snaps else 0.6
+    if a.snaps and (a.patch or a.tile_mm < 28 or a.base_mm < 2.4 or not 0 <= a.gap_mm <= 0.5):
+        ap.error("--snaps needs single tiles of 28 mm or more, --base-mm 2.4 or more and --gap-mm 0 to 0.5")
     cell = a.tile_mm/N
     diameter = a.button*cell
     if not 0 < a.button <= 1 or a.relief_mm <= 0 or a.base_mm < 0 or a.fillet_mm < 0:
@@ -149,7 +264,7 @@ def main():
         ap.error("a round button can't be taller than its radius, %.2f mm" % (diameter/2))
     if a.stl and (a.base_mm <= 0 or a.button > 0.98):
         ap.error("an STL needs --base-mm above 0 and --button at most 0.98")
-    out = a.out or Path(__file__).resolve().parent/("stl" if a.stl else "heightmaps")
+    out = a.out or Path(__file__).resolve().parent/("stl_snaps" if a.snaps else "stl" if a.stl else "heightmaps")
     fillet = min(a.fillet_mm, a.relief_mm, diameter/2)
     total = a.base_mm + a.relief_mm
     stamp = button(a.cell_px, cell, diameter, a.relief_mm, fillet, a.profile)
@@ -176,13 +291,19 @@ def main():
                 Tiles=" / ".join(" ".join(map(str, r)) for r in rows)), a.bits)
     else:
         for k in sorted(tiles):
-            if a.stl:
+            if a.snaps:
+                made = snap_solid(tiles[k], COLORS[k], a.tile_mm, a.base_mm, a.gap_mm, a.loosen_mm, side,
+                                  k if a.numbers else None)
+                save_stl(out/("tile_%02d_snap.stl" % k), triangles_of(made))
+            elif a.stl:
                 save_stl(out/("tile_%02d.stl" % k), solid(tiles[k], N, N, cell, a.base_mm, side))
             else:
                 save(out/("tile_%02d.png" % k), tile_height(tiles[k], stamp), dict(
                     info, Tile=k, Size_mm="%g x %g" % (a.tile_mm, a.tile_mm)), a.bits)
     print("Tile %g mm square, %d cells of %.4g mm. Buttons %.4g mm across, %.2g mm from the edge of the tile."
-          % (a.tile_mm, N, cell, diameter, (cell-diameter)/2))
+          % (a.tile_mm, N, cell, diameter, round((cell-diameter)/2 - (a.gap_mm/2 if a.snaps else 0), 4)))
+    if a.snaps:
+        print("Trimmed to %g mm square, for a %g mm gap between tiles." % (a.tile_mm - a.gap_mm, a.gap_mm))
     if a.stl:
         print("Tile %g mm thick, %g mm to the top of a button." % (a.base_mm, total))
     else:

@@ -78,7 +78,7 @@ The tiles above must all face the same way. [`orientation_8x8/`](orientation_8x8
 
 ## Physical tiles
 
-[`physical_tiles/`](physical_tiles/README.md) has the 11 tiles as STL files and heightmaps for 3D printing, with a round button for each live cell, and the script that makes them.
+[`physical_tiles/`](physical_tiles/README.md) has the 11 tiles as STL files and heightmaps for 3D printing, with a round button for each live cell, and the script that makes them. One version snaps together, and only when the colors match.
 
 ## Open questions
 
