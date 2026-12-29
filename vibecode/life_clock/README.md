@@ -11,7 +11,7 @@ There are two to start with:
 
 Each also comes without labels, as `...-p86400.rle`. Everything made along the way is kept too, and [described below](#all-the-versions).
 
-To see an earlier version running without Golly, open [`../life-clock.html`](../life-clock.html), a web page that sets the compact clock to the current time and reads the time from the cells.
+To see either one running without Golly, open [`../life-clock.html`](../life-clock.html), a web page that sets it to the current time and reads the time from the cells. The page allows for carries that are still on their way, so its reading is right every second of the day.
 
 ## Quick start in Golly
 
