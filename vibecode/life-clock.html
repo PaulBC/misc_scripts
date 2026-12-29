@@ -38,7 +38,8 @@
   button:disabled { opacity: 0.45; cursor: default; }
   button[aria-pressed="true"], button.go { background: var(--accent); border-color: var(--accent); color: var(--bg); }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  #time { font-size: 2.7rem; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #time { white-space: nowrap; font-size: 2.7rem; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #time small { font-size: 0.5em; }
   #note { color: var(--mut); font-size: 0.88rem; min-height: 2.8em; margin: 2px 0 8px; }
   .key { display: flex; gap: 4px; margin: 2px 0 8px; }
   .key div { font-size: 0.78rem; text-align: center; border: 2px solid transparent; border-radius: 5px; font-variant-numeric: tabular-nums; }
@@ -572,7 +573,8 @@
     $('keys').hidden = !on;
     counters.forEach((c, i) => { const d = digit(c); keyBoxes[i].forEach((b, v) => b.classList.toggle('on', d === v * c.times)); });
     const known = r.h !== null || r.m !== null || r.s !== null;
-    $('time').textContent = !known ? 'No clock' : (r.h === null ? '??' : r.h % 12 || 12) + ':' + two(r.m) + ':' + two(r.s) + (r.half === null ? '' : r.half ? ' PM' : ' AM');
+    $('time').textContent = !known ? 'No clock' : (r.h === null ? '??' : r.h % 12 || 12) + ':' + two(r.m) + ':' + two(r.s) ;
+    if (known && r.half !== null) $('time').append(' ', Object.assign(document.createElement('small'), { textContent: r.half ? 'PM' : 'AM' }));
     let note;
     if (!known) note = 'There is no clock on the board. Now brings one back.';
     else if (r.h === null || r.m === null || r.s === null) note = 'Some of the clock can\u2019t be read right now.';
