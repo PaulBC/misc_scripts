@@ -1,0 +1,6 @@
+#N Divide by 3: tremi-Snark (Tanner Jacobi)
+#C Shown with the glider that is about to arrive.
+x = 22, y = 32, rule = B3/S23
+bo$2bo$3o5$19bo$17b3o$16bo$16b2o7$6b2o$5bobo8bo$5bo9bobo$4b2o9bobo$
+16bo4$13b2ob2o$9b2o2b2obo3b2o$9bo6bobo2bo$10b7ob2o$17bo$12b4obo$12bo
+2b2o!

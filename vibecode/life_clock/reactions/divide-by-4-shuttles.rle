@@ -1,0 +1,15 @@
+#N Divide by 4 from two queen bee shuttles
+#C Two copies of the boat/blinker divide-by-2, one feeding the other.
+#C 16 gliders arrive 120 generations apart; 4 come out.
+#C Each shuttle has a boat or a blinker beside it: two binary digits
+#C (boat = 1, blinker = 0; lower right shuttle is the ones digit).
+#C It counts down 3, 2, 1, 0. The next glider after 0 sends one out
+#C and resets it to 3.
+x = 478, y = 465, rule = B3/S23
+476bo$475bo$475b3o28$446bo$445bo$445b3o28$416bo$415bo$415b3o28$386bo$
+385bo$385b3o28$356bo$355bo$355b3o28$326bo$325bo$325b3o28$296bo$295bo$
+295b3o28$266bo$265bo$265b3o28$236bo$235bo$235b3o28$206bo$205bo$205b3o
+28$176bo$175bo$175b3o28$146bo$145bo$145b3o28$116bo$115bo$115b3o28$86bo
+$85bo$85b3o28$56bo$55bo$55b3o3$7b2o$7b2o4$9b2o5$5b2o3b2o$6b5o$6b2ob2o$
+6b2ob2o$7b3o6$7b2o$7b2o5bo$14bo$14bo2$26bo$25bo$25b3o2$22bo$22bo$22bo
+2$8bo$7bobo$6bob2o$2o3b2ob2o10b2o$2o4bob2o10b2o$7bobo$8bo!

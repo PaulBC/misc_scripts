@@ -1,0 +1,6 @@
+#N Divide by 4: quadri-Snark (Tanner Jacobi)
+#C Shown with the glider that is about to arrive.
+x = 32, y = 23, rule = B3/S23
+bo$2bo13b2o$3o14bo$15bo5b2o$15b2o5bo$22bob2o$15b2o2b2obo2bo$15b2o3bob
+2o$20bo$19b2o$26b2o$26bobo$28bo$28bob2o$18b2o5b2obobo$18b2o5b2obobo$
+28bob2o$9b2o14b4o2bo$8bobo14bo3b2o$8bo18b2o$7b2o19bo$26bo$26b2o!

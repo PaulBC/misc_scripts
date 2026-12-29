@@ -3,19 +3,21 @@
 local g = golly()
 
 if g.getgen() ~= "0" then g.reset() end      -- back to the starting pattern
-local pop = tonumber(g.getpop())
-local labeled = g.getrule():sub(1, 11) == "LifeHistory"
+local labeled = g.getrule():sub(1, 2) ~= "B3"  -- LifeHistory or LifeClock
 local info = g.getinfo()
 
-local rate                                    -- generations per second
-if labeled or pop == 479 or pop == 468 or pop == 482 or pop == 489 then rate = 1
-elseif pop == 725 then rate = 120             -- hours, minutes and seconds clock
-else g.exit("Open one of the Life clock patterns first.") end
+-- The comments in each clock file give its speed and the time it starts at.
+local rate = tonumber(info:match("(%d+) generations per second"))
+if not rate then
+    if info:find("ne generation per second", 1, true) or info:find("1 gen/s", 1, true) then rate = 1
+    else g.exit("Open one of the Life clock patterns first.") end
+end
+if info:find("[Nn]ot set to a") then g.exit("This clock isn't set to a time of day.") end
 
--- time shown at generation 0, in seconds after 12:00:00
-local offset = 0
-if info:find("11:55:12", 1, true) then offset = 42912
-elseif info:find("12:04:12", 1, true) then offset = 252 end
+local offset = 0                              -- time at generation 0, in seconds after 12:00:00
+local h0, m0, s0 = info:match("Generation 0 is (%d+):(%d%d):(%d%d)")
+if not h0 then h0, m0, s0 = info:match("(%d+):(%d%d):(%d%d)") end
+if h0 then offset = (h0 % 12) * 3600 + m0 * 60 + s0 end
 
 local typed = g.getstring("Time to show (hh:mm or hh:mm:ss):", os.date("%I:%M:%S"), "Set the Life clock")
 local h, m, s = typed:match("^%s*(%d+):(%d%d):(%d%d)%s*$")

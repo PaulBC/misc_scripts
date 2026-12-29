@@ -1,19 +1,28 @@
 # Life clock
 
-A twelve-hour clock made from a single oscillator in Conway's Game of Life. Run it at one generation per second and it repeats after exactly 43,200 generations, which is twelve hours.
+Twelve-hour clocks, each made from a single oscillator in Conway's Game of Life. Run one at one generation per second and it repeats after exactly 43,200 generations, which is twelve hours.
 
-![The labeled clock at 11:55:12, with the key to its digits](life-clock-labeled.png)
+![The legible clock at 11:50:49, with the key to its digits](life-clock-legible-labeled.png)
 
-To see it running without Golly, open [`../life-clock.html`](../life-clock.html), a web page that sets it to the current time and reads the time from the cells.
+There are two to start with:
+
+- **The legible clock** (`life-clock-legible-labeled.rle`, above) is 105 × 46. It runs left to right, hours then minutes, and has separate boxes for the quarter hours.
+- **The minimal clock** (`life-clock-minimal-labeled.rle`) is 55 × 80, or 4,400 cells, the smallest found so far whose digits can be read.
+
+Each also comes without labels, as `...-p43200.rle`. Everything made along the way is kept too, and [described below](#all-the-versions).
+
+To see an earlier version running without Golly, open [`../life-clock.html`](../life-clock.html), a web page that sets the compact clock to the current time and reads the time from the cells.
 
 ## Quick start in Golly
 
-1. Open `life-clock-compact-labeled.rle`.
+1. Open `life-clock-legible-labeled.rle`.
 2. Choose **File > Run Script...** and pick `set-life-clock.lua`. Type a time such as `04:12:36`. The box starts out filled with the current time.
 3. In **Preferences > Control**, set the minimum delay to 1000 ms. You only need to do this once.
 4. With the step exponent at 0, press **Slower** once, then start generating.
 
 The delay is added to the time Golly spends computing and drawing, so the clock may slowly fall behind. Run `set-life-clock.lua` again to correct it, or use `run-life-clock.lua` instead of steps 2 to 4. That script sets the clock to the current time and keeps pace with the computer's clock until you press Escape. It needs Golly 3.3 or later.
+
+The scripts read a clock's speed and starting time from its comments, so they work with any file here that is set to a time of day.
 
 ## Running the scripts
 
@@ -27,66 +36,119 @@ To stop a running script, press Escape. `set-life-clock.lua` finishes by itself.
 
 ## Reading the time
 
-The labeled version uses the LifeHistory rule. Green cells are the clock. Red cells are labels and don't affect it. Blue marks every cell that is ever alive, so it shows the paths the gliders take.
+The labeled files use the LifeHistory rule, which Golly and LifeViewer both know. Green cells are the clock. Red cells are markers and don't affect it. Blue marks every cell that is ever alive, so it shows the paths the gliders take.
 
-Each counter has a small shape that stands for a number. Find the shape in the key on the right, then add:
+Each red box on the clock holds one digit: a scrap of debris whose shape and position stand for a number. The same boxes are in the key, and dots say which is which. Hour boxes have dots above and minute boxes have dots below, starting from no dots for the smallest.
 
-- **Minutes:** `1 MIN` + `3 MIN` + `12 MIN`
-- **Hours:** `1 HR` + `4 HR`, where 0 means 12
-- **Seconds:** the glider gun repeats every 60 generations, so it is the second hand. It is an animation, not a digit.
+| Dots | Legible: hours | Legible: minutes | Minimal: hours | Minimal: minutes |
+| --- | --- | --- | --- | --- |
+| none | 0, 1, 2 | 0 to 4 | 0, 1 | 0 to 4 |
+| one | 0, 3 | 0, 5, 10 | 0, 2, 4 | 0, 5 |
+| two | 0, 6 | 0, 15 | 0, 6 | 0, 10 |
+| three | | 0, 30 | | 0, 20, 40 |
+
+Find each shape in the key, then add. An hour of 0 means 12. The glider gun repeats every 60 generations, so it is the second hand.
+
+**The boxes with two values are the easy ones: a boat is 0, and a blinker means count it.** On the legible clock, the 15 and 30 minute boxes give the quarter hour on their own.
+
+In the picture, the hours are 6 + 3 + 2 = 11 and the minutes are 30 + 15 + 5 + 0 = 50, so it is 11:50.
 
 A few things to know:
 
-- A counter that is in the middle of a reaction already counts as its next number.
-- An empty box is a real value. The `12 MIN` counter shows no extra shape when it means 12.
-- The hour changes late, because the carry has to travel down the chain. It is about a minute and a half late, or about three minutes at 12, 4 and 8 o'clock.
+- A box that is in the middle of a reaction already counts as its next number.
+- The key draws each blinker one way, but on the clock it flips back and forth.
+- **Carries are slow.** They travel as gliders, so the bigger digits change late. The legible clock reads correctly at 84% of all seconds, and about 90% in the first half of each minute. Its half-hour box can be 84 seconds late, and the hours up to four minutes. The minimal clock is right 77% of the time. The compact clock, listed below, is bigger, but its minute digits change nearly together.
 
 ## Time by generation
 
-Both compact files start at 11:55:12, a quiet moment when only the gun is moving. For those files:
+Every file with a starting time has it in its comments, as "Generation 0 is ...". For the two main clocks:
 
-    generation = seconds since 12:00:00, plus 288
+| Clock | Starts at | Generation |
+| --- | --- | --- |
+| Legible | 11:50:49 | seconds since 12:00:00, plus 551 |
+| Minimal | 11:57:41 | seconds since 12:00:00, plus 139 |
 
-Subtract 43,200 if the result is that large. For 4:12:36 this gives 4 × 3600 + 12 × 60 + 36 + 288 = 15,444.
+Subtract 43,200 if the result is that large. For 4:12:36 on the legible clock this gives 4 × 3600 + 12 × 60 + 36 + 551 = 15,707.
 
 ## How it works
 
-A period-60 glider gun fires one glider a minute into a chain of pulse dividers. Each divider lets every third, fourth or fifth glider through and changes shape as it counts:
+A period-60 glider gun fires one glider a minute into a chain of pulse dividers. Each divider passes on every second, third, fourth or fifth glider and changes shape as it counts:
 
-    60 × (3 × 4 × 5) × (4 × 3) = 43,200
+    legible:   60 × (5 × 3 × 2 × 2) × (3 × 2 × 2) = 43,200
+    minimal:   60 × (5 × 2 × 2 × 3) × (2 × 3 × 2) = 43,200
 
-The dividers do two jobs. They divide the stream, and the debris each one leaves behind is the digit you read.
+So the dividers do two jobs. They divide the stream, and the debris each one leaves behind is the digit you read. The state is always there to see, not hidden in the timing of an oscillator.
 
-Reactions take longer to finish on some steps than on others, but the glider that starts each one arrives on schedule. So the path lengths are chosen to make the gliders arrive together, and a digit is taken to change when its glider arrives. Read that way, all the minute digits change within four seconds of the true minute.
+The divide by 2 turned up while making these clocks. A glider turns a boat into a blinker, and the next one turns it back and sends a glider out. It was found beside a queen bee shuttle, while colliding pairs of shuttles to look for sparks, and [posted on the ConwayLife forums](https://conwaylife.com/forums/viewtopic.php?p=245217#p245217). KtT then used the same reaction with a blocker in place of the shuttle, in a [smaller period-128 gun](https://conwaylife.com/forums/viewtopic.php?t=1657&start=1550). That is the version these clocks use. It fits in 10 × 14.
 
-The divide-by-five needs gliders at least 72 generations apart, so it can't come first in the chain.
+## All the versions
 
-## The versions
+"Box" is the size of the clock itself, without labels. All run at one generation per second unless noted.
 
-| File | Box | Generations per second | Period | Notes |
-| --- | --- | --- | --- | --- |
-| `life-clock-compact-labeled.rle` | 90 × 70 | 1 | 43,200 | The compact clock with labels and a key (179 × 123 in all). Start here. |
-| `life-clock-compact-p43200.rle` | 90 × 70 | 1 | 43,200 | The same clock without labels. |
-| `life-clock-smallest-p43200.rle` | 92 × 61 | 1 | 43,200 | A little smaller, but the minute digits don't change in step, so it is harder to read. |
-| `life-clock-hms-p5184000.rle` | 206 × 130 | 120 | 5,184,000 | Hours, minutes and seconds are all digits. |
-| `life-clock-track-p43200.rle` | 125 × 161 | 1 | 43,200 | The first version. One glider circles a 900-generation track, so each lap is a quarter of an hour. |
+**In this folder**
 
-The last three start at 12:00:00. The two scripts work with all five files.
+| File | Box | Notes |
+| --- | --- | --- |
+| `life-clock-legible-labeled.rle`, `life-clock-legible-p43200.rle` | 105 × 46 | The legible clock. Start here. |
+| `life-clock-minimal-labeled.rle`, `life-clock-minimal-p43200.rle` | 55 × 80 | The minimal clock. |
+| `life-clock-compact-labeled.rle`, `life-clock-compact-p43200.rle` | 90 × 70 | The previous best, dividing by 3, 4, 5, then 4, 3, with only still parts apart from the gun. The minute digits change within four seconds of the true minute, because the path lengths were chosen to line them up. Its picture is `life-clock-labeled.png`. |
+| `life-clock-smallest-p43200.rle` | 92 × 61 | The smallest found with only still parts apart from the gun. The digits don't change in step, so it is harder to read. |
+| `life-clock-hms-p5184000.rle` | 206 × 130 | Hours, minutes and seconds are all digits. 120 generations per second, period 5,184,000. Use `run-life-clock.lua`, since it is too fast for Golly's delay setting. |
+| `life-clock-track-p43200.rle` | 125 × 161 | The first version. One glider circles a 900-generation track, so each lap is a quarter of an hour, and the minutes are only a position on the track. |
 
-**The track clock** came first. Its counters show the quarter and the hour, and the minutes are only a position on the track: 900 × 4 × 4 × 3 = 43,200.
+**In [`more/`](more/): other clocks**
 
-**The hours, minutes and seconds clock** gives every unit its own dividers: 3, 5 and 4 for seconds, the same for minutes, and 3 and 4 for hours. A counter needs time to react, so it can't take a glider every generation. This one runs 120 generations per second to leave room for that. It is too fast for Golly's delay setting, so use `run-life-clock.lua`.
+| File | Box | Notes |
+| --- | --- | --- |
+| `life-clock-52x88-labeled.rle`, `life-clock-52x88-p43200.rle` | 52 × 88 | Dividers 3, 4, 5, then 4, 3. The first to use the smaller divide by 5, which has an oscillator in it. |
+| `life-clock-shuttle-p43200.rle` | 62 × 100 | Each divide by 4 is two queen bee shuttles with a boat or a blinker beside each. The most to watch. Not set to a time of day. |
+| `life-clock-filters-labeled.rle`, `life-clock-filters-p43200.rle` | 72 × 59 | The smallest of all, but not really readable. Two of its halvers are oscillators that delete every other glider, so part of the time is only in their phase. The unlabeled file is not set to a time of day. |
+| `life-clock-hms-p2592000.rle` | 171 × 142 | Hours, minutes and seconds at 60 generations per second, period 2,592,000. |
+| `life-clock-draft-80x73.rle`, `life-clock-draft-65x103.rle`, `life-clock-draft-65x104.rle` | as named | Drafts from the search that led to the compact clock. |
 
-**The compact clock** drops the separate seconds counters and lets the gun be the second hand, which brings the speed back to one generation per second.
+**In [`more/`](more/): the legible and minimal clocks, labeled other ways**
 
-Each pattern was simulated for its full period and returns to its starting state exactly. The scripts were tested against a stand-in for Golly's scripting commands.
+| File | Notes |
+| --- | --- |
+| `life-clock-legible-unflipped-words.rle`, `life-clock-legible-unflipped-p43200.rle` | The legible clock as it was found, with the hours on the right. |
+| `life-clock-legible-words.rle`, `life-clock-minimal-words.rle` | Large boxes around whole dividers, labeled with words. |
+| `life-clock-legible-gray.rle` | The same labels in LifeHistory's gray state 6. That state kills live cells next to it, so the labels keep clear of every cell that is ever alive. |
+| `life-clock-legible-solid.rle` | Everything on a solid background that never changes. |
+| `life-clock-legible-boxes.rle` | The first version with small boxes and dots, with the key on the right. |
+| `life-clock-legible-color.rle`, `LifeClock.rule` | Hours in amber and minutes in teal. It needs the rule: copy the contents of `LifeClock.rule` and choose **File > Open Clipboard** in Golly. |
+
+**In [`reactions/`](reactions/)**
+
+| File | Notes |
+| --- | --- |
+| `divide-by-2-blocker.rle` | The boat/blinker divide by 2 with a blocker, 10 × 14. |
+| `divide-by-4-blocker.rle` | Two of them in a row, 28 × 16. |
+| `queen-bee-devices.rle` | Three period-30 devices: the divide by 2 as it was first found, beside a queen bee shuttle (10 × 26); two colliding shuttles that turn a glider 90°; and two that turn a glider into a lightweight spaceship. |
+| `divide-by-4-shuttles.rle` | The shuttle version of the divide by 2, twice, which makes a two-digit binary counter. |
+
+Every clock was simulated for its full period and returns to its starting state exactly. The twelve-hour ones were also run through `search/check.c`, which shares no code with the search. The Golly scripts were tested against a stand-in for Golly's scripting commands.
+
+## The search software
+
+[`search/`](search/) has the programs that lay out the clocks, set them to a time and label them. It has its own [README](search/README.md). In short:
+
+    python layout.py --order 5,2,2,3,2,3,2 --seconds 300 --seed 2 --out my-clock
+    python label.py my-clock.json --out my-clock
+
+`search/collisions/` has the searches that found the divide by 2.
 
 ## Credits
 
 Idea and design direction by Paul Callahan. Patterns, layout search and scripts by Claude (Anthropic).
 
-The components are other people's discoveries, taken from [LifeWiki](https://conwaylife.com/wiki/):
+The components are mostly other people's discoveries, taken from [LifeWiki](https://conwaylife.com/wiki/) and the [ConwayLife forums](https://conwaylife.com/forums/):
 
+- Boat/blinker divide by 2: Paul Callahan and Claude, December 2026
+- Using a blocker as its sparker: KtT
+- Blocker: Robert Wainwright
+- Quinti-Snark (divide by 5, in the newer clocks): Tanner Jacobi
+- Rich's p16 (in the filters clock): Rich Holmes
+- Queen bee shuttle (in the shuttle clock): Bill Gosper
 - Period-60 glider gun: Caleb R. Hilton
 - Tremi-Snark (divide by 3) and quadri-Snark (divide by 4): Tanner Jacobi
 - Stable divide-by-5: from the LifeWiki page on the [quinti-Snark](https://conwaylife.com/wiki/Quinti-Snark)

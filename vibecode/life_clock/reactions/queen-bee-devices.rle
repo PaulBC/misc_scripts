@@ -1,0 +1,21 @@
+#N Queen bee shuttle collisions: three period-30 devices
+#C Each device is fed 8 gliders, 60 generations apart.
+#C TOP:    divide by 2. One shuttle plus a boat. Glider 1 turns the boat
+#C         into a blinker; glider 2 turns it back and one glider leaves.
+#C         8 gliders in, 4 out. Shuttle plus boat: 10 x 26.
+#C MIDDLE: two colliding shuttles turn each glider 90 degrees. 8 in, 8 out.
+#C BOTTOM: two colliding shuttles turn each glider into a lightweight
+#C         spaceship. 8 in, 8 out.
+x = 238, y = 651, rule = B3/S23
+114b2o$114b2o5$114b3o$114b3o$113bo3bo2$112b2o3b2o10$115b2o$115b2o2$
+110bo$109bobo$109b2o3$105b3o$107bo$106bo13$90b3o$92bo$91bo13$75b3o$77b
+o$76bo13$60b3o$62bo$61bo13$45b3o$47bo$46bo13$30b3o$32bo$31bo13$15b3o$
+17bo$16bo13$3o$2bo$bo131$15bo$16bo$14b3o13$30bo$31bo$29b3o13$45bo$46bo
+$44b3o13$60bo$61bo$59b3o13$75bo$76bo$74b3o13$90bo$91bo$89b3o13$105bo$
+106bo$104b3o13$120bo$121bo$119b3o3$130bo$129bobo$128bob2o10b2o$122bo4b
+2ob2o10b2o$121bobo4bob2o$121b2obo4bobo$109b2o10b2ob2o4bo$109b2o10b2obo
+$121bobo$122bo131$124b2o$124b2o$124b2o$125bo$124bobo$124bobo$125bo3$
+122b2o3b2o$122bobobobo$123b5o$124b3o$125bo5$119bo$114bo4b4o$114bo5b4o$
+109b2o9bo2bo$109b2o9b4o$119b4o$119bo3$130b3o$130bo$131bo13$145b3o$145b
+o$146bo13$160b3o$160bo$161bo13$175b3o$175bo$176bo13$190b3o$190bo$191bo
+13$205b3o$205bo$206bo13$220b3o$220bo$221bo13$235b3o$235bo$236bo!
