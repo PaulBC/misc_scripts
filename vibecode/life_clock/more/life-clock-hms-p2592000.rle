@@ -1,0 +1,33 @@
+#N Hours-minutes-seconds clock, period 2592000
+#C Twelve hours at 60 generations per second. Shown at 12:00:00.
+#C Period-60 gun, then dividers 3,5,4 (seconds) 3,5,4 (minutes) 3,4 (hours).
+#C Components: p60 gun (Caleb R. Hilton); tremi-Snark and quadri-Snark (Tanner Jacobi);
+#C stable 5x pulse divider (LifeWiki, Quinti-Snark page). Patterns from conwaylife.com.
+x = 171, y = 142, rule = B3/S23
+150b2o$53bo2b2o18b2o10b2o3b2o54bo2bob2obo5bo$53b4obo18bo3b2o5bo3bobo
+54bob2obob2o3b3o$58bo17bo5bo2b2obo3bo54bobo10bo$51b7ob2o15b2o4bobobob
+2ob2o54b2obob2o6b2o4b2o$50bo6bobo2bo16b2obobo65bob2o12bo$50b2o2b2obo
+3b2o11b5obobob2ob2ob2obo56bo13bobo$45b2o7b2ob2o15bo7bo6b2ob2o55b2o13b
+2o$45bo30bob2ob2o$47bo27b3o76bo6b2o$43b5o26bo10bob2o62bo4bo3bo2bo$43b
+o30b2o8b2ob2o62bo5bo2bobo$46b4o34b2ob2o62bo9bo$46bo2bo4b2o30bobo52b2o
+9bo3bo$54b2o30b2ob2o51bo10b3o$41b2o52b2o45bobo17b2o$41bo2bob2o39bo7b
+2o46b2o17bo2bobob2o$43b2ob2o39bo3bo71b3ob2obo$87bo2bo75bo$87bo75b2obo
+$76b2o79b2o4bobo$75bo2bo14b2o62bobo$57b2o16bobobo13bobo63bo$57bo18bob
+3o14bo63b2o$58b3o17b3o14b2o$60bo8b2o$69bobo80bo$71bo18bobo58bobo$71b
+2o18b2o58bobo$91bo60bo$147b2o$146bobo$146bo$145b2o2$24b2o$25bo$23bo
+19b2o$23b2o18bo$21b2o3bo14bobo$20bo2b4o14b2o$20b2obo$21bobob2o5b2o71b
+obo10bo$21bobob2o5b2o72b2o8b3o$20b2obo82bo8bo$23bo91b2o$23bobo$24b2o
+94bo$120b2o$33b2o84bobo$34bo$31b3o$31bo73b2o$104bobo$104bo$103b2o9b2o
+$113bobo$112b3o$113b2o$66b2o44b3o$66bo45b2ob2o$47b2o19bo39b2o2b2obo3b
+2o$48bo18b2o39bo6bobo2bo$48bobo14bo3b2o38b7ob2o$49b2o14b4o2bo44bo$68b
+ob2o39b4obo$58b2o5b2obobo40bo2b2o$58b2o5b2obobo$68bob2o$68bo$66bobo$
+66b2o$59b2o$60bo$55b2o3bob2o$55b2o2b2obo2bo$62bob2o$55b2o5bo$55bo5b2o
+$57bo$56b2o$49b2o2bo$48bob4o$48bo$46b2ob7o$44bo2bobo6bo$44b2o3bob2o2b
+2o$48b2ob2o5$60b2o$51b2o7bo$51b2o5bobo$58b2o7$48b2o$49bo$46b3o$46bo3$
+24b2o44bo$24bo45b3o$22bobo48bo$22b2o48b2o$18bo$17bobo48bo$17bobo47b2o
+10bo$18bo48bobo8bobo$79bo3b2ob2o$83b2obo2bo$10b2o76b2o$11bo$11bobo67b
+o2bo$5bobo4b2o59b2o6b4o$4bob2o65bobo11bo$4bo69b3o6b5o$ob2ob3o66b2o7bo
+$2obobo2bo17b2o46b3o8bo$7b2o11b2o4bobo43b2ob2o7b2o$20b2o6bo39b2o3bob
+2o2b2o$28b2o38bo2bobo6bo$9bo60b2ob7o$8bobo61bo$7bo2bo61bob4o$8b2o63b
+2o2bo2$5b2o13b2o$4bobo13bo$4bo12b2obo$3b2o4b2o6b2obob2o$10bo10bobo$7b
+3o3b2obob2obo$7bo5bob2obo2bo$19b2o!

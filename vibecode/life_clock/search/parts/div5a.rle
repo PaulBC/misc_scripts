@@ -1,0 +1,7 @@
+#N Divide by 5: quinti-Snark (Tanner Jacobi) with a period-5 sparker
+#C Shown with the glider that is about to arrive.
+x = 40, y = 50, rule = B3/S23
+38bo$37bo$37b3o13$14b2o$14bo$12bobo$12b2o$8bo$7bobo$7bobo$8bo10$2b2o
+12b2o$bobo12bobo$bo7b2o7bo$2o6bo2bo6b2o$9b2o4$9b2o2b2o$8b2obo2bo$8b2o
+2b2o$8b2obo2b3o$9bob2obo2bo$7bobobo2bobo$7bo3bo2b2o$8bobo$6bobobobo$
+6b2o3b2o!

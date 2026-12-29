@@ -1,0 +1,19 @@
+#N Twelve-hour clock, 105 x 46, quarter-hour order
+#C Period 43200, one generation per second. Generation 0 is 11:50:49.
+#C Stages: 5, 3, 2, 2 (minutes), then 3, 2, 2 (hours). See the labeled version for how to read it.
+#C Divide by 2: boat/blinker reaction posted by pcallahan (found with Claude), with a blocker as
+#C the sparker, after KtT's period-128 gun. conwaylife.com, December 2026.
+x = 105, y = 46, rule = B3/S23
+20b2o3b2o10b2o$20bobo3bo5b2o3bo48b4o$22bo3bob2o2bo5bo42b2o7bo$22b2ob2o
+bobobo4b2o11bo2b2o26b2o2b2o3bo$30bobob2o14b4obo29b2o2bo$21bob2ob2ob2ob
+obob5o14bo$21b2ob2o6bo7bo7b7ob2o$32b2ob2obo8bo6bobo2bo18bo14bo$37b3o7b
+2o2b2obo3b2o18bo12b3o$40bo10b2ob2o22bo11bo$39b2o49b2o2$99b2o$52b2o45bo
+bo$18b2o5bo16b2o8b2o47bo$18b2o6bo16bo57bob2o$24b3o16bobo45b2o5b2obobo$
+28bo15b2o45b2o5b2obobo$27bobo71bob2o$27bobo7b2o43b2o14b4o2bo$4b2o14b2o
+6bo7bo2bo41bobo14bo3b2o$3bo2bo12bobo13bobobo41bo18b2o$3bobo13bo14b3obo
+41b2o19bo$2obo2b3o9b2o14b3o24b3o35bo$obo6bo44b2o43b2o$5b5o44bo$b3ob2o
+48b3o45b2o$o3bobob4o45bo11bo13bo19bo$4obo2bo3bo52b2o2b2ob3o8bo17bobo$
+3bobo5b2o52b2o4b4o8bo17b2o$2obob2o22bo39b2o$2obo13bobo7b3o47b2o$2b2o
+13b2o7bo50b2o$18bo7b2o49b2o$4bo73bo$4bo3b2o67bobo$bo2bo3b2o13b2o51b2ob
+o12bo$o2bo18bo2bo66bo$2obobo17b2o67bo$3b2obo70b2o$3o3bo70b2o17bobo$o2b
+3o93bo$3bo7b2o82bo4bo2b2o$12bo82b2obo2bob2o$9b3o87b2o$9bo!

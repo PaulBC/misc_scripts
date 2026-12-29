@@ -1,0 +1,10 @@
+#N Divide by 2, 10 x 14
+#C 8 gliders arrive 120 generations apart; 4 come out.
+#C The state is a boat or a blinker. Works from 48 generations apart, when twice the spacing is
+#C a multiple of 8.
+#C Boat/blinker reaction: Paul Callahan, found with Claude, December 2026.
+#C Blocker (Robert Wainwright) as the sparker: an idea from KtT's period-128 gun.
+x = 222, y = 228, rule = B3/S23
+220bo$219bo$219b3o28$190bo$189bo$189b3o28$160bo$159bo$159b3o28$130bo$
+129bo$129b3o28$100bo$99bo$99b3o28$70bo$69bo$69b3o28$40bo$39bo$39b3o
+28$10bo$9bo$9b3o3$6b3o3$b2o$b2o3$2b2o$ob2o$o$o$o2bo$b2o!

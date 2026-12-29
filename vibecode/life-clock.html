@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   :root { --bg: #f4f2ec; --ink: #1f1d1a; --mut: #6a665d; --card: #fff; --line: #d9d5ca; --accent: #a8401a;
-          --board: #0d0c0b; --cell: #8b857c; --glider: #63c7ff; --min: #ffc93c; --hr: #ffffff; }
+          --board: #0d0c0b; --cell: #8b857c; --glider: #63c7ff; --min: #ffc93c; --hr: #ffffff; --half: #ff9d7a; }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #181715; --ink: #ebe7de; --mut: #9d978b; --card: #23211e; --line: #3b3833; --accent: #ef8a5c; }
   }
@@ -44,7 +44,7 @@
   .key div { font-size: 0.78rem; text-align: center; border: 2px solid transparent; border-radius: 5px; font-variant-numeric: tabular-nums; }
   .key div.on { border-color: var(--accent); }
   .key canvas { display: block; width: 40px; height: 40px; background: var(--board); border-radius: 3px; }
-  .key + .key { margin-top: 0; }
+  .keys { display: flex; flex-wrap: wrap; column-gap: 14px; }
   .stats { color: var(--mut); font-size: 0.86rem; font-variant-numeric: tabular-nums; margin-left: auto; }
   label.chk { display: flex; gap: 7px; align-items: center; cursor: pointer; font-size: 0.92rem; }
   details summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; }
@@ -70,7 +70,7 @@
 <div class="wrap">
   <header>
     <h1><a class="home" href="./" title="All the math toys">Math Toys&nbsp;&rsaquo;</a>Life Clock</h1>
-    <p class="sub">A Game of Life pattern that tells the time. It repeats every twelve hours.</p>
+    <p class="sub">A Game of Life pattern that tells the time. It repeats every 24 hours.</p>
   </header>
   <div class="main">
     <div class="stage">
@@ -79,6 +79,7 @@
         <button id="play" class="go">Pause</button>
         <button id="step">Step</button>
         <span class="row" id="speeds" role="group" aria-label="Speed"></span>
+        <label class="chk"><input type="checkbox" id="labels" checked> Labels</label>
         <span class="stats" id="stats"></span>
       </div>
       <div class="row">
@@ -101,24 +102,30 @@
         <div class="row"><button id="now" class="go">Now</button><button id="set">Set time</button></div>
       </section>
       <section class="card">
-        <label class="chk"><input type="checkbox" id="labels" checked> Show the clock's labels</label>
-        <div id="keys">
-          <h2 style="margin-top:9px">Hours</h2><div id="keyHr"></div>
-          <h2>Minutes</h2><div id="keyMin"></div>
-          <p class="sub">Add the outlined numbers. An hour of 0 means 12.</p>
+        <h2 id="whichT">Clock</h2>
+        <div class="row" id="which" role="group" aria-labelledby="whichT">
+          <button data-v="legible" title="Hours on the left, with boxes for the quarter hours">Legible</button>
+          <button data-v="minimal" title="The smallest one, 55 by 80 cells">Minimal</button>
         </div>
+      </section>
+      <section class="card" id="keys">
+          <h2>Hours</h2><div id="keyHr" class="keys"></div>
+          <h2>Minutes</h2><div id="keyMin" class="keys"></div>
+          <p class="sub">Add the outlined numbers. An hour of 0 means 12. In the pairs, a boat means 0 and a blinker means count it.</p>
       </section>
       <details class="card">
         <summary>How it works</summary>
         <p>The glider gun, in blue, repeats every 60 generations. At one generation per second it is the second hand, and it fires one glider a minute.</p>
-        <p>The gliders go through five counters. Each one passes on every third, fourth or fifth glider and is left in a different shape each time. Those shapes are the digits: 3 &times; 4 &times; 5 for the minutes and 4 &times; 3 for the hours. Altogether it takes 43,200 generations to repeat, which is twelve hours.</p>
-        <p>A counter that has just been hit already counts as its next digit. The carry to the hours needs a minute or three to get there, so just after the hour the page counts a carry that is still on its way.</p>
+        <p>The gliders go through a chain of counters. Each one passes on every second, third or fifth glider and is left in a different shape each time. Those shapes are the digits. <span id="order"></span></p>
+        <p>The last glider comes out once every twelve hours. It leaves a boat beside a small snake, or takes it away, which gives AM and PM. Altogether it takes 86,400 generations to repeat, which is a day.</p>
+        <p>In the counters with two shapes, one glider turns a boat into a blinker, and the next turns it back and sends a glider out. That reaction turned up while making these clocks.</p>
+        <p>A counter that has just been hit already counts as its next digit. Carries travel as gliders, so the bigger digits can change a few minutes late, and one box changes a little early. The page allows for that, so the time it shows is right even while a carry is on its way.</p>
       </details>
       <details class="card">
         <summary>Editing it</summary>
         <p>This is an ordinary Game of Life board. Choose <b>Draw</b> and change any cells you like, even while it runs. The time is always read from the cells, so if you break a counter, the clock is really broken, and a part that can't be read shows as a question mark. <b>Now</b> brings back a working clock.</p>
         <p>You can also paste any other pattern as RLE, for the standard rule B3/S23. Keys: space to pause, period to step, Ctrl+Z to undo.</p>
-        <p>The pattern and versions for Golly are in <a href="https://github.com/PaulBC/misc_scripts/tree/main/vibecode/life_clock">life_clock</a>. Its parts were found by Caleb R. Hilton (the gun) and Tanner Jacobi (the counters), among others.</p>
+        <p>The pattern and versions for Golly are in <a href="https://github.com/PaulBC/misc_scripts/tree/main/vibecode/life_clock">life_clock</a>. Its parts were found by Caleb R. Hilton (the gun), Tanner Jacobi (the counters that divide by 3 and 5) and Robert Wainwright (the blocker). Putting a blocker in the boat and blinker counters was KtT's idea.</p>
       </details>
     </div>
   </div>
@@ -136,42 +143,97 @@
 <script>
 (function () {
   'use strict';
-  // The clock at 11:55:12, a moment when only the gun is moving.
-  const CLOCK = {
-    start: 11 * 3600 + 55 * 60 + 12, period: 43200, w: 90, h: 70,
-    rle: '27bo2b2o$27b4obo$32bo$25b7ob2o$24bo6bobo2bo$24b2o2b2obo3b2o$19b2o7b2ob2o$19bo$21bo$17b5o' +
-      '42b2o2bo$17bo45bob4o$20b4o39bo$20bo2bo4b2o31b2ob7o$28b2o29bo2bobo6bo$15b2o42b2o3bob2o2b2' +
-      'o$15bo2bob2o41b2ob2o7b2o$17b2ob2o54bo$74bo$74b5o$78bo$72b4o$31b2o33b2o4bo2bo$31bo34b2o$3' +
-      '2b3o44b2o$34bo39b2obo2bo$74b2ob2o3$4b2o$5bo23b2o$3bo19b2o5bo32b2o$3b2o18bo6bobo31bo$b2o3' +
-      'bo14bobo7b2o8bo19b3o$o2b4o14b2o18b3o17bo$2obo40bo$bobob2o5b2o29b2o$bobob2o5b2o50b2o$2obo' +
-      '61bo$3bo61bobo$3bobo60b2o$4b2o65bo$70bobo$13b2o38b2o15bobo$14bo19b2o17bobo15bo$11b3o3b2o' +
-      '6bo8b3o18bo$11bo6bo5b3o7b2obo7b2o8b2o$18bobo3b4o8bobo6b2o31b2o$19b2o7bo6bo2bo39bo$25bo2b' +
-      '2o6b2o38bobo$24bobob3o45b2o4bobo$25bo2b2o13b2ob2o34b2obo$22bo5bo10b2o3bob2o2b2o33bo$17b2' +
-      'o4b5o11bo2bobo6bo30b3ob2obo$17b2o5b3o14b2ob7o11b2o17bo2bobob2o$25bo17bo17bobo4b2o11b2o$4' +
-      '3bob4o12bo6b2o$44b2o2bo11b2o$33b3o2b2o40bo$32b5o2bo39bobo$25b3o3bobobob2o40bo2bo$24b5o2b' +
-      'o2bo2bo42b2o$20b2obobobobobo3bo3bo$20bob2o2bo2bobobob5o28b2o13b2o$25bo3bobob2o34bo13bobo' +
-      '$21b2ob2obobobo4b2o31bob2o12bo$21bo3bob2o2bo5bo28b2obob2o6b2o4b2o$19bobo3bo5b2o3bo29bobo' +
-      '10bo$19b2o3b2o10b2o30bob2obob2o3b3o$68bo2bob2obo5bo$69b2o!',
-    gun: { x: 17, y: 42, w: 23, h: 26 },
-    // Each counter is a fixed body plus one of several shapes, and the shape is the digit.
-    counters: [
-    { name: '1 min', unit: 'min', times: 1, x: 0, y: 28, w: 25, h: 18,
-      body: '4b2o$5bo$3bo19b2o$3b2o18bo$b2o3bo14bobo$o2b4o14b2o$2obo$bobob2o$bobob2o$2obo$3bo$3bobo$4b2o2$13b2o$14bo$11b3o$11bo!',
-      shapes: ['6$10b2o$10b2o!', '7$12b2o$12b2o!', '4$11b2o$10bo2bo$11b2o!'] },
-    { name: '3 min', unit: 'min', times: 3, x: 15, y: 0, w: 22, h: 25,
-      body: '12bo2b2o$12b4obo$17bo$10b7ob2o$9bo6bobo2bo$9b2o2b2obo3b2o$4b2o7b2ob2o$4bo$6bo$2b5o$2bo$5b4o$5bo2bo2$2o$o2bob2o$2b2ob2o5$16b2o$16bo$17b3o$19bo!',
-      shapes: ['10$16bo$15bobo$15bobo$16bo!', '10$14b2o$14b2o!', '12$13b2o$13b2o!', '10$16bo$15bobo$15bobo$16bo3$10bo$9bobo$10bo!'] },
-    { name: '12 min', unit: 'min', times: 12, x: 60, y: 36, w: 30, h: 34,
-      body: '4b2o$5bo$5bobo$6b2o$11bo$10bobo$10bobo$11bo3$18b2o$18bo$16bobo$16b2o4bobo$22b2obo$25bo$22b3ob2obo$2b2o17bo2bobob2o$bobo17b2o$bo$2o$20bo$19bobo$19bo2bo$20b2o2$8b2o13b2o$9bo13bobo$9bob2o12bo$6b2obob2o6b2o4b2o$6bobo10bo$8bob2obob2o3b3o$8bo2bob2obo5bo$9b2o!',
-      shapes: ['19$9b2o$8bobo$9bo!', '!', '18$11bo$10bobo$10bobo$11bo!', '20$9b2o$9b2o!', '18$8b2o$8b2o!'] },
-    { name: '1 hr', unit: 'hr', times: 1, x: 59, y: 9, w: 22, h: 25,
-      body: '5b2o2bo$4bob4o$4bo$2b2ob7o$o2bobo6bo$2o3bob2o2b2o$4b2ob2o7b2o$17bo$15bo$15b5o$19bo$13b4o$13bo2bo2$20b2o$15b2obo2bo$15b2ob2o5$4b2o$5bo$2b3o$2bo!',
-      shapes: ['10$5bo$4bobo$4bobo$5bo3$11bo$10bobo$11bo!', '10$5bo$4bobo$4bobo$5bo!', '10$6b2o$6b2o!', '12$7b2o$7b2o!'] },
-    { name: '4 hr', unit: 'hr', times: 4, x: 39, y: 32, w: 18, h: 25,
-      body: '2bo$2b3o$5bo$4b2o7$14b2o$14bobo$16bo$16b2o5$4b2ob2o$2o3bob2o2b2o$o2bobo6bo$2b2ob7o$4bo$4bob4o$5b2o2bo!',
-      shapes: ['11$7b2o$7b2o!', '11$5bo$4bobo$4bobo$5bo!', '13$6b2o$6b2o!'] }
-    ]
-  };  // ---------------------------------------------------------------- Life
+  // The two clocks. Patterns are [x, y, RLE], in cells from the top left corner.
+  // "fixed" is every part of the dividers, for coloring. Each counter's "body" is
+  // the cells that must be there for it to work, and each of its shapes is a digit.
+  // A blinker counts as one shape in two positions.
+  const CLOCKS = {
+    legible: {
+      order: 'Here they divide by 5, 3, 2 and 2 for the minutes, so two boxes give the quarter hour, and by 3, 2 and 2 for the hours.',
+      sec: [91, 3],                                  // where the seconds are written
+      start: 11 * 3600 + 50 * 60 + 49, w: 106, h: 46,
+      rle: '67b2o10b2o3b2o$16b4o48bo3b2o5bo3bobo$15bo7b2o42bo5bo2b2obo3bo$15bo3b2o2b2o26b2o2bo11b2o4bobobob2ob2o$16bo2' +
+        'b2o29bob4o14b2obobo$50bo14b5obobob2ob2ob2obo$48b2ob7o7bo7bo6b2ob2o$12bo14bo18bo2bobo6bo8bob2ob2o$12b3o12bo18' +
+        'b2o3bob2o2b2o7b3o$15bo11bo22b2ob2o10bo$14b2o49b2o2$5b2o$4bobo45b2o$4bo47b2o8b2o16bo5b2o$b2obo57bo16bo6b2o$2b' +
+        'obob2o5b2o45bobo16b3o$2bobob2o5b2o45b2o15bo$b2obo71bobo$bo2b4o14b2o43b2o7bobo$2b2o3bo14bobo41bo2bo7bo6b2o14b' +
+        '2o$4b2o18bo41bobobo13bobo12bo2bo$4bo19b2o41bob3o14bo13bobo$6bo35b3o24b3o14b2o9b3o2bob2o$5b2o43b2o44bo6bobo$5' +
+        '1bo44b5o$48b3o48b2ob3o$22bo13bo11bo45b4obobo3bo$22bo8b3ob2o2b2o52bo3bo2bob4o$ob2ob2o15bo8b4o4b2o52b2o5bobo$2' +
+        'obobobo27b2o39bo22b2obob2o$6bo20b2o47b3o7bobo13bob2o$27b2o50bo7b2o13b2o$27b2o49b2o7bo$27bo73bo$26bobo67b2o3b' +
+        'o$13bo12bob2o51b2o13b2o3bo2bo$13bo66bo2bo18bo2bo$13bo67b2o17bobob2o$27b2o70bob2o$7bobo17b2o70bo3b3o$6bo93b3o' +
+        '2bo$b2o2bo4bo82b2o7bo$b2obo2bob2o82bo$5b2o87b3o$96bo!',
+      gun: [65, 0, '2b2o10b2o3b2o$3bo3b2o5bo3bobo$2bo5bo2b2obo3bo$2b2o4bobobob2ob2o$5b2obobobobo$5obobob5ob2obo$o3' +
+        'bobobob7ob2o$2bob5o2b5o$b8o2b5o$o2b5o2b5o$2ob5o2b6o$5bo4b7o$10b9o$9b10ob2o$10b13o$10b9ob3o$9b11obo$7b12o$6b1' +
+        '3o$2b2o3b12o$bo2bo3b9ob3o$bobob2o3b7ob2obo$2bob3o5b4o5bo$3b4o5b4o5b2o$3b3o7b4o$14b4o!'],
+      fixed: [0, 0, '16b3o$16b5o2bo$15b10o$15b10o26b2o2bo$16bo2b5o26bob4o$21b3o26bo$48b2ob7o$12bo33bo2bobo6bo$12b3o' +
+        '31b2o3bob2o2b2o$15bo34b2ob2o$14b2o2$5b2o$4bobo$4bo57b2o$b2obo57bo$2bobob2o52bobo$2bobob2o52b2o$b2obo$bo2b4o1' +
+        '4b2o$2b2o3bo14bobo75b2o$4b2o18bo74bo2bo$4bo19b2o74bobo$6bo90b3ob2ob2o$5b2o43b2o44bo3bo2bobo$51bo44b7o$37b3o8' +
+        'b3o48b2ob3o$32bo2b5o8bo45b4ob3o3bo$31b10o52bo3b4ob4o$ob2o27b10o52b2o4b2obo$2obo28b5o2bo36bo22b2obob2o$27b2o3' +
+        'b3o41b3o21bobob2o$25b5o49bo21b4o$25b4o49b2o22bo$25b4o72b3o$26b4o70b4o$26b4o51b2o17b5o$27b4o49bo2bo18bob2o$27' +
+        'b4o50b2o17bobob2o$26b5o68bob2o$7b3o17b2o70bo3b3o$2bo2b5o90b3o2bo$b10o82b2o7bo$b10o82bo$2b5o2bo84b3o$2b3o91bo' +
+        '!'],
+      counters: [
+        { unit: 'min', times: 1, wait: 19, side: 'tr', body: [76, 20, '24b2o$23bo2bo$24bobo$21b3o2bob2o$20bo6bobo$20b2o2bo$26b3o$18b4o7bo$17bo3bo2bob4o$17b2o7bo$o25bob2o$3o23bo2bo$3bo22bo$2b2o4$26bo2bo$24bobob2o$23bob2o$23bo3b3o$24b3o2bo$17b2o7bo$17bo$18b3o$20bo!'],
+          shapes: [[[96, 35, '2o$2o!']], [[94, 34, '2o$2o!']], [[95, 34, 'bo$obo$obo$bo!']], [[90, 35, 'b2o3b2o$o2bo2b2o$o2bo$b2o!']], [[91, 35, '5b2o$b2o2b2o$obo$2o!']]] },
+        { unit: 'min', times: 5, wait: 40, side: 'l', body: [46, 3, '5b2o2bo$4bob4o$4bo$2b2ob7o$o2bobo6bo$2o3bob2o2b2o$4b2ob2o5$16b2o$16bo$14bobo$14b2o7$4b2o$5bo$2b3o$2bo!'],
+          shapes: [[[50, 13, 'bo$obo$obo$bo!']], [[52, 13, '2o$2o!']], [[53, 15, '2o$2o!']]] },
+        { unit: 'min', times: 15, wait: 19, side: 'l', body: [31, 28, 'o8bo$o8bo!'],
+          shapes: [[[42, 22, 'b2o$obo$bo!']], [[43, 22, 'o$o$o!'], [42, 23, '3o!']]] },
+        { unit: 'min', times: 30, wait: 98, side: 'tl', body: [15, 2, 'o8bo$o8bo!'],
+          shapes: [[[26, 7, 'bo$obo$b2o!']], [[27, 7, 'o$o$o!'], [26, 8, '3o!']]] },
+        { unit: 'hr', times: 1, wait: 171, side: 'tl', body: [1, 7, '11bo$11b3o$14bo$13b2o2$4b2o$3bobo$3bo$2obo$bobob2o$bobob2o$2obo$o2b4o14b2o$b2o3bo14bobo$3b2o18bo$3bo19b2o$5bo$4b2o!'],
+          shapes: [[[11, 18, 'b2o$o2bo$b2o!']], [[11, 17, '2o$2o!']], [[13, 16, '2o$2o!']]] },
+        { unit: 'hr', times: 3, wait: 199, side: 'r', body: [27, 31, '2o9$2o!'],
+          shapes: [[[21, 27, '2o$obo$bo!']], [[21, 28, '3o!'], [22, 27, 'o$o$o!']]] },
+        { unit: 'hr', times: 6, wait: 252, side: 'bl', body: [1, 42, 'o8bo$o8bo!'],
+          shapes: [[[12, 36, 'b2o$obo$bo!']], [[13, 36, 'o$o$o!'], [12, 37, '3o!']]] },
+        { unit: 'half', times: 12, wait: 302, side: 'tl', body: [0, 29, 'ob2o$2obo!'],
+          shapes: [[[5, 29, '2o$obo$bo!']], [[0, 0, '!']]] }
+      ]
+    },
+    minimal: {
+      order: 'Here they divide by 5, 2, 2 and 3 for the minutes and by 2, 3 and 2 for the hours.',
+      sec: [18.5, 5],                                  // where the seconds are written
+      start: 11 * 3600 + 57 * 60 + 41, w: 55, h: 80,
+      rle: '44b2o2b2o$33b2o9bobo2bo$32bo2bo10b2obob2obo$31bobobo10bo2bobob2o$30b3obo12bobo$30b3o14bo2bo$49b2o$47bo5bo$' +
+        '47b7o2$49b3o$49bo2bo$36b2o13b2o$35bo2bo10bo$35bobo11bob4o$4b2o29b3o10bo2bo2bo$3bo2bo41b2o$3bobo43bobo$2obo2b' +
+        '3o39bo2b3o$obo6bo23b2o13b2o4bo$5b5o24bo18b2o$b3ob2o24b3o5b2o$o3bobob4o19bo7b2o$4obo2bo3bo$3bobo5b2o6bobo$2ob' +
+        'ob2o12b2o8bo13bo$2obo16bo6b3o8b3ob2o2b2o$2b2o22bo11b4o4b2o$26b2o14b2o$4bo$4bo3b2o$bo2bo3b2o13b2o$o2bo18bo2bo' +
+        '8b3o$2obobo17b2o$3b2obo$3o3bo$o2b3o$3bo7b2o$12bo$9b3o$9bo2$17b2o25b3o$13b2o2b2o2b2o$13b2o2bo2bobo$19b3o8bo19' +
+        'b2o$19b2o9b3o17b2o$11bo21bo$11b3o18b2o16bo$14bo9b3o22bobo$13b2o34bo2bo$50bo2bo$4b2o$3bobo44bo2bo$3bo46b2o$2o' +
+        'bo38b2o$bobob2o5b2o21b2o5bobo$bobob2o5b2o21b2o7bo$2obo40b2o$o2b4o14b2o$b2o3bo14bobo$3b2o18bo$3bo19b2o$5bo26b' +
+        '2ob2o$4b2o22b2o3bob2o2b2o$28bo2bobo6bo$30b2ob7o$19b3o10bo$32bob4o$33b2o2bo$25b2o$25b2o2$14bo$8b2obobobo8b2o$' +
+        '8bob2ob2o9b2obo$27bo$27bo$24bo2bo$25b2o!',
+      gun: [29, 0, '15b2o2b2o$4b2o9bobo2bo$3bo2bo10b2obob2obo$b2obobo8b3o2bobob2o$b3obo9b6o$b4o9b5o2bo$2b3o2bo7b7o' +
+        '$6b3o6b4o5bo$5b4o8b8o$5b5o2bo$4b13o2b4o$4b17o2bo$2b22o$b20o$26o$16ob3o2bo2bo$2o2b11o4b2o$o5b8o6bobo$4b10o5bo' +
+        '2b3o$4b2o3bobo7b2o4bo$5bo4b3o11b2o$2b3o4b4o$2bo7b2o!'],
+      fixed: [0, 15, '4b2o$3bo2bo$3bobo$2ob2ob3o$obo2bo3bo$3b7o$b3ob2o$o3b3ob4o$4ob4o3bo$3bob2o4b2o31b3o$2obob2o22bo' +
+        '9bo2b5o$2obobo21b3o8b10o$b4o21bo11b10o$3bo22b2o11b5o2bo$2b3o34b3o$2b4o$b5o17b2o$2obo18bo2bo$2obobo17b2o$3b2o' +
+        'bo$3o3bo$o2b3o$3bo7b2o$12bo$9b3o$9bo$14b3o$14b5o2bo$13b10o$13b10o$14bo2b5o8bo19b2o$19b3o8b3o15b5o$11bo21bo14' +
+        'b4o$11b3o18b2o14b4o$14bo34b4o$13b2o34b4o$50b4o$4b2o44b4o$3bobo43b5o$3bo46b2o$2obo38b2o$bobob2o35bobo$bobob2o' +
+        '37bo$2obo40b2o$o2b4o14b2o$b2o3bo14bobo$3b2o18bo$3bo19b2o$5bo26b2ob2o$4b2o22b2o3bob2o2b2o$28bo2bobo6bo$30b2ob' +
+        '7o$32bo$32bob4o$33b2o2bo$25b2o$23b5o$23b4o$23b4o$8b2obo12b4o$8bob2o12b4o$25b4o$25b4o$24b5o$25b2o!'],
+      counters: [
+        { unit: 'min', times: 1, wait: 19, side: 'tl', body: [0, 15, '4b2o$3bo2bo$3bobo$2obo2b3o$obo6bo$5bo2b2o$b3o$o7b4o$4obo2bo3bo$3bo7b2o$2obo25bo$o2bo23b3o$3bo22bo$26b2o4$o2bo$2obobo$3b2obo$3o3bo$o2b3o$3bo7b2o$12bo$9b3o$9bo!'],
+          shapes: [[[8, 30, '2o3b2o$2o2bo2bo$4bo2bo$5b2o!']], [[8, 30, '2o$2o2b2o$4bobo$5b2o!']], [[8, 30, '2o$2o!']], [[10, 29, '2o$2o!']], [[8, 29, 'bo$obo$obo$bo!']]] },
+        { unit: 'min', times: 5, wait: 27, side: 'tr', body: [38, 26, 'o8bo$o8bo!'],
+          shapes: [[[34, 31, 'bo$obo$2o!']], [[35, 31, 'o$o$o!'], [34, 32, '3o!']]] },
+        { unit: 'min', times: 10, wait: 84, side: 'r', body: [50, 45, '2o9$2o!'],
+          shapes: [[[44, 41, '2o$obo$bo!']], [[44, 42, '3o!'], [45, 41, 'o$o$o!']]] },
+        { unit: 'min', times: 20, wait: 161, side: 'l', body: [28, 45, '2bo$2b3o$5bo$4b2o7$14b2o$14bobo$16bo$16b2o5$4b2ob2o$2o3bob2o2b2o$o2bobo6bo$2b2ob7o$4bo$4bob4o$5b2o2bo!'],
+          shapes: [[[32, 56, 'bo$obo$obo$bo!']], [[34, 58, '2o$2o!']], [[35, 56, '2o$2o!']]] },
+        { unit: 'hr', times: 1, wait: 185, side: 'tl', body: [13, 43, 'o8bo$o8bo!'],
+          shapes: [[[24, 48, 'bo$obo$b2o!']], [[25, 48, 'o$o$o!'], [24, 49, '3o!']]] },
+        { unit: 'hr', times: 2, wait: 254, side: 'tl', body: [0, 47, '11bo$11b3o$14bo$13b2o2$4b2o$3bobo$3bo$2obo$bobob2o$bobob2o$2obo$o2b4o14b2o$b2o3bo14bobo$3b2o18bo$3bo19b2o$5bo$4b2o!'],
+          shapes: [[[10, 58, 'b2o$o2bo$b2o!']], [[10, 57, '2o$2o!']], [[12, 56, '2o$2o!']]] },
+        { unit: 'hr', times: 6, wait: 278, side: 'r', body: [25, 70, '2o9$2o!'],
+          shapes: [[[19, 66, '2o$obo$bo!']], [[19, 67, '3o!'], [20, 66, 'o$o$o!']]] },
+        { unit: 'half', times: 12, wait: 326, side: 'bl', body: [8, 74, '2obo$ob2o!'],
+          shapes: [[[13, 73, 'bo$obo$2o!']], [[0, 0, '!']]] }
+      ]
+    }
+  };
+
+  // ---------------------------------------------------------------- Life
   // Live cells are one sorted list of keys, y * 65536 + x + 32768, so they are
   // in row-major order. To make the next generation, read the list with three
   // pointers at once: shifted down a row, as is, and shifted up a row. Together
@@ -256,37 +318,47 @@
   // watch, and each resting shape has a hash (the xor of one random number per
   // live cell). A counter that leaves its resting shape has been hit by its
   // glider, so it already counts as its next digit.
-  const PAD = 8, AW = CLOCK.w + 2 * PAD, AH = CLOCK.h + 2 * PAD;
+  const PAD = 8, SETTLE = 12, STUCK = 170, DAY = 86400;        // cells, then generations
+  let CLOCK, AW, AH, counters = [], gun, kindOf, owner, salt, hashes, clockCells;
   const area = (x, y) => (x >= -PAD && y >= -PAD && x < CLOCK.w + PAD && y < CLOCK.h + PAD) ? (y + PAD) * AW + x + PAD : -1;
   let seed = 20261227;
   const rnd = () => { seed = Math.imul(seed ^ (seed >>> 15), 2246822519) + 1640531527 | 0; return Math.imul(seed ^ (seed >>> 13), 3266489917) | 1; };
-  const SETTLE = 6, STUCK = 170;                     // generations
-  const CARRY = [12, 12, 12, 120, 220];              // longest wait for a carry to reach each counter
+  const place = ([dx, dy, r]) => parseRLE(r).cells.map(([x, y]) => [x + dx, y + dy]);
 
-  const kindOf = new Int8Array(AW * AH);             // 0 other, 1 fixed part, 2 + i shape of counter i
-  const counters = CLOCK.counters.map((c, i) => {
-    const place = r => parseRLE(r).cells.map(([x, y]) => [x + c.x, y + c.y]);
-    const body = place(c.body), shapes = c.shapes.map(place), watch = new Int32Array(AW * AH);
-    for (const [x, y] of body.concat(...shapes))
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++)
-        if ((i || (!dx && !dy)) && !watch[area(x + dx, y + dy)]) watch[area(x + dx, y + dy)] = rnd();
-    for (const [x, y] of body) kindOf[area(x, y)] = 1;
-    for (const s of shapes) for (const [x, y] of s) kindOf[area(x, y)] = 2 + i;
-    const rest = shapes.map(s => body.concat(s).reduce((h, [x, y]) => h ^ watch[area(x, y)], 0));
-    return { ...c, i, shapesXY: shapes, watch, rest, size: shapes.length, value: null, resting: false, calm: 0, busy: 0, owed: 0, age: 0 };
-  });
-  const gun = { watch: new Int32Array(AW * AH), phase: new Map(), second: null };
-  for (let y = 0; y < CLOCK.gun.h; y++) for (let x = 0; x < CLOCK.gun.w; x++) gun.watch[area(CLOCK.gun.x + x, CLOCK.gun.y + y)] = rnd();
+  function useClock(name) {
+    CLOCK = CLOCKS[name]; CLOCK.name = name;
+    AW = CLOCK.w + 2 * PAD; AH = CLOCK.h + 2 * PAD;
+    kindOf = new Int8Array(AW * AH);                 // 0 other, 1 fixed part, 2 + i shape of counter i
+    owner = new Int8Array(AW * AH).fill(-1);         // the counter that watches this cell, or the gun
+    salt = new Int32Array(AW * AH);
+    const n = CLOCK.counters.length, watch = (cells, i) => { for (const [x, y] of cells) { const p = area(x, y); if (owner[p] < 0) { owner[p] = i; salt[p] = rnd(); } } };
+    hashes = new Int32Array(n + 1);
+    for (const [x, y] of place(CLOCK.fixed)) kindOf[area(x, y)] = 1;
+    counters = CLOCK.counters.map((c, i) => {
+      const body = place(c.body), shapes = c.shapes.map(ways => ways.map(place)), all = shapes.flat(2);
+      watch(body, i); watch(all, i);
+      for (const [x, y] of all) kindOf[area(x, y)] = 2 + i;
+      const rest = shapes.map(ways => ways.map(s => body.concat(s).reduce((h, [x, y]) => h ^ salt[area(x, y)], 0)));
+      const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+      const box = { x: Math.min(...xs) - 1, y: Math.min(...ys) - 1, x1: Math.max(...xs) + 2, y1: Math.max(...ys) + 2 };
+      return { ...c, i, shapesXY: shapes.map(w => w[0]), rest, box, size: shapes.length, value: null, resting: false, calm: 0, busy: 0, owed: 0, age: 0 };
+    });
+    const g = place(CLOCK.gun); watch(g, n);
+    gun = { x: Math.min(...g.map(p => p[0])), y1: Math.max(...g.map(p => p[1])) + 1, phase: new Map(), second: null };
+    // The clock starts in the morning. The same clock without its boat is twelve hours later.
+    const live = place([0, 0, CLOCK.rle]), boat = new Set(counters[n - 1].shapesXY[0].map(p => key(...p)));
+    clockCells = { am: live.map(p => key(...p)) }; clockCells.pm = clockCells.am.filter(k => !boat.has(k));
+    // Learn the gun's 60 phases by watching it for a minute.
+    setCells(clockCells.am, 0);
+    for (let t = 0; t < 60; t++) { hashAll(); gun.phase.set(hashes[n], (CLOCK.start + t) % 60); stepLife(); }
+  }
 
-  const hashes = new Int32Array(6);
   function hashAll() {
     hashes.fill(0);
     const { a, n } = life;
     for (let i = 0; i < n; i++) {
       const p = area(keyX(a[i]), keyY(a[i]));
-      if (p < 0) continue;
-      for (let c = 0; c < 5; c++) hashes[c] ^= counters[c].watch[p];
-      hashes[5] ^= gun.watch[p];
+      if (p >= 0 && owner[p] >= 0) hashes[owner[p]] ^= salt[p];
     }
   }
   // Look at the pattern afresh, with no memory of what came before. Counters
@@ -295,50 +367,50 @@
     hashAll();
     counters.forEach((c, i) => {
       if (which && !which[i]) return;
-      const v = c.rest.indexOf(hashes[i]);
+      const v = c.rest.findIndex(w => w.includes(hashes[i]));
       c.value = v < 0 ? null : v; c.resting = v >= 0; c.calm = c.busy = c.owed = c.age = 0;
     });
-    gun.second = gun.phase.get(hashes[5]) ?? null;
+    gun.second = gun.phase.get(hashes[counters.length]) ?? null;
   }
   // Follow the clock through one generation. When the gun starts a new minute,
   // every counter that ought to turn over is owed a step at once, and the debt
   // is settled when its glider arrives. If it never arrives, the debt is
-  // dropped, and the reading goes back to what the shapes say.
+  // dropped, and the reading goes back to what the shapes say. A glider can also
+  // come a little early, and then its counter holds the old digit until it's due.
   function readNext() {
     hashAll();
     const was = gun.second;
-    gun.second = gun.phase.get(hashes[5]) ?? null;
+    gun.second = gun.phase.get(hashes[counters.length]) ?? null;
     let carry = was === 59 && gun.second === 0 ? 1 : 0;
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < counters.length; i++) {
       const c = counters[i], h = hashes[i];
       if (carry && c.value !== null) { c.owed++; carry = digit(c) === 0 ? 1 : 0; } else carry = 0;
       if (c.value === null) {
-        const v = c.rest.indexOf(h);
+        const v = c.rest.findIndex(w => w.includes(h));
         if (v < 0) c.calm = 0;
         else if (++c.calm >= SETTLE) { c.value = v; c.resting = true; c.owed = 0; }
       } else if (c.resting) {
-        if (h !== c.rest[c.value]) {
+        if (!c.rest[c.value].includes(h)) {
           c.value = (c.value + 1) % c.size; c.resting = false; c.calm = c.busy = 0; c.owed--;
         }
       } else {
         c.busy++;
-        if (h === c.rest[c.value]) { if (++c.calm >= SETTLE) c.resting = true; }
+        if (c.rest[c.value].includes(h)) { if (++c.calm >= SETTLE) c.resting = true; }
         else { c.calm = 0; if (c.busy > STUCK) c.value = null; }
       }
-      if (c.owed) { if (++c.age > CARRY[i]) c.owed = c.age = 0; } else c.age = 0;
+      if (c.owed) { if (++c.age > c.wait) c.owed = c.age = 0; } else c.age = 0;
     }
   }
   const digit = c => c.value === null ? null : (((c.value + c.owed) % c.size) + c.size) % c.size * c.times;
   function reading() {
-    const d = counters.map(digit), add = (...v) => v.includes(null) ? null : v.reduce((p, q) => p + q, 0);
-    return { h: add(d[3], d[4]), m: add(d[0], d[1], d[2]), s: gun.second };
+    const add = unit => counters.reduce((sum, c) => c.unit !== unit ? sum : sum === null || digit(c) === null ? null : sum + digit(c), 0);
+    const half = digit(counters[counters.length - 1]);            // 0 for AM, 12 for PM
+    return { h: add('hr'), m: add('min'), s: gun.second, half };
   }
-
-  const clockCells = parseRLE(CLOCK.rle).cells.map(([x, y]) => key(x, y));
-  function freshClock() { setCells(clockCells, 0); readAfresh(); }
-  // Learn the gun's 60 phases by watching it for a minute.
-  setCells(clockCells, 0);
-  for (let t = 0; t < 60; t++) { hashAll(); gun.phase.set(hashes[5], (CLOCK.start + t) % 60); stepLife(); }
+  // Labels show when they are switched on and there is a clock to label.
+  const isClock = () => gun.second !== null || counters.some(c => c.value !== null);
+  const labelled = () => $('labels').checked && isClock();
+  function freshClock(pm) { setCells(pm ? clockCells.pm : clockCells.am, 0); readAfresh(); }
 
   // ---------------------------------------------------------------- Time
   // The generation to be at is always worked out from the system clock:
@@ -347,16 +419,15 @@
   // was in the background. Now, Set time, a new speed, a pause or an edit just
   // makes a new start.
   const $ = id => document.getElementById(id);
-  const DAY = CLOCK.period;
   let playing = true, speed = 1, start = { at: 0, gen: 0 }, intact = true, drawing = null;
   const restart = () => { start = { at: Date.now(), gen: life.gen }; };
-  const wallSeconds = () => { const d = new Date(); return (d.getHours() % 12) * 3600 + d.getMinutes() * 60 + d.getSeconds() + d.getMilliseconds() / 1000; };
+  const wallSeconds = () => { const d = new Date(); return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() + d.getMilliseconds() / 1000; };
   const advance = n => { while (n-- > 0) { stepLife(); readNext(); } };
 
-  function setClock(seconds) {                       // seconds after 12:00:00
-    const whole = Math.floor(seconds);
-    freshClock();
-    advance(((whole - CLOCK.start) % DAY + DAY) % DAY);
+  function setClock(seconds) {                       // seconds after midnight
+    const whole = Math.floor(seconds), ahead = ((whole - CLOCK.start) % DAY + DAY) % DAY, pm = ahead >= DAY / 2;
+    freshClock(pm);
+    advance(ahead - (pm ? DAY / 2 : 0));
     intact = true;
     start = { at: Date.now() - (seconds - whole) * 1000, gen: life.gen };
   }
@@ -364,8 +435,19 @@
     const before = Date.now();
     setClock(wallSeconds());
     start.at -= Date.now() - before;                 // count the time that took
-    undoList.length = 0; speed = 1; playing = true; $('labels').checked = true;
+    undoList.length = 0; speed = 1; playing = true;
     refresh();
+  }
+
+  // Change to the other clock, showing the same time if there is one.
+  function choose(name) {
+    if (name === CLOCK.name) return;
+    const r = reading(), at = [r.h, r.m, r.s, r.half].includes(null) ? null : (r.h + r.half) * 3600 + r.m * 60 + r.s;
+    const inStep = playing && speed === 1 && at !== null && Math.abs(at - wallSeconds()) < 2;
+    useClock(name); buildKey(); undoList.length = 0;
+    if (at === null || inStep) now();
+    else { setClock(at); refresh(); }
+    fit(); refresh();
   }
 
   function frame() {
@@ -389,15 +471,15 @@
 
   // ---------------------------------------------------------------- Board
   const board = $('board'), g = board.getContext('2d');
-  const view = { x: CLOCK.w / 2, y: CLOCK.h / 2, z: 8 };       // centre, and pixels per cell
+  const view = { x: 0, y: 0, z: 8 };       // centre, and pixels per cell
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const COLOR = { cell: css('--cell'), glider: css('--glider'), min: css('--min'), hr: css('--hr'), board: css('--board') };
+  const COLOR = { cell: css('--cell'), glider: css('--glider'), min: css('--min'), hr: css('--hr'), half: css('--half'), board: css('--board') };
   let dirty = true, bw = 0, bh = 0, fitted = true;
   const toCell = (px, py) => [Math.floor((px - bw / 2) / view.z + view.x), Math.floor((py - bh / 2) / view.z + view.y)];
 
   function fit() {
-    let x0 = 0, y0 = -5, x1 = CLOCK.w, y1 = CLOCK.h + 5;
-    if (!$('labels').checked && life.n) {
+    let x0 = -1, y0 = -3, x1 = CLOCK.w + 1, y1 = CLOCK.h + 3;
+    if (!labelled() && life.n) {
       x0 = y0 = Infinity; x1 = y1 = -Infinity;
       for (let i = 0; i < life.n; i++) { const x = keyX(life.a[i]), y = keyY(life.a[i]); x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
     }
@@ -411,7 +493,7 @@
     view.z = z; fitted = false; dirty = true;
   }
   function paint() {
-    const r = Math.min(window.devicePixelRatio || 1, 2), z = view.z, labels = $('labels').checked;
+    const r = Math.min(window.devicePixelRatio || 1, 2), z = view.z, labels = labelled();
     g.setTransform(r, 0, 0, r, 0, 0);
     g.fillStyle = COLOR.board; g.fillRect(0, 0, bw, bh);
     const ox = bw / 2 - view.x * z, oy = bh / 2 - view.y * z;
@@ -422,18 +504,23 @@
       g.stroke();
     }
     if (labels) {
-      const f = Math.max(11, Math.min(20, z * 2.6));
-      g.font = '600 ' + f + 'px system-ui, sans-serif'; g.lineWidth = 1.5; g.textBaseline = 'alphabetic';
-      counters.forEach((c, i) => {
-        const d = digit(c), x = ox + c.x * z, y = oy + c.y * z;
+      // Where there is room, each box also says what it is worth.
+      const f = Math.max(10, Math.min(22, z * 2.4)), roomy = z >= 6, gap = Math.max(3, z * 0.5);
+      g.font = '600 ' + f + 'px system-ui, sans-serif'; g.textBaseline = 'top'; g.lineWidth = Math.max(1.25, z * 0.18);
+      for (const c of counters) {
+        const d = digit(c), x = ox + c.box.x * z, y = oy + c.box.y * z, x1 = ox + c.box.x1 * z, y1 = oy + c.box.y1 * z;
         g.strokeStyle = g.fillStyle = COLOR[c.unit];
-        g.globalAlpha = 0.5; g.strokeRect(x, y, c.w * z, c.h * z); g.globalAlpha = 1;
-        g.fillText((d === null ? '?' : d) + ' ' + c.unit, x, i === 2 ? y + c.h * z + f + 2 : y - 5);
-      });
-      g.fillStyle = COLOR.glider;
-      g.fillText((gun.second === null ? '?' : gun.second) + ' sec', ox + (CLOCK.gun.x + 2) * z, oy + (CLOCK.gun.y + CLOCK.gun.h + 0.5) * z + f);
+        g.globalAlpha = 0.65; g.strokeRect(x, y, x1 - x, y1 - y); g.globalAlpha = 1;
+        const text = d === null ? '?' : c.unit === 'half' ? (d ? 'PM' : 'AM') : d + (roomy ? ' ' + c.unit : ''), side = c.side;
+        g.textAlign = side === 'l' || side === 'tr' || side === 'br' ? 'right' : 'left';
+        const tx = side === 'l' ? x - gap : side === 'r' ? x1 + gap : side[1] === 'r' ? x1 : x;
+        const ty = side[0] === 't' ? y - gap - f * 0.9 : side[0] === 'b' ? y1 + gap : (y + y1 - f * 0.9) / 2;
+        g.fillText(text, tx, ty);
+      }
+      g.textAlign = 'left'; g.fillStyle = COLOR.glider;
+      g.fillText((gun.second === null ? '?' : gun.second) + (roomy ? ' sec' : ''), ox + CLOCK.sec[0] * z, oy + CLOCK.sec[1] * z);
     }
-    const size = z >= 4 ? z - Math.max(0.6, z * 0.1) : Math.max(z, 1), layers = { cell: [], glider: [], min: [], hr: [] };
+    const size = z >= 4 ? z - Math.max(0.6, z * 0.1) : Math.max(z, 1), layers = { cell: [], glider: [], min: [], hr: [], half: [] };
     for (let i = 0; i < life.n; i++) {
       const cx = keyX(life.a[i]), cy = keyY(life.a[i]), x = ox + cx * z, y = oy + cy * z;
       if (x < -z || y < -z || x > bw || y > bh) continue;
@@ -448,41 +535,54 @@
   new ResizeObserver(() => {
     const b = board.parentElement.getBoundingClientRect(), r = Math.min(window.devicePixelRatio || 1, 2);
     bw = b.width; bh = b.height; board.width = Math.round(bw * r); board.height = Math.round(bh * r);
+    if (!CLOCK) return;
     if (fitted) fit();
     paint();
   }).observe(board.parentElement);
 
   // ---------------------------------------------------------------- Report
   const two = v => v === null ? '??' : String(v).padStart(2, '0');
-  const keyBoxes = counters.map(c => {
-    const xs = c.shapesXY.flat().map(p => p[0]), ys = c.shapesXY.flat().map(p => p[1]);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), n = Math.max(x1 - x0, y1 - y0) + 3, u = 80 / n;
-    const row = document.createElement('div'); row.className = 'key';
-    (c.unit === 'hr' ? $('keyHr') : $('keyMin')).append(row);
-    return c.shapesXY.map((s, v) => {
-      const box = document.createElement('div'), pic = document.createElement('canvas');
-      pic.width = pic.height = 80; const q = pic.getContext('2d'); q.fillStyle = COLOR[c.unit];
-      for (const [x, y] of s) q.fillRect((x - (x0 + x1) / 2 + n / 2 - 0.5) * u, (y - (y0 + y1) / 2 + n / 2 - 0.5) * u, u * 0.9, u * 0.9);
-      box.append(pic, String(v * c.times)); row.append(box);
-      return box;
+  let keyBoxes = [];
+  function buildKey() {
+    $('keyHr').replaceChildren(); $('keyMin').replaceChildren();
+    document.querySelectorAll('#which button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === CLOCK.name));
+    $('order').textContent = CLOCK.order;
+    // Largest first, with the two-digit counters in pairs.
+    const rows = {};
+    keyBoxes = counters.map(c => {
+      const pts = c.shapesXY.flat(), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), n = Math.max(x1 - x0, y1 - y0) + 3, u = 80 / n;
+      const group = document.createElement('div'); group.className = 'key'; rows[c.i] = group;
+      return c.shapesXY.map((s, v) => {
+        const box = document.createElement('div'), pic = document.createElement('canvas');
+        pic.width = pic.height = 80; const q = pic.getContext('2d'); q.fillStyle = COLOR[c.unit];
+        for (const [x, y] of s) q.fillRect((x - (x0 + x1) / 2 + n / 2 - 0.5) * u, (y - (y0 + y1) / 2 + n / 2 - 0.5) * u, u * 0.9, u * 0.9);
+        box.append(pic, c.unit === 'half' ? (v ? 'PM' : 'AM') : String(v * c.times)); group.append(box);
+        return box;
+      });
     });
-  });
+    for (const [id, units] of [['keyHr', ['hr', 'half']], ['keyMin', ['min']]]) {
+      const mine = counters.filter(c => units.includes(c.unit)).reverse();
+      for (const c of [...mine.filter(c => c.unit !== 'half' && c.size === 2), ...mine.filter(c => c.unit !== 'half' && c.size > 2), ...mine.filter(c => c.unit === 'half')]) $(id).append(rows[c.i]);
+    }
+  }
   function report() {
-    const on = $('labels').checked, r = reading();
+    const on = labelled(), r = reading();
     $('keys').hidden = !on;
     counters.forEach((c, i) => { const d = digit(c); keyBoxes[i].forEach((b, v) => b.classList.toggle('on', d === v * c.times)); });
     const known = r.h !== null || r.m !== null || r.s !== null;
-    $('time').textContent = !known ? 'No clock' : (r.h === null ? '??' : r.h % 12 || 12) + ':' + two(r.m) + ':' + two(r.s);
+    $('time').textContent = !known ? 'No clock' : (r.h === null ? '??' : r.h % 12 || 12) + ':' + two(r.m) + ':' + two(r.s) + (r.half === null ? '' : r.half ? ' PM' : ' AM');
     let note;
     if (!known) note = 'There is no clock on the board. Now brings one back.';
     else if (r.h === null || r.m === null || r.s === null) note = 'Some of the clock can\u2019t be read right now.';
     else {
-      const shown = (r.h % 12) * 3600 + r.m * 60 + r.s, off = ((shown - Math.floor(wallSeconds())) % DAY + DAY) % DAY, d = Math.min(off, DAY - off);
+      const day = r.half === null ? DAY / 2 : DAY, shown = ((r.h % 12) + (r.half || 0)) * 3600 + r.m * 60 + r.s;
+      const off = ((shown - Math.floor(wallSeconds())) % day + day) % day, d = Math.min(off, day - off);
       if (speed !== 1) note = 'Running at ' + speed.toLocaleString() + ' times normal speed.';
       else if (d <= 1) note = 'Matches your computer\u2019s clock.';
       else {
         const h = Math.floor(d / 3600), m = Math.floor(d / 60) % 60, s = d % 60;
-        note = [h && h + ' h', m && m + ' min', !h && s && s + ' s'].filter(Boolean).join(' ') + (off < DAY / 2 ? ' ahead of' : ' behind') + ' your computer\u2019s clock.';
+        note = [h && h + ' h', m && m + ' min', !h && s && s + ' s'].filter(Boolean).join(' ') + (off < day / 2 ? ' ahead of' : ' behind') + ' your computer\u2019s clock.';
       }
       if (!playing) note = 'Paused. ' + (speed === 1 ? note : '');
     }
@@ -498,34 +598,36 @@
 
   // ---------------------------------------------------------------- Editing
   const undoList = [];
-  const remember = () => {
-    undoList.push({ cells: life.a.slice(0, life.n), gen: life.gen, intact, labels: $('labels').checked,
+  const snapshot = () => ({ name: CLOCK.name, cells: life.a.slice(0, life.n), gen: life.gen, intact,
       state: counters.map(({ value, resting, calm, busy, owed, age }) => ({ value, resting, calm, busy, owed, age })) });
+  const remember = () => {
+    undoList.push(snapshot());
     if (undoList.length > 100) undoList.shift();
   };
   function undo() {
     const u = undoList.pop();
     if (!u) return;
-    setCells(u.cells, u.gen); intact = u.intact; $('labels').checked = u.labels; readAfresh();
+    setCells(u.cells, u.gen); intact = u.intact; readAfresh();
     counters.forEach((c, i) => Object.assign(c, u.state[i]));
     restart(); refresh();
   }
   function touched(cells) {                          // reread only the counters that were changed
     intact = false;
-    const hit = counters.map(c => cells.some(([x, y]) => { const p = area(x, y); return p >= 0 && c.watch[p]; }));
+    const hit = counters.map(c => cells.some(([x, y]) => { const p = area(x, y); return p >= 0 && owner[p] === c.i; }));
     readAfresh(hit);
   }
   function load(cells) {
-    remember();
+    const before = snapshot();
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const [x, y] of cells) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    const w = x1 - x0 + 1, h = y1 - y0 + 1, clocky = w === CLOCK.w && h === CLOCK.h;
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, name = Object.keys(CLOCKS).find(k => CLOCKS[k].w === w && CLOCKS[k].h === h), clocky = !!name;
+    if (clocky && name !== CLOCK.name) { useClock(name); buildKey(); undoList.length = 0; }
     const dx = clocky ? -x0 : Math.round((CLOCK.w - w) / 2) - x0, dy = clocky ? -y0 : Math.round((CLOCK.h - h) / 2) - y0;
+    if (before.name === CLOCK.name) undoList.push(before);
     setCells(cells.map(([x, y]) => key(x + dx, y + dy)), 0);
     readAfresh();
     intact = false;
-    $('labels').checked = counters.some(c => c.value !== null) || gun.second !== null;
-    if (!$('labels').checked) playing = false;
+    if (!isClock()) playing = false;
     restart(); fit(); refresh();
   }
 
@@ -586,20 +688,20 @@
   $('pan').onclick = () => useTool('pan'); $('draw').onclick = () => useTool('draw');
   $('zoomIn').onclick = () => zoom(1.4); $('zoomOut').onclick = () => zoom(1 / 1.4);
   $('now').onclick = now; $('labels').onchange = () => { dirty = true; };
-  $('clear').onclick = () => { remember(); setCells([], 0); readAfresh(); intact = false; playing = false; $('labels').checked = false; useTool('draw'); restart(); refresh(); };
+  $('clear').onclick = () => { remember(); setCells([], 0); readAfresh(); intact = false; playing = false; useTool('draw'); restart(); refresh(); };
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
   $('set').onclick = () => {
     const d = new Date(); $('tErr').textContent = '';
-    $('tIn').value = (d.getHours() % 12 || 12) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
+    $('tIn').value = (d.getHours() % 12 || 12) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds()) + (d.getHours() < 12 ? ' AM' : ' PM');
     $('dSet').showModal(); $('tIn').select();
   };
   $('tOk').onclick = e => {
     e.preventDefault();
-    const m = $('tIn').value.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(?:[ap]\.?m\.?)?$/i);
-    if (!m || +m[1] > 23 || +m[2] > 59 || +(m[3] || 0) > 59) { $('tErr').textContent = 'Type a time like 4:12 or 4:12:36.'; return; }
-    setClock((+m[1] % 12) * 3600 + +m[2] * 60 + +(m[3] || 0));
-    undoList.length = 0; speed = 1; playing = true; $('labels').checked = true; $('dSet').close(); refresh();
+    const m = $('tIn').value.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(?:([ap])\.?m?\.?)?$/i), half = m && m[4] && m[4].toLowerCase();
+    if (!m || +m[1] > 23 || (half && (+m[1] < 1 || +m[1] > 12)) || +m[2] > 59 || +(m[3] || 0) > 59) { $('tErr').textContent = 'Type a time like 4:12 PM, 4:12:36 PM or 16:12:36.'; return; }
+    setClock((half ? +m[1] % 12 + (half === 'p' ? 12 : 0) : +m[1]) * 3600 + +m[2] * 60 + +(m[3] || 0));
+    undoList.length = 0; speed = 1; playing = true; $('dSet').close(); refresh();
   };
   $('paste').onclick = () => { $('pErr').textContent = ''; $('pIn').value = ''; $('dPaste').showModal(); };
   $('pOk').onclick = e => {
@@ -651,6 +753,9 @@
     e.preventDefault();
   });
 
+  $('which').onclick = e => { const b = e.target.closest('button'); if (b) choose(b.dataset.v); };
+  const asked = location.hash.slice(1);
+  useClock(CLOCKS[asked] ? asked : 'legible'); buildKey(); fit();
   now();
   requestAnimationFrame(frame);
 }());

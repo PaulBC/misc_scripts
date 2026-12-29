@@ -1,0 +1,22 @@
+#N Twelve-hour oscillator with two filters, period 43200
+#C One generation per second. Not set to any particular time yet.
+#C Period-60 gun, blocker (halves), divide by 3, divide by 5, Rich's p16 (halves),
+#C divide by 4, divide by 3: 60 x 2 x 3 x 5 x 2 x 4 x 3 = 43200.
+#C Components: gun (Caleb R. Hilton); tremi-, quadri- and quinti-Snark (Tanner Jacobi);
+#C blocker (Robert Wainwright); Rich's p16 (Rich Holmes). Patterns from conwaylife.com.
+x = 72, y = 59, rule = B3/S23
+9bo$9b3o37b2o$12bo36bob2o$3bo7b2o37bo2bo$o2b3o39bo4bo2bo$3o3bo37bobo
+3bo2bo$3b2obo38b2o3b3o$2obobo17b2o$o2bo18bo2bo19b2o3b3o$bo2bo18b2o19b
+obo3bo2bo$4bo5b2o33bo4bo2bo$4bo5b2o38bo2bo$26b2o21bob2o$2b2o22bo22b2o
+$2obo23b3o26b2o$2obob2o22bo27bo$3bobo5b2o42bo5b2o$4obo2bo3bo42b2o5bo$
+o3bobob4o50bob2o$b3ob2o29b2o17b2o2b2obo2bo$5b5o26bo18b2o3bob2o$obo6bo
+7b2o19bo21bo$2obo2b3o9bo18b2o20b2o$3bobo12bobo14bo3b2o25b2o$3bo2bo12b
+2o14b4o2bo24bobo$4b2o32bob2o26bo$9b4o15b2o5b2obobo27bob2o$8bo7b2o10b
+2o5b2obobo17b2o5b2obobo$8bo3b2o2b2o20bob2o16b2o5b2obobo$9bo2b2o24bo
+29bob2o$36bobo10b2o14b4o2bo$36b2o10bobo14bo3b2o$48bo18b2o$27b2o11bo6b
+2o19bo$27bo12b3o23bo$6b3o14b2o3b3o12bo22b2o$4bob3o14bo6bo11b2o$3bobob
+o13bobo$3bo2bo7bo6b2o10b2o$4b2o7bobo16bobo$13bobo16bo$14bo14b2obo$16b
+3o11bobob2o$16bo6b2o5bobob2o3b2o$17bo5b2o4b2obo6b2o$29bo2b4o14b2o$30b
+2o3bo14bobo$32b2o18bo$2b2o28bo19b2o$2bo31bo$3b3o27b2o$4bob2ob2o$2bo7b
+o6b2ob2o$2b5obobob2ob2ob2obo$7b2obobo$4b2o4bobobob2ob2o31b2o$4bo5bo2b
+2obo3bo31bobo$5bo3b2o5bo3bobo31bo$4b2o10b2o3b2o31b2o!

@@ -1,0 +1,20 @@
+#N 12-hour clock, life-clock-shuttle-p43200
+#C One generation per second; period 43,200. Stage order: 4(two shuttles) 3 5 4(two shuttles) 3
+#C both divide-by-4s are two queen bee shuttles, each with a boat (1) or a blinker (0).
+#C Starting time not set to a real time of day.
+x = 62, y = 100, rule = B3/S23
+14b2o$14bo2bo$6b5o7bo6b2o$5bo5bo6bo6b2o$5bo3b2o7bo$6bo7bo2bo$14b2o17bo
+7b2o$33b3o5b2o$36bo18b2o$26b3o6b2o13b2o4bo$50bo2b3o$51bobo$50b2o$37b3o
+10bo2bo2bo$37bobo11bob4o$37bo2bo10bo$38b2o13b2o$18b3o30bo2bo$12b2o37b
+3o$12b2o$49b7o$49bo5bo$13bo37b2o$12b3o17b3o14bo2bo$11bo3bo16b3obo12bob
+o$13bo19bobobo10bo2bobob2o$10bo5bo17bo2bo5bo4b2obob2obo$10bo5bo18b2o4b
+3o2bobo2bo$11bo3bo24bo5b2o2b2o$12b3o25b2o2$49b2o$49bobo$51bo$51bob2o$
+48b2obobo$10b2o36b2obobo$11bo30b2o7bob2o$8b3o21b2o7bo2bo3b4o2bo$8bo22b
+obo8b2o4bo3b2o$31bo18b2o$30b2o19bo$49bo$49b2o6$30bo$28b2o$14bo14b2o$
+14b3o$5bo11bo$4bobo9b2o31bo$3bo2bo27bo14b2o$3b4ob2o22b3o5b2o2b2o4b2o$
+7bobo21bo8b2o2b2o4b3o$2o3bobo23b2o11b2o4b2o$o2b3ob2o6b2o32b2o7b2o$b2o
+3b2o2bo4b2o32bo8bobo$4bo2bo2bo17b2o30bo$b4o3bo18bo2bo29b2o$o2bo24b2o8b
+3o$2o3$16b2o$17bo$14b3o$14bo$46b3o$53b2o$53b2o$29bo$29b3o$32bo$31b2o2$
+22b2o$21bobo$21bo$18b2obo$19bobob2o$19bobob2o26b5o$18b2obo7b2o19bob3ob
+o$18bo2b4o3bo2bo7b2o10bo3bo$19b2o3bo4b2o8bobo10b3o$21b2o18bo11bo$21bo
+19b2o$23bo$22b2o$53b2o$53b2o3$41b2o$41bobo$43bo$43b2o!

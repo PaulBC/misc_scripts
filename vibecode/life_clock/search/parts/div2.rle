@@ -1,0 +1,5 @@
+#N Divide by 2: boat/blinker reaction (Paul Callahan and Claude, Dec 2026) with a blocker
+#C (Robert Wainwright) as the sparker, an idea from KtT
+#C Shown with the glider that is about to arrive.
+x = 12, y = 18, rule = B3/S23
+10bo$9bo$9b3o3$6b3o3$b2o$b2o3$2b2o$ob2o$o$o$o2bo$b2o!

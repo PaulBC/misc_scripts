@@ -1,0 +1,13 @@
+#N Divide by 4, 28 x 16
+#C Two copies of the blocker divide by 2, one feeding the other.
+#C 16 gliders arrive 120 generations apart; 4 come out.
+#C Boat/blinker reaction: Paul Callahan, found with Claude, December 2026.
+#C Blocker (Robert Wainwright) as the sparker: an idea from KtT's period-128 gun.
+x = 463, y = 471, rule = B3/S23
+460bo$460bobo$460b2o28$430bo$430bobo$430b2o28$400bo$400bobo$400b2o28$
+370bo$370bobo$370b2o28$340bo$340bobo$340b2o28$310bo$310bobo$310b2o28$
+280bo$280bobo$280b2o28$250bo$250bobo$250b2o28$220bo$220bobo$220b2o28$
+190bo$190bobo$190b2o28$160bo$160bobo$160b2o28$130bo$130bobo$130b2o28$
+100bo$100bobo$100b2o28$70bo$70bobo$70b2o28$40bo$40bobo$40b2o28$10bo$
+10bobo$10b2o3$6b3o3$b2o$bo2bo2$bo2bo$o2bo$obo11b3o$bo2$b2o17b2o$b2o
+16b3o$18bobo2bo2b2o$18b2o2b2o2b2o$22b2o!

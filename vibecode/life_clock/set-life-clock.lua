@@ -3,35 +3,40 @@
 local g = golly()
 
 if g.getgen() ~= "0" then g.reset() end      -- back to the starting pattern
-local pop = tonumber(g.getpop())
-local labeled = g.getrule():sub(1, 11) == "LifeHistory"
+local labeled = g.getrule():sub(1, 2) ~= "B3"  -- LifeHistory or LifeClock
 local info = g.getinfo()
 
-local rate                                    -- generations per second
-if labeled or pop == 479 or pop == 468 or pop == 482 or pop == 489 then rate = 1
-elseif pop == 725 then rate = 120             -- hours, minutes and seconds clock
-else g.exit("Open one of the Life clock patterns first.") end
-
--- time shown at generation 0, in seconds after 12:00:00
-local offset = 0
-if info:find("11:55:12", 1, true) then offset = 42912
-elseif info:find("12:04:12", 1, true) then offset = 252 end
-
-local typed = g.getstring("Time to show (hh:mm or hh:mm:ss):", os.date("%I:%M:%S"), "Set the Life clock")
-local h, m, s = typed:match("^%s*(%d+):(%d%d):(%d%d)%s*$")
-if not h then
-    h, m = typed:match("^%s*(%d+):(%d%d)%s*$")
-    s = "0"
+-- The comments in each clock file give its speed and the time it starts at.
+local rate = tonumber(info:match("(%d+) generations per second"))
+if not rate then
+    if info:find("ne generation per second", 1, true) or info:find("1 gen/s", 1, true) then rate = 1
+    else g.exit("Open one of the Life clock patterns first.") end
 end
+if info:find("[Nn]ot set to a") then g.exit("This clock isn't set to a time of day.") end
+
+local ampm = info:find("eriod 86400", 1, true)  -- a 24-hour clock, with an AM/PM box
+local day = ampm and 86400 or 43200
+
+local offset = 0                              -- time at generation 0, in seconds after midnight or 12:00:00
+local h0, m0, s0, half = info:match("Generation 0 is (%d+):(%d%d):(%d%d) ?([AP]?)")
+if not h0 then h0, m0, s0 = info:match("(%d+):(%d%d):(%d%d)") end
+if h0 then offset = (h0 % 12) * 3600 + m0 * 60 + s0 end
+if ampm and half == "P" then offset = offset + 43200 end
+
+local typed = g.getstring("Time to show, such as 4:12:36 PM or 16:12:36:", os.date("%I:%M:%S %p"), "Set the Life clock")
+local h, m, rest = typed:match("^%s*(%d+):(%d%d)(.*)$")
+local s, pm = (rest or ""):upper():match("^:(%d%d)%s*([AP]?)M?%s*$")
+if not s then s = "0"; pm = (rest or "?"):upper():match("^%s*([AP]?)M?%s*$") end
 h, m, s = tonumber(h), tonumber(m), tonumber(s)
-if not h or h > 23 or m > 59 or s > 59 then
-    g.exit("Please type a time like 04:12:36.")
+if not h or not pm or m > 59 or s > 59 or h > 23 or (pm ~= "" and (h < 1 or h > 12)) then
+    g.exit("Please type a time like 4:12:36 PM or 16:12:36.")
 end
+if pm ~= "" then h = h % 12 + (pm == "P" and 12 or 0) end
 
-local gens = ((h % 12) * 3600 + m * 60 + s - offset) % 43200 * rate
+local gens = (h * 3600 + m * 60 + s - offset) % day * rate
 g.show("Setting the clock...")
 if not labeled then g.setalgo("HashLife") end
 if gens > 0 then g.run(gens) end
 g.fit()
 g.update()
-g.show(string.format("Set to %d:%02d:%02d (generation %d)", (h + 11) % 12 + 1, m, s, gens))
+g.show(string.format("Set to %d:%02d:%02d%s (generation %d)", (h + 11) % 12 + 1, m, s, ampm and (h < 12 and " AM" or " PM") or "", gens))

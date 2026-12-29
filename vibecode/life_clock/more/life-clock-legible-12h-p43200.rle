@@ -1,0 +1,19 @@
+#N Twelve-hour clock, 105 x 46
+#C Period 43200, one generation per second. Generation 0 is 11:50:49.
+#C Minutes = 1 MIN + 5 MIN + 15 MIN + 30 MIN. Hours = 1 HR + 3 HR + 6 HR, where 0 means 12.
+#C Generation = seconds since 12:00:00, plus 551 (mod 43200).
+x = 105, y = 46, rule = B3/S23
+66b2o10b2o3b2o$15b4o48bo3b2o5bo3bobo$14bo7b2o42bo5bo2b2obo3bo$14bo3b
+2o2b2o26b2o2bo11b2o4bobobob2ob2o$15bo2b2o29bob4o14b2obobo$49bo14b5obo
+bob2ob2ob2obo$47b2ob7o7bo7bo6b2ob2o$11bo14bo18bo2bobo6bo8bob2ob2o$11b
+3o12bo18b2o3bob2o2b2o7b3o$14bo11bo22b2ob2o10bo$13b2o49b2o2$4b2o$3bobo
+45b2o$3bo47b2o8b2o16bo5b2o$2obo57bo16bo6b2o$bobob2o5b2o45bobo16b3o$bo
+bob2o5b2o45b2o15bo$2obo71bobo$o2b4o14b2o43b2o7bobo$b2o3bo14bobo41bo2b
+o7bo6b2o14b2o$3b2o18bo41bobobo13bobo12bo2bo$3bo19b2o41bob3o14bo13bobo
+$5bo35b3o24b3o14b2o9b3o2bob2o$4b2o43b2o44bo6bobo$50bo44b5o$2o45b3o48b
+2ob3o$bo19bo13bo11bo45b4obobo3bo$bobo17bo8b3ob2o2b2o52bo3bo2bob4o$2b
+2o17bo8b4o4b2o52b2o5bobo$34b2o39bo22b2obob2o$26b2o47b3o7bobo13bob2o$
+26b2o50bo7b2o13b2o$26b2o49b2o7bo$26bo73bo$25bobo67b2o3bo$12bo12bob2o
+51b2o13b2o3bo2bo$12bo66bo2bo18bo2bo$12bo67b2o17bobob2o$26b2o70bob2o$
+6bobo17b2o70bo3b3o$5bo93b3o2bo$2o2bo4bo82b2o7bo$2obo2bob2o82bo$4b2o
+87b3o$95bo!
