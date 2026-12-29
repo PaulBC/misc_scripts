@@ -10,7 +10,7 @@ The 11 [7 × 7 tiles](../README.md) for 3D printing. Each live cell is a round b
 
 - **Snap:** the group of three near the middle of each side holds the tiles together. Right and bottom sides have tab, socket, tab, and left and top sides have socket, tab, socket, so tiles only join facing the same way. It is the snap from Paul Callahan's [Penrose tiles](https://www.printables.com/model/1238240-small-penrose-kites-and-darts-with-improved-snap-f).
 - **Key:** the wide tab or socket on each side is loose. Its position gives the color, so sides that don't match won't close.
-- **Numbers underneath:** the tile number is in the middle, underlined, and the color of each side is next to it. Two sides join when their numbers match. The numbers are upright when you turn a tile over like a page, so left and right are swapped.
+- **Numbers underneath:** the tile number is in the middle, underlined, and the color of each side is next to it. Two sides join when their numbers match. The numbers are upright when you turn a tile over like a page, so left and right are swapped. The closed digits have gaps, like a stencil, so that no small loose piece has to stick to the bed.
 
 ![The undersides](undersides.png)
 
@@ -48,7 +48,7 @@ These have no connectors, and the undersides are flat. The tiles are exactly 28 
 | `stl/` | One STL per plain tile, in mm. Each is a closed solid with its underside at z = 0 and its lower left corner at the origin. |
 | `heightmaps/` | The plain tiles as 16-bit grayscale PNGs, 700 × 700 pixels. Black is the underside (0), the background is 80% gray (2.4 mm), and white is the top of a button (3 mm). |
 | `height_tiles.py` | Makes all of these. It uses `tiles.py` and `make_patch.py` from the parent directory, so keep this directory inside `conway_wang/`. Needs numpy and Pillow, and `--snaps` needs manifold3d. |
-| `check_snaps.py` | Checks that matching sides close, and that sides of different colors or turned tiles collide. |
+| `check_snaps.py` | Checks that matching sides close, and that sides of different colors or turned tiles collide. Also checks that the first layer has no loose parts. |
 
 ```
 python height_tiles.py --snaps                  # the files in stl_snaps/

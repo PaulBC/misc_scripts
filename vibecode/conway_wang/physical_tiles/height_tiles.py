@@ -148,29 +148,49 @@ def side_parts(side, color):
     return tabs, [], sockets + [(key + a, key + b) for a, b in (KEY_SOCKET,)]
 
 
-SEGMENTS = dict(zip("0123456789", "abcdef i abged abgcd fgbc afgcd afgedc abc abcdefg abcdfg".split()))
+# Closed loops have a gap (capital letters), like a stencil. Otherwise the middle of a 6 or a 0 is a tiny island on the
+# first layer, held only by the bed.
+SEGMENTS = dict(zip("0123456789", "aBCdEF i abged abgcd fgbc afgcd afgeDc abc AbcDefg Abcdfg".split()))
+STENCIL_GAP = 1.0
+GROOVE = 0.6  # depth of the straight sides, in mm; above that the groove closes at 45 degrees, so nothing is bridged
 
 
-def digit_bars(text, x, y, height, stroke):
+def digit_bars(text, x, y, width, height, stroke):
     """Seven-segment digits centered on (x, y), as rectangles (x0, y0, x1, y1)."""
-    w, h, t = 0.6*height, height, stroke
+    w, h, t = width, height, stroke
     shape = {"a": (0, h-t, w, h), "g": (0, (h-t)/2, w, (h+t)/2), "d": (0, 0, w, t),
              "f": (0, h/2-t/2, t, h), "b": (w-t, h/2-t/2, w, h), "e": (0, 0, t, h/2+t/2), "c": (w-t, 0, w, h/2+t/2),
              "i": (w/2 - 0.75*t, 0, w/2 + 0.75*t, h)}  # a lone stroke prints narrow, so it is wider
+    cut = STENCIL_GAP/2
+    for k in "AD":  # a gap in the middle of the top or bottom
+        x0, y0, x1, y1 = shape[k.lower()]
+        shape[k] = [(x0, y0, w/2 - cut, y1), (w/2 + cut, y0, x1, y1)]
+    for k in "BF":  # a gap halfway up the sides
+        shape[k] = [(shape[k.lower()][0], h/2 + cut, shape[k.lower()][2], h)]
+    for k in "CE":
+        shape[k] = [(shape[k.lower()][0], 0, shape[k.lower()][2], h/2 - cut)]
     step = w + 1.3*t
     left = x - (step*len(text) - 1.3*t)/2
     return [(left + i*step + a, y - h/2 + b, left + i*step + c, y - h/2 + d)
-            for i, ch in enumerate(text) for a, b, c, d in (shape[k] for k in SEGMENTS[ch])]
+            for i, ch in enumerate(text) for k in SEGMENTS[ch]
+            for a, b, c, d in (shape[k] if k.isupper() else [shape[k]])]
+
+
+def groove(a, b, c, d):
+    """Corners of the solid to cut for a rectangle: straight sides, then a 45 degree roof."""
+    half = min(c - a, d - b)/2
+    top = [(x, y, GROOVE + half) for x in (a + half, c - half) for y in (b + half, d - half)]
+    return [(x, y, z) for x in (a, c) for y in (b, d) for z in (-1, GROOVE)] + top
 
 
 def underside(number, colors, size):
     """Rectangles to engrave, as seen from above, so mirrored left to right."""
     m, far = size/2, size - 5.2
-    bars = digit_bars(str(number), m, m + 0.3, 7, 1.1)
-    half = 2.1 if number < 10 else 4.9
+    bars = digit_bars(str(number), m, m + 0.3, 5.2, 7, 1.1)
+    half = 2.6 if number < 10 else 5.9
     bars.append((m - half, m - 5.1, m + half, m - 4.2))
     for color, (x, y) in zip(colors, ((m, far), (5.2, m), (m, 5.2), (far, m))):  # as seen from below
-        bars += digit_bars(str(color), x, y, 5, 0.9)
+        bars += digit_bars(str(color), x, y, 3, 5, 0.9)
     return [(size - c, b, size - a, d) for a, b, c, d in bars]
 
 
@@ -203,8 +223,7 @@ def snap_solid(live, colors, size, base, gap, loosen, button_side, number=None):
             out += tab
         cuts += [prism(side, span, notch) for span in sockets]
     if number is not None:
-        cuts += [Manifold.cube((c - a, d - b, 1.4)).translate((a, b, -1))
-                 for a, b, c, d in underside(number, colors, size)]
+        cuts += [Manifold.hull_points(groove(*bar)) for bar in underside(number, colors, size)]
     for cut in cuts:
         out -= cut
     return out
@@ -235,7 +254,7 @@ def main():
     ap.add_argument("--stl", action="store_true", help="write STL files instead of heightmaps")
     ap.add_argument("--snaps", action="store_true", help="write STL files with snaps and color keys")
     ap.add_argument("--numbers", action=argparse.BooleanOptionalAction, default=True,
-                    help="with --snaps, engrave the tile number and colors underneath, 0.4 mm deep")
+                    help="with --snaps, engrave the tile number and colors underneath")
     ap.add_argument("--gap-mm", type=float, default=0.2, help="space between snapped tiles (default 0.2)")
     ap.add_argument("--loosen-mm", type=float, default=0, help="take this much off each side of every tab")
     ap.add_argument("--tile-mm", type=float, default=28, help="side of a tile (default 28, so cells are 4 mm)")

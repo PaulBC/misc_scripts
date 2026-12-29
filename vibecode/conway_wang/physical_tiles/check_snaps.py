@@ -4,7 +4,8 @@
     python check_snaps.py --loosen-mm 0.05
 
 Every tile is placed to the right of and below every other one, facing the same way and turned. Matching sides must
-not overlap by more than a light squeeze, and must slide straight together. All the others must collide."""
+not overlap by more than a light squeeze, and must slide straight together. All the others must collide. The first
+layer of each tile must also be all in one piece, since small loose parts don't stick to the bed."""
 import argparse
 from itertools import product
 
@@ -32,6 +33,8 @@ def main():
     side = outline(BUTTON, BASE, RELIEF, FILLET, "flat")
     live = load()[0]
     tiles = {k: snap_solid(live[k], COLORS[k], SIZE, BASE, a.gap_mm, a.loosen_mm, side, k) for k in live}
+    loose = [k for k in tiles if len(tiles[k].slice(0.1).decompose()) > 1]
+    assert not loose, "loose parts on the first layer of tiles %s" % loose
     fit, wrong, spun = [], [], []
     for p, q, way in product(tiles, tiles, ("right", "below")):
         match = COLORS[p][1] == COLORS[q][3] if way == "right" else COLORS[p][2] == COLORS[q][0]
