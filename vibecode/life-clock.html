@@ -118,14 +118,15 @@
         <p>The glider gun, in blue, repeats every 60 generations. At one generation per second it is the second hand, and it fires one glider a minute.</p>
         <p>The gliders go through a chain of counters. Each one passes on every second, third or fifth glider and is left in a different shape each time. Those shapes are the digits. <span id="order"></span></p>
         <p>The last glider comes out once every twelve hours. It leaves a boat beside a small snake, or takes it away, which gives AM and PM. Altogether it takes 86,400 generations to repeat, which is a day.</p>
-        <p>In the counters with two shapes, one glider turns a boat into a blinker, and the next turns it back and sends a glider out. That reaction turned up while making these clocks.</p>
+        <p>In the counters with two shapes, one glider turns a boat into a blinker, and the next turns it back and sends a glider out. That reaction <a href="https://conwaylife.com/forums/viewtopic.php?p=245217#p245217">turned up while making these clocks</a>, but it needed a long oscillator, a queen bee shuttle, beside it.</p>
+        <p>A few hours after it was posted, KtT <a href="https://conwaylife.com/forums/viewtopic.php?t=1657&amp;start=1550">used it to shrink a glider gun</a>, with a much smaller oscillator called a blocker in place of the shuttle. These clocks use KtT's version. The smallest clock found with shuttles was 62 by 100 cells, and the minimal clock here is 55 by 80. There is more in the <a href="https://github.com/PaulBC/misc_scripts/blob/main/vibecode/life_clock/README.md#how-it-works">write-up</a>.</p>
         <p>A counter that has just been hit already counts as its next digit. Carries travel as gliders, so the bigger digits can change a few minutes late, and one box changes a little early. The page allows for that, so the time it shows is right even while a carry is on its way.</p>
       </details>
       <details class="card">
         <summary>Editing it</summary>
         <p>This is an ordinary Game of Life board. Choose <b>Draw</b> and change any cells you like, even while it runs. The time is always read from the cells, so if you break a counter, the clock is really broken, and a part that can't be read shows as a question mark. <b>Now</b> brings back a working clock.</p>
         <p>You can also paste any other pattern as RLE, for the standard rule B3/S23. Keys: space to pause, period to step, Ctrl+Z to undo.</p>
-        <p>The pattern and versions for Golly are in <a href="https://github.com/PaulBC/misc_scripts/tree/main/vibecode/life_clock">life_clock</a>. Its parts were found by Caleb R. Hilton (the gun), Tanner Jacobi (the counters that divide by 3 and 5) and Robert Wainwright (the blocker). Putting a blocker in the boat and blinker counters was KtT's idea.</p>
+        <p>The pattern and versions for Golly are in <a href="https://github.com/PaulBC/misc_scripts/tree/main/vibecode/life_clock">life_clock</a>. Its parts were found by Caleb R. Hilton (the gun), Tanner Jacobi (the counters that divide by 3 and 5) and Robert Wainwright (the blocker).</p>
       </details>
     </div>
   </div>
