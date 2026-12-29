@@ -1,0 +1,13 @@
+name = "uncountable_crystals"
+version = "0.1.0"
+defaultTargets = ["UncountableCrystals"]
+
+# the proof by rbgran that this one builds on, fixed at one commit
+[[require]]
+name = "still_life_finitization"
+git = "https://github.com/rbgran/life2d-conjectures"
+rev = "c027fc25a9721604bcc0e4800c2eb4a231bf32ea"
+subDir = "still_life_finitization/lean4"
+
+[[lean_lib]]
+name = "UncountableCrystals"

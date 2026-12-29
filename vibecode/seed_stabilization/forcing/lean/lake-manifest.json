@@ -1,0 +1,16 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages":
+ [{"url": "https://github.com/rbgran/life2d-conjectures",
+   "type": "git",
+   "subDir": "still_life_finitization/lean4",
+   "scope": "",
+   "rev": "c027fc25a9721604bcc0e4800c2eb4a231bf32ea",
+   "name": "still_life_finitization",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "c027fc25a9721604bcc0e4800c2eb4a231bf32ea",
+   "inherited": false,
+   "configFile": "lakefile.toml"}],
+ "name": "uncountable_crystals",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

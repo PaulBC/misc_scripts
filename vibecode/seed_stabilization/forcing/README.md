@@ -131,6 +131,16 @@ For patterns that don't repeat:
 
 Nobody has reviewed any of this independently yet.
 
+## Related work
+
+The full history is in [Prior work](../PRIOR_WORK.md).
+
+- **The plain crystal** was posted on the ConwayLife forums in 2019 by Extrementhusiast. It showed that no border of constant width is always enough.
+- **The S-Y family** was posted in the [still life finitization thread](https://conwaylife.com/forums/viewtopic.php?t=7589) on December 9, 2026. The rule had been checked by computer but not proved.
+- **[rbgran/life2d-conjectures](https://github.com/rbgran/life2d-conjectures)** (December 18, 2026, written with Grok) has a formal proof in Lean that every pattern in the same family forces every row for ever. That is part 2 of the theorem here. The family was compared for repeats of up to 21 columns and is the same. The Lean proof was rerun and passes. [`lean/`](lean/README.md) adds a short proof that there are uncountably many of them.
+
+Part 1, that nothing else that repeats can directly force 5 whole rows, is not in the summary of that repository.
+
 ## Try it
 
 ```

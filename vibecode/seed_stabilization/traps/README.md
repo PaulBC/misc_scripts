@@ -97,3 +97,9 @@ g++ -O3 -march=native -fopenmp ends.cpp -o ends
 `python check.py` with no files works out the answer for up to 5 columns from the rules of Life. It shares no code with `traps.cpp` and gets the same seeds and the same counts. It takes about a minute and a half.
 
 Two other checks fit. An earlier version that looked 7 rows down found the same traps up to 11 columns. And the crystals it finds are exactly the ones the S-Y rule gives.
+
+## Related work
+
+The full history is in [Prior work](../PRIOR_WORK.md).
+
+[rbgran/life2d-conjectures](https://github.com/rbgran/life2d-conjectures) (December 18, 2026, written with Grok) reports a survey of repeating strips of up to 12 columns that asks a different question: can the strip be finished within 10 rows? Only four can't, and they are the same four crystals found here. It doesn't look at what other ends could do to a repeated middle.

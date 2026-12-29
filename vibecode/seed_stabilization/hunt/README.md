@@ -50,6 +50,17 @@ python combine.py results/*.txt
 
 This checks each find with a separate solver and writes `finds.txt`. Most finds have a **hidden crystal**: the seed has none, but the rows it forces do. The interesting ones are listed at the end under "Crystal-free, deepest first".
 
+Below that are **their spots**. A spot is the small patch a seed still forces in rows 4 and 5, after most of it has become free. It is written as row 4, a slash and row 5, with `o` live, `.` dead and `?` not forced. Mirror images get the same name. For example, `o..o/..oo` is
+
+```
+o..o
+..oo
+```
+
+Many seeds share a few spots, so **a spot seen only once is worth a look**. The seed is printed next to it.
+
+A `finds.txt` from before spots were added still works. Only its crystal-free seeds are checked again.
+
 To see one as a pattern, give `draw.py` the part in brackets from its "found" line. It prints RLE for Golly or LifeViewer:
 
 ```

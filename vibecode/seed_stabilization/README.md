@@ -17,6 +17,8 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 
 ## What we know so far
 
+[Prior work](PRIOR_WORK.md) says which of these were already known and where that was looked up.
+
 **Proved by complete computer checks, for every length**
 
 - Any seed that avoids one of the window lists in `six_rows/` stabilizes in 6 rows.
@@ -52,7 +54,22 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 4. **See whether hidden forcing adds up.** One either/or choice hid about 3 rows of depth in the seeds tried. Several in a row might hide more.
 5. **Resets and homes** haven't paid off yet. They may be useful in a proof, because they say how far apart two parts of a seed can affect each other.
 
+## Earlier work
+
+These other parts of the [`vibecode`](../README.md) folder came first and led here. Some of their results are used in this folder, but new work goes here. They are listed oldest first.
+
+| Where | What it is |
+|---|---|
+| [`friezes.py`](../friezes.py) | Makes random still lifes of an exact height and width. |
+| [`certify.py`](../certify.py) | For one seed, prints either a way to finish it or a step-by-step proof that it is in no still life. |
+| [`zigzag_still_life/`](../zigzag_still_life/README.md) | Seeds with exactly one live cell in every column. If they come in groups of at least 2 in each row, two rows are always enough. |
+| [`stabilizer_census/`](../stabilizer_census/README.md) | Samples long random strips for seeds that need 6 or more rows. Its [`periodic/`](../stabilizer_census/periodic/README.md) part asks whether the rows below can end in a repeating pattern instead of dead cells. |
+| [`exact4_torus.py`](../exact4_torus.py) | Makes still lifes with exactly 4 live cells in every 3 x 3 window, the kind that crystals are. |
+| [`wall_census/`](../wall_census/README.md) | Every seed of 3 to 16 columns between two walls. All that can go on for ever can be finished. [`width_limits/`](width_limits/README.md) gets the same numbers another way and goes on to 19 columns. Its [`context/`](../wall_census/context/README.md) part is where slices were first used. |
+
 ## Terms used in all of them
+
+These are the ones that come up most. There are more in the [Glossary of idiosyncratic terms](GLOSSARY.md).
 
 - **Seed:** the two given rows, A above B. Nothing is assumed above A, so row A is not checked. A filling makes row B and everything below it stable.
 - **Rows** are counted below the seed: row 1 is the first new row. "Stabilized in 6 rows" means rows 1 to 6 may have live cells and everything from row 7 down is dead.
