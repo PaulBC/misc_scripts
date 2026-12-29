@@ -61,7 +61,7 @@ def set_clock(seq, counts, weights, ampm):
         bad = np.zeros(DAY, bool); names = []
         for i, n in enumerate(counts):
             want = ((T-noon) % DAY)//weights[i] % n; C = np.zeros((n, n), int); np.add.at(C, (seq[i], want), 1); f = C.argmax(1)
-            if len(set(f.tolist())) < n or (ampm and i == len(counts)-1 and f[1] != 0): break     # a boat means AM
+            if len(set(f.tolist())) < n or (ampm and i == len(counts)-1 and f[0] != 0): break     # no boat means AM
             bad |= f[seq[i]] != want; names.append(f)
         else:
             if best is None or bad.sum() < best[0]: best = int(bad.sum()), noon, names, bad
@@ -135,7 +135,7 @@ def main():
     x0, y0, x1, y1 = bbox(now); dim = f'{x1-x0+1} x {y1-y0+1}'; kind = '24-hour' if ampm else 'Twelve-hour'
     base = f'#C Period {DAY}, one generation per second. Generation 0 is {hms}.\n'
     how = (f'#C Minutes = {" + ".join(title[i] for i in range(nm))}. Hours = {" + ".join(t for t in title[nm:] if t != "AM/PM")}, where 0 means 12.\n'
-           + '#C The hour box with the most dots has a boat for AM and is empty for PM.\n'*ampm +
+           + '#C The hour box with the most dots is empty for AM and has a boat for PM.\n'*ampm +
            
            f'#C Generation = seconds since {"midnight" if ampm else "12:00:00"}, plus {(-g0) % DAY} (mod {DAY}).\n')
     note = '#C Changes at worst: ' + ';\n#C '.join(', '.join(lag[k:k+3]) for k in range(0, len(lag), 3)) + '.\n'

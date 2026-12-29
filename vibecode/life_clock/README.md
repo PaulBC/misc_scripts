@@ -49,9 +49,9 @@ Each red box on the clock holds one digit: a scrap of debris whose shape and pos
 
 Find each shape in the key, then add. An hour of 0 means 12. The glider gun repeats every 60 generations, so it is the second hand.
 
-**The boxes with two values are the easy ones: a boat is 0, and a blinker means count it.** In the AM/PM box a boat means AM and an empty box means PM. On the legible clock, the 15 and 30 minute boxes give the quarter hour on their own.
+**The boxes with two values are the easy ones: a boat is 0, and a blinker means count it.** The AM/PM box is empty for AM and has a boat for PM. On the legible clock, the 15 and 30 minute boxes give the quarter hour on their own.
 
-In the picture, the hours are 6 + 3 + 2 = 11 and the minutes are 30 + 15 + 5 + 0 = 50, and there is a boat in the AM/PM box, so it is 11:50 AM.
+In the picture, the hours are 6 + 3 + 2 = 11 and the minutes are 30 + 15 + 5 + 0 = 50, and the AM/PM box is empty, so it is 11:50 AM.
 
 A few things to know:
 

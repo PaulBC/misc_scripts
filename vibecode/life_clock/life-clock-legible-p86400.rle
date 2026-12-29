@@ -1,7 +1,7 @@
 #N 24-hour clock, 106 x 46
 #C Period 86400, one generation per second. Generation 0 is 11:50:49 AM.
 #C Minutes = 1 MIN + 5 MIN + 15 MIN + 30 MIN. Hours = 1 HR + 3 HR + 6 HR, where 0 means 12.
-#C The hour box with the most dots has a boat for AM and is empty for PM.
+#C The hour box with the most dots is empty for AM and has a boat for PM.
 #C Generation = seconds since midnight, plus 43751 (mod 86400).
 #C Gun: Caleb R. Hilton.
 #C AM/PM: boat-bit.
@@ -19,8 +19,8 @@ bob2ob2ob2obo$48b2ob7o7bo7bo6b2ob2o$12bo14bo18bo2bobo6bo8bob2ob2o$12b
 41bo2bo7bo6b2o14b2o$4b2o18bo41bobobo13bobo12bo2bo$4bo19b2o41bob3o14bo
 13bobo$6bo35b3o24b3o14b2o9b3o2bob2o$5b2o43b2o44bo6bobo$51bo44b5o$48b
 3o48b2ob3o$22bo13bo11bo45b4obobo3bo$22bo8b3ob2o2b2o52bo3bo2bob4o$ob2o
-b2o15bo8b4o4b2o52b2o5bobo$2obobobo27b2o39bo22b2obob2o$6bo20b2o47b3o7b
-obo13bob2o$27b2o50bo7b2o13b2o$27b2o49b2o7bo$27bo73bo$26bobo67b2o3bo$
-13bo12bob2o51b2o13b2o3bo2bo$13bo66bo2bo18bo2bo$13bo67b2o17bobob2o$27b
-2o70bob2o$7bobo17b2o70bo3b3o$6bo93b3o2bo$b2o2bo4bo82b2o7bo$b2obo2bob
-2o82bo$5b2o87b3o$96bo!
+18bo8b4o4b2o52b2o5bobo$2obo31b2o39bo22b2obob2o$27b2o47b3o7bobo13bob2o
+$27b2o50bo7b2o13b2o$27b2o49b2o7bo$27bo73bo$26bobo67b2o3bo$13bo12bob2o
+51b2o13b2o3bo2bo$13bo66bo2bo18bo2bo$13bo67b2o17bobob2o$27b2o70bob2o$
+7bobo17b2o70bo3b3o$6bo93b3o2bo$b2o2bo4bo82b2o7bo$b2obo2bob2o82bo$5b2o
+87b3o$96bo!
