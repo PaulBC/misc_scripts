@@ -57,7 +57,7 @@ A few things to know:
 
 - A box that is in the middle of a reaction already counts as its next number.
 - The key draws each blinker one way, but on the clock it flips back and forth.
-- **Carries are slow.** They travel as gliders, so the bigger digits change late. The legible clock reads correctly at 84% of all seconds, and about 90% in the first half of each minute. Its half-hour box can be 84 seconds late, the hours up to four minutes, and AM/PM nearly five. The minimal clock is right 77% of the time. The compact clock, listed below, is bigger, but its minute digits change nearly together.
+- **Carries are slow.** They travel as gliders, so the bigger digits change late. In the first few minutes of an hour, the hour may still be one behind; if you watch, you can see the carry on its way. The legible clock reads correctly at 84% of all seconds, and about 90% in the first half of each minute. Its half-hour box can be 84 seconds late, the hours up to four minutes, and AM/PM nearly five. The minimal clock is right 77% of the time. The compact clock, listed below, is bigger, but its minute digits change nearly together.
 
 ## Time by generation
 
@@ -82,6 +82,26 @@ So the dividers do two jobs. They divide the stream, and the debris each one lea
 **AM and PM** come almost free. The last divider sends out one glider every twelve hours, and something has to absorb it. In the older clocks that is an eater. Here it is a boat-bit: a snake, where one glider leaves a boat and the next one removes it, so both are absorbed and the period doubles. On the minimal clock it takes no extra room at all. This was Paul's idea.
 
 The divide by 2 turned up while making these clocks. A glider turns a boat into a blinker, and the next one turns it back and sends a glider out. It was found beside a queen bee shuttle, while colliding pairs of shuttles to look for sparks, and [posted on the ConwayLife forums](https://conwaylife.com/forums/viewtopic.php?p=245217#p245217). KtT then used the same reaction with a blocker in place of the shuttle, in a [smaller period-128 gun](https://conwaylife.com/forums/viewtopic.php?t=1657&start=1550). That is the version these clocks use. It fits in 10 × 14.
+
+## What counts as a clock
+
+Any oscillator with period 86,400 comes back to the same state once a day, but that doesn't make it a clock you can read. Nor would a set of small oscillators whose periods multiply to 86,400, where you would need the phase of every one, and the Chinese remainder theorem, to work out the time. These clocks aim for two things:
+
+1. **Separate.** The second, minute, hour and AM/PM can each be read from its own part of the pattern, and no two parts share a cell.
+2. **Persistent.** A part goes on showing the same thing for as long as its value holds, apart from brief reactions and small flickers. A boat or a blinker just sits there.
+
+For the two main clocks, the first was checked at every second of the day. Every cell that is ever alive was assigned to exactly one of four regions. A region passes if its cells alone, with no memory, always give the right value, up to a fixed delay:
+
+| Region | Legible | Minimal |
+| --- | --- | --- |
+| Second (the gun) | exact | exact |
+| Minute | exact | exact |
+| Hour | exact, 127 seconds late | exact, 157 seconds late |
+| AM/PM | exact, 285 seconds late | exact, 311 seconds late |
+
+The delays can't be read away. When the hour turns, the carry is still among the minutes, so nothing in the hour region can know about it yet. The second hand is the gun's phase, which is fair, since its value really does change every generation. All of this uses whole regions, including gliders on their way. The boxes alone are enough when nothing is reacting.
+
+The second condition is needed too. Oscillators with periods 64, 27 and 25 repeat together every 43,200 generations, so those three would determine the hour from a region of their own, but nobody could call it a readable hour. The filters clock below fails for a similar reason: part of its time is only in the phase of an oscillator.
 
 ## All the versions
 
