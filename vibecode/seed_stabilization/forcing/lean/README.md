@@ -12,6 +12,12 @@ A formal proof that **uncountably many different seeds force every row of a stil
 
 It says nothing about finite patches, so the still life finitization problem is still open.
 
+## The semi-infinite case
+
+rbgran's theorem, and so this one, asks for S blocks for ever in **both** directions. One direction is enough in this sense: if they go on for ever on the side where a finite crystal wears away, every row is still forced for ever, up to the last S block, whatever comes after it.
+
+**That isn't proved in Lean.** It was checked by a separate program, [`semi_infinite.py`](../semi_infinite.py). See [S blocks for ever on one side only](../README.md#s-blocks-for-ever-on-one-side-only).
+
 ## Check it
 
 Install [Lean](https://lean-lang.org/install/), then in this folder:

@@ -102,7 +102,20 @@ If it repeated for ever, a row could be replaced as a whole, so this doesn't con
 
 **The 3-column strips get wide, not deep.** `wide_strips.txt` has a real seed for each of the 180. With 8, 16 and 30 repeats in the middle, each needs the same number of rows to finish, at most 5. With other ends some need more, and 7 is the most seen. This is measured, not proved.
 
-**S blocks seem to be what adds depth.** In 1,260 random pieces of S-Y crystal, up to 174 columns wide, a piece with *s* S blocks never needed more than *s* + 3 rows, however many Y's there were. This is measured too.
+### S blocks for ever on one side only
+
+A strip is **semi-infinite** here if its S blocks go on for ever to the left but there is a last one on the right.
+
+- **Every row is forced for ever, up to the end of the last S.** It doesn't matter what comes after that S: dead cells, random ones, or anything else that can be continued. It can't change the crystal, and the crystal doesn't spread into it. `semi_infinite.py` checks this for every such strip.
+- **Y blocks after the last S aren't held.** Within 3 rows a second choice opens up, even if the Y blocks go on for ever. In tests, everything a few columns past the last S could then be dead within 9 rows. Another S further right does hold them.
+
+A finite crystal shows the difference between its two ends. The forced part wears away from the left, by about one S block per row, and its right edge stays where it is. `semi_infinite.rle` has the same crystal of 54 S blocks twice, with different random cells to its right. In both, the right edge is straight for over 50 rows.
+
+In a mirror image, left and right change places.
+
+### Depth
+
+**S blocks seem to be what adds depth.** The [December 9 post](https://conwaylife.com/forums/viewtopic.php?p=243129#p243129) already said that each S pays for one forced row and Y blocks add nothing. In 1,260 random pieces of S-Y crystal, up to 174 columns wide, a piece with *s* S blocks never needed more than *s* + 3 rows, however many Y's there were. This is measured too.
 
 "Directly forced" here means forced by everything in the two rows above, including the surroundings. The seed alone may not force those surroundings, which is why a seed in the list can be finished in fewer than 5 rows.
 
@@ -146,6 +159,8 @@ Part 1, that nothing else that repeats can directly force 5 whole rows, is not i
 ```
 python proof.py
 python test_proof.py      about a minute
+
+python semi_infinite.py                               under a second
 
 g++ -O3 -march=native -o wide wide.cpp
 ./wide graph.txt                                      about a minute

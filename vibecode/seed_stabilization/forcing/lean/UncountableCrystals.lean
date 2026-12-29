@@ -12,6 +12,9 @@ Rows are added upward, as in rbgran's file.
 
 The idea: build a strip from blocks A A B C and A B B C, choosing freely each time.  Every choice gives a crystal, and row 0 shows
 which choices were made.  So for any list of rows there is a crystal whose row 0 is not on it (Cantor's diagonal argument).
+
+Note: S blocks for ever on one side are already enough to force every row up to the last S block.  That is not proved here.
+See README.md.
 -/
 
 namespace UncountableCrystals

@@ -24,7 +24,7 @@ What was known before this folder, and how each claim here relates to it. Writte
 
 - **That the skew crystal forces every row** was [worked out by hand by Callahan](https://conwaylife.com/forums/viewtopic.php?p=86665#p86665) on the day it was posted in 2019. The next day he [pointed out](https://conwaylife.com/forums/viewtopic.php?p=86686#p86686) that every 3 x 3 window in it has exactly 4 live cells. Both facts are used throughout this folder.
 - **A finite piece of it can be finished**: [erictom333](https://conwaylife.com/forums/viewtopic.php?p=139821#p139821) posted an example in 2022.
-- **The S-Y family** was posted in the [finitization thread](https://conwaylife.com/forums/viewtopic.php?t=7589) on December 9, 2026. That every member forces every row for ever was then proved in Lean by rbgran, dated December 18, 2026. The proof was rerun for this page and passes.
+- **The S-Y family** was [posted in the finitization thread](https://conwaylife.com/forums/viewtopic.php?p=243129#p243129) on December 9, 2026. The post also says that each S pays for one forced row, that Y blocks add nothing, and that a finite piece wears away from one end only. That every member forces every row for ever was then proved in Lean by rbgran, dated December 18, 2026. The proof was rerun for this page and passes.
 
 ## Methods
 
@@ -39,6 +39,7 @@ What was known before this folder, and how each claim here relates to it. Writte
 | Every S-Y pattern with S blocks for ever in both directions forces every row | `forcing/` | **Known.** Proved in Lean by rbgran, 2026 |
 | Among repeats of up to 12 columns, the only ones that can't be finished are 4 crystals | `traps/` | **Known.** Also in rbgran's survey. The method here is different, and also covers 13 columns and what the ends can do |
 | There are uncountably many S-Y patterns that force every row | `forcing/lean/` | **Known**, but not stated as a theorem in rbgran's file. Proved here on top of it |
+| S blocks for ever on one side force every row up to the last S | `forcing/` | Not found, but close to what the December 9 post says about finite pieces |
 | Nothing else that repeats can directly force 5 whole rows | `forcing/` | Not found |
 | What a wide stretch with 5 forced rows can look like when nothing repeats | `forcing/` | Not found |
 | Every seed of up to 25 columns can be finished in 9 rows | `width_limits/` | Not found |
