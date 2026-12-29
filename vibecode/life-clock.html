@@ -79,6 +79,7 @@
         <button id="play" class="go">Pause</button>
         <button id="step">Step</button>
         <span class="row" id="speeds" role="group" aria-label="Speed"></span>
+        <label class="chk"><input type="checkbox" id="labels" checked> Labels</label>
         <span class="stats" id="stats"></span>
       </div>
       <div class="row">
@@ -107,13 +108,10 @@
           <button data-v="minimal" title="The smallest one, 55 by 80 cells">Minimal</button>
         </div>
       </section>
-      <section class="card">
-        <label class="chk"><input type="checkbox" id="labels" checked> Show the clock's labels</label>
-        <div id="keys">
-          <h2 style="margin-top:9px">Hours</h2><div id="keyHr" class="keys"></div>
+      <section class="card" id="keys">
+          <h2>Hours</h2><div id="keyHr" class="keys"></div>
           <h2>Minutes</h2><div id="keyMin" class="keys"></div>
           <p class="sub">Add the outlined numbers. An hour of 0 means 12. In the pairs, a boat means 0 and a blinker means count it.</p>
-        </div>
       </section>
       <details class="card">
         <summary>How it works</summary>
@@ -409,6 +407,9 @@
     const half = digit(counters[counters.length - 1]);            // 0 for AM, 12 for PM
     return { h: add('hr'), m: add('min'), s: gun.second, half };
   }
+  // Labels show when they are switched on and there is a clock to label.
+  const isClock = () => gun.second !== null || counters.some(c => c.value !== null);
+  const labelled = () => $('labels').checked && isClock();
   function freshClock(pm) { setCells(pm ? clockCells.pm : clockCells.am, 0); readAfresh(); }
 
   // ---------------------------------------------------------------- Time
@@ -434,7 +435,7 @@
     const before = Date.now();
     setClock(wallSeconds());
     start.at -= Date.now() - before;                 // count the time that took
-    undoList.length = 0; speed = 1; playing = true; $('labels').checked = true;
+    undoList.length = 0; speed = 1; playing = true;
     refresh();
   }
 
@@ -443,10 +444,9 @@
     if (name === CLOCK.name) return;
     const r = reading(), at = [r.h, r.m, r.s, r.half].includes(null) ? null : (r.h + r.half) * 3600 + r.m * 60 + r.s;
     const inStep = playing && speed === 1 && at !== null && Math.abs(at - wallSeconds()) < 2;
-    useClock(name); buildKey(); undoList.length = 0; $('labels').checked = true;
+    useClock(name); buildKey(); undoList.length = 0;
     if (at === null || inStep) now();
     else { setClock(at); refresh(); }
-    try { localStorage.setItem('life-clock', name); } catch { /* not remembered */ }
     fit(); refresh();
   }
 
@@ -479,7 +479,7 @@
 
   function fit() {
     let x0 = -1, y0 = -3, x1 = CLOCK.w + 1, y1 = CLOCK.h + 3;
-    if (!$('labels').checked && life.n) {
+    if (!labelled() && life.n) {
       x0 = y0 = Infinity; x1 = y1 = -Infinity;
       for (let i = 0; i < life.n; i++) { const x = keyX(life.a[i]), y = keyY(life.a[i]); x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
     }
@@ -493,7 +493,7 @@
     view.z = z; fitted = false; dirty = true;
   }
   function paint() {
-    const r = Math.min(window.devicePixelRatio || 1, 2), z = view.z, labels = $('labels').checked;
+    const r = Math.min(window.devicePixelRatio || 1, 2), z = view.z, labels = labelled();
     g.setTransform(r, 0, 0, r, 0, 0);
     g.fillStyle = COLOR.board; g.fillRect(0, 0, bw, bh);
     const ox = bw / 2 - view.x * z, oy = bh / 2 - view.y * z;
@@ -567,7 +567,7 @@
     }
   }
   function report() {
-    const on = $('labels').checked, r = reading();
+    const on = labelled(), r = reading();
     $('keys').hidden = !on;
     counters.forEach((c, i) => { const d = digit(c); keyBoxes[i].forEach((b, v) => b.classList.toggle('on', d === v * c.times)); });
     const known = r.h !== null || r.m !== null || r.s !== null;
@@ -598,7 +598,7 @@
 
   // ---------------------------------------------------------------- Editing
   const undoList = [];
-  const snapshot = () => ({ name: CLOCK.name, cells: life.a.slice(0, life.n), gen: life.gen, intact, labels: $('labels').checked,
+  const snapshot = () => ({ name: CLOCK.name, cells: life.a.slice(0, life.n), gen: life.gen, intact,
       state: counters.map(({ value, resting, calm, busy, owed, age }) => ({ value, resting, calm, busy, owed, age })) });
   const remember = () => {
     undoList.push(snapshot());
@@ -607,7 +607,7 @@
   function undo() {
     const u = undoList.pop();
     if (!u) return;
-    setCells(u.cells, u.gen); intact = u.intact; $('labels').checked = u.labels; readAfresh();
+    setCells(u.cells, u.gen); intact = u.intact; readAfresh();
     counters.forEach((c, i) => Object.assign(c, u.state[i]));
     restart(); refresh();
   }
@@ -627,8 +627,7 @@
     setCells(cells.map(([x, y]) => key(x + dx, y + dy)), 0);
     readAfresh();
     intact = false;
-    $('labels').checked = counters.some(c => c.value !== null) || gun.second !== null;
-    if (!$('labels').checked) playing = false;
+    if (!isClock()) playing = false;
     restart(); fit(); refresh();
   }
 
@@ -689,7 +688,7 @@
   $('pan').onclick = () => useTool('pan'); $('draw').onclick = () => useTool('draw');
   $('zoomIn').onclick = () => zoom(1.4); $('zoomOut').onclick = () => zoom(1 / 1.4);
   $('now').onclick = now; $('labels').onchange = () => { dirty = true; };
-  $('clear').onclick = () => { remember(); setCells([], 0); readAfresh(); intact = false; playing = false; $('labels').checked = false; useTool('draw'); restart(); refresh(); };
+  $('clear').onclick = () => { remember(); setCells([], 0); readAfresh(); intact = false; playing = false; useTool('draw'); restart(); refresh(); };
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
   $('set').onclick = () => {
@@ -702,7 +701,7 @@
     const m = $('tIn').value.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(?:([ap])\.?m?\.?)?$/i), half = m && m[4] && m[4].toLowerCase();
     if (!m || +m[1] > 23 || (half && (+m[1] < 1 || +m[1] > 12)) || +m[2] > 59 || +(m[3] || 0) > 59) { $('tErr').textContent = 'Type a time like 4:12 PM, 4:12:36 PM or 16:12:36.'; return; }
     setClock((half ? +m[1] % 12 + (half === 'p' ? 12 : 0) : +m[1]) * 3600 + +m[2] * 60 + +(m[3] || 0));
-    undoList.length = 0; speed = 1; playing = true; $('labels').checked = true; $('dSet').close(); refresh();
+    undoList.length = 0; speed = 1; playing = true; $('dSet').close(); refresh();
   };
   $('paste').onclick = () => { $('pErr').textContent = ''; $('pIn').value = ''; $('dPaste').showModal(); };
   $('pOk').onclick = e => {
@@ -755,9 +754,8 @@
   });
 
   $('which').onclick = e => { const b = e.target.closest('button'); if (b) choose(b.dataset.v); };
-  let first = location.hash.slice(1);
-  if (!CLOCKS[first]) { try { first = localStorage.getItem('life-clock'); } catch { first = null; } }
-  useClock(CLOCKS[first] ? first : 'legible'); buildKey(); fit();
+  const asked = location.hash.slice(1);
+  useClock(CLOCKS[asked] ? asked : 'legible'); buildKey(); fit();
   now();
   requestAnimationFrame(frame);
 }());
