@@ -73,3 +73,16 @@ def eaters():
                 e = shift(turn(m, e0), (VEC[d][0]*12+k, VEC[d][1]*12))
                 if not grow(e) & glider(d) and advance(e | glider(d), 140, pad=40) == e: res[d].append(e)
     return res
+
+def boat_bits():
+    """For each direction, snakes that catch a glider starting at (0, 0): one glider leaves a boat, the next removes it."""
+    n0 = read_rle('ob2o$2obo!'); res = {}
+    for d in VEC:
+        res[d] = []
+        for m in D4:
+            for k in range(-9, 10):
+                n = shift(norm(turn(m, n0))[0], (VEC[d][0]*12+k, VEC[d][1]*12)); g = glider(d)
+                if grow(n) & g or any(n == q for q, _ in res[d]): continue
+                b = advance(n | g, 160, pad=60)-n
+                if len(b) == 5 and step(b) == b and advance(n | b | g, 160, pad=60) == n: res[d].append((n, b))
+    return res

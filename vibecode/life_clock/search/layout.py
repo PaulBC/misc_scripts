@@ -3,7 +3,8 @@
     python layout.py --order 5,3,2,2,3,2,2 --seconds 600 --seed 1 --out my-clock
 
 Each time it finds a smaller clock it writes my-clock.rle and my-clock.json (for label.py).
-The dividers must multiply to 720, so that at one generation per second the clock takes 12 hours.
+The dividers must multiply to 720, so that at one generation per second the clock takes 12 hours,
+or 24 with --ampm.
 
 How it works: a beam search adds one part at a time. A part can slide along the path of the glider
 that feeds it and can be turned or flipped. After each addition the chain so far is capped with an
@@ -24,7 +25,7 @@ def merge(b, q, p=(0, 0)): return min(b[0], q[0]+p[0]), min(b[1], q[1]+p[1]), ma
 def area(b): return (b[2]-b[0]+1)*(b[3]-b[1]+1)
 
 KINDS = {'2': ['div2'], '3': ['div3'], '4': ['div4'], '5': ['div5a', 'div5b']}
-COUNT = dict(div2=2, div3=3, div4=4, div5a=5, div5b=5)
+COUNT = dict(div2=2, div3=3, div4=4, div5a=5, div5b=5, boatbit=2)
 
 class Library:
     def __init__(self, kinds):
@@ -33,7 +34,8 @@ class Library:
             for v in vs: v['sb'] = bits(grow(v['static'])); v['eb'] = bits(grow(v['env'])); v['bb'] = bbox(v['static'])
         self.guns = gun_variants()
         for g in self.guns: g['eb'] = bits(grow(g['env'])); g['bb'] = bbox(g['env'])
-        self.eat = {d: [(e, bits(grow(e))) for e in es] for d, es in eaters().items()}
+        self.eat = {d: [(e, None, bits(grow(e))) for e in es] for d, es in eaters().items()}
+        self.bit = {d: [(n, b, bits(grow(n | b))) for n, b in es] for d, es in boat_bits().items()}
         self.path = {}
         for d, s in VEC.items():
             cells = lambda n: {(x+i*s[0]+a, y+i*s[1]+b) for i in range(n+1) for x, y in glider(d) for a, b in ((0,0), (s[0],0), (0,s[1]))}
@@ -54,16 +56,16 @@ def build(lib, kinds, chain, eater=()):
         c |= shift(v['phases'][(v['ph']-t+late) % v['per']], P); t += v['out'][2]
     return frozenset(c)
 
-def cap(lib, b, d, p, used, prev):
-    """The eater that stops the last glider with the smallest box."""
+def cap(lib, b, d, p, used, prev, ampm=False):
+    """The eater, or with ampm the boat-bit, that stops the last glider with the smallest box."""
     best = None; s = VEC[d]
     for r in range(-6, 20):
         q = (p[0]+s[0]*r, p[1]+s[1]*r)
         if r+10 > 0 and moved(lib.path[d][r+10], p) & used & ~prev: break
-        for e, eb in lib.eat[d]:
+        for e, boat, eb in (lib.bit if ampm else lib.eat)[d]:
             if moved(eb, q) & used: continue
-            nb = merge(b, bbox(e), q)
-            if best is None or area(nb) < area(best[0]): best = nb, shift(e, q)
+            nb = merge(b, bbox(e | (boat or e)), q)
+            if best is None or area(nb) < area(best[0]): best = nb, shift(e, q), boat and shift(boat, q)
     return best
 
 def period(kinds):
@@ -93,7 +95,7 @@ def runs(cells, kinds, full=False):
         return B
     return True
 
-def search(lib, kinds, width, rng, overlap_cost, jitter, limit, longest):
+def search(lib, kinds, width, rng, overlap_cost, jitter, limit, longest, ampm=False):
     """One beam search. Returns finished layouts, smallest box first."""
     beam = [(g['eb'], g['eb'], 0, g['bb'], g['d'], g['p'], (i,)) for i, g in enumerate(lib.guns)]
     for i, k in enumerate(kinds):
@@ -129,18 +131,19 @@ def search(lib, kinds, width, rng, overlap_cost, jitter, limit, longest):
             beam.append((used, live | moved(v['eb'], P) | path, sb, nb, od, op, ch))
             if len(beam) >= width: break
         if not beam: return []
-    res = [(area(e[0]), e[0], ch, e[1]) for used, live, prev, b, d, p, ch in beam for e in [cap(lib, b, d, p, used, prev)] if e]
+    res = [(area(e[0]), e[0], ch, e[1], e[2]) for used, live, prev, b, d, p, ch in beam for e in [cap(lib, b, d, p, used, prev, ampm)] if e]
     return sorted(res, key=lambda r: r[0])
 
-def save(lib, kinds, chain, eater, board, name):
+def save(lib, kinds, chain, eater, boat, board, name):
     """Write the pattern, and where its digits are."""
     c = board.cells(); x0, y0, x1, y1 = bbox(c); o = (-x0, -y0)
     digits = []
     for k, (vi, P, _, _) in zip(kinds, chain[1:]):
         v = lib.V[k][vi]; q = (P[0]+o[0], P[1]+o[1])
         digits.append(dict(count=COUNT[k], states=[[sorted(shift(s, q)) for s in st] for st in v['digit']]))
+    if boat: digits.append(dict(count=2, states=[[[]], [sorted(shift(boat, o))]])); kinds = [*kinds, 'boatbit']
     order = ' '.join(str(COUNT[k]) for k in kinds)
-    open(name+'.rle', 'w').write(write_rle(c, f'#N Twelve-hour clock, {x1-x0+1} x {y1-y0+1}\n#C Period 43200, one generation per second. Dividers: {order}.\n#C Not set to a time of day; run label.py for that.'))
+    open(name+'.rle', 'w').write(write_rle(c, f'#N {"24-hour" if boat else "Twelve-hour"} clock, {x1-x0+1} x {y1-y0+1}\n#C Period {period(kinds)}, one generation per second. Dividers: {order}.\n#C Not set to a time of day; run label.py for that.'))
     json.dump(dict(order=[COUNT[k] for k in kinds], parts=list(kinds), digits=digits, cells=sorted(shift(c, o))), open(name+'.json', 'w'))
     return x1-x0+1, y1-y0+1
 
@@ -150,6 +153,7 @@ if __name__ == '__main__':
     A.add_argument('--seconds', type=float, default=600); A.add_argument('--seed', type=int, default=1)
     A.add_argument('--limit', type=int, default=10**9, help='only look for boxes smaller than this many cells')
     A.add_argument('--longest', type=int, default=115, help='longest side allowed')
+    A.add_argument('--ampm', action='store_true', help='end with a boat-bit that shows AM or PM, for a 24-hour clock')
     A.add_argument('--out', default='clock'); a = A.parse_args()
     order = a.order.split(','); n = 1
     for k in order: n *= int(k)
@@ -157,10 +161,10 @@ if __name__ == '__main__':
     lib = Library({x for k in order for x in KINDS[k]}); rng = random.Random(a.seed); t0 = time.time(); best = a.limit; tries = 0
     while time.time()-t0 < a.seconds:
         kinds = [rng.choice(KINDS[k]) for k in order]; tries += 1
-        for A_, b, ch, e in search(lib, kinds, rng.choice([15, 40, 80]), rng, rng.choice([.5, 2, 6]), rng.choice([.05, .2, .5]), best, a.longest)[:40]:
+        for A_, b, ch, e, boat in search(lib, kinds, rng.choice([15, 40, 80]), rng, rng.choice([.5, 2, 6]), rng.choice([.05, .2, .5]), best, a.longest, a.ampm)[:40]:
             if A_ >= best: break
-            B = runs(build(lib, kinds, ch, e), kinds, full=True)
+            B = runs(build(lib, kinds, ch, e), kinds+['boatbit']*a.ampm, full=True)
             if B:
-                best = A_; w, h = save(lib, kinds, ch, e, B, a.out)
+                best = A_; w, h = save(lib, kinds, ch, e, boat, B, a.out)
                 print(f'{time.time()-t0:5.0f} s  {b[2]-b[0]+1} x {b[3]-b[1]+1} = {best}  {" ".join(kinds)}', flush=True); break
     print(f'{tries} searches; best {best if best < a.limit else "none"}')

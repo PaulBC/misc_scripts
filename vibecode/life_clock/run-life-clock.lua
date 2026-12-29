@@ -14,10 +14,14 @@ if not rate then
 end
 if info:find("[Nn]ot set to a") then g.exit("This clock isn't set to a time of day.") end
 
-local offset = 0                              -- time at generation 0, in seconds after 12:00:00
-local h0, m0, s0 = info:match("Generation 0 is (%d+):(%d%d):(%d%d)")
+local ampm = info:find("eriod 86400", 1, true)  -- a 24-hour clock, with an AM/PM box
+local day = ampm and 86400 or 43200
+
+local offset = 0                              -- time at generation 0, in seconds after midnight or 12:00:00
+local h0, m0, s0, half = info:match("Generation 0 is (%d+):(%d%d):(%d%d) ?([AP]?)")
 if not h0 then h0, m0, s0 = info:match("(%d+):(%d%d):(%d%d)") end
 if h0 then offset = (h0 % 12) * 3600 + m0 * 60 + s0 end
+if ampm and half == "P" then offset = offset + 43200 end
 
 local function run(n) if n > 0 then g.run(n) end end
 
@@ -26,7 +30,7 @@ local d = os.date("*t")
 local began = g.millisecs()
 g.show("Setting the clock...")
 if not labeled then g.setalgo("HashLife") end
-run(((d.hour % 12) * 3600 + d.min * 60 + d.sec - offset) % 43200 * rate)
+run((d.hour * 3600 + d.min * 60 + d.sec - offset) % day * rate)
 if not labeled then g.setalgo("QuickLife") end
 g.fit()
 

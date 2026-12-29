@@ -2,8 +2,8 @@
 
     python label.py my-clock.json --out my-clock --mirror --start 11:50
 
-Writes my-clock-p43200.rle (B3/S23) and my-clock-labeled.rle (LifeHistory), both starting at the
-same time, and my-clock-labeled.png if Pillow is installed. It runs the clock for all 12 hours to
+Writes my-clock-p43200.rle (B3/S23; p86400 for a 24-hour clock) and my-clock-labeled.rle (LifeHistory), both starting at the
+same time, and my-clock-labeled.png if Pillow is installed. It runs the clock for its whole cycle to
 work out which shape should stand for which number, and reports how late each digit can be.
 """
 import argparse, json
@@ -12,15 +12,17 @@ from life import *
 
 FONT = {'0':'111 101 101 101 111','1':'010 110 010 010 111','2':'111 001 111 100 111','3':'111 001 111 001 111','4':'101 101 111 001 001',
         '5':'111 100 111 001 111','6':'111 100 111 101 111','7':'111 001 001 010 010','8':'111 101 111 101 111','9':'111 101 111 001 111',
-        'M':'10001 11011 10101 10001 10001','I':'111 010 010 010 111','N':'1001 1101 1011 1001 1001','H':'101 101 111 101 101','R':'110 101 110 101 101'}
-DAY = 43200
+        'M':'10001 11011 10101 10001 10001','I':'111 010 010 010 111','N':'1001 1101 1011 1001 1001','H':'101 101 111 101 101','R':'110 101 110 101 101',
+        'A':'111 101 111 101 101','P':'111 101 111 100 100'}
+HALF = 43200                                               # seconds in 12 hours
 CREDIT = dict(div2='divide by 2: boat/blinker reaction (Paul Callahan, found with Claude) with a\n#C blocker (Robert Wainwright) as sparker, an idea from KtT',
               div3='divide by 3: tremi-Snark (Tanner Jacobi)', div4='divide by 4: quadri-Snark (Tanner Jacobi)',
+              boatbit='AM/PM: boat-bit',
               div5a='divide by 5: quinti-Snark (Tanner Jacobi)', div5b='divide by 5: quinti-Snark (Tanner Jacobi)')
 def width(t): return sum(len(FONT[c].split()[0])+1 for c in t)-1
 
-def watch(cells, digits, m=8):
-    """Run 12 hours. Returns each digit's shape at every second (-1 while it changes), and all cells ever alive."""
+def watch(cells, digits, DAY, m=8):
+    """Run the whole cycle. Returns each digit's shape at every second (-1 while it changes), and all cells ever alive."""
     x0, y0, x1, y1 = bbox(cells); a = np.zeros((y1-y0+1+2*m, x1-x0+1+2*m), np.uint8)
     for x, y in cells: a[y-y0+m, x-x0+m] = 1
     start = a.copy(); ever = a.copy(); look = []
@@ -32,13 +34,13 @@ def watch(cells, digits, m=8):
         pops[t] = a.sum()
         for i, (I, tab) in enumerate(look): seq[i, t] = tab.get(tuple(a[I].tolist()), -1)
         byte_run(a, 1); ever |= a
-    assert (a == start).all(), 'does not repeat after 43200 generations'
+    assert (a == start).all(), f'does not repeat after {DAY} generations'
     ys, xs = np.nonzero(ever)
     return seq, pops, frozenset(zip((xs+x0-m).tolist(), (ys+y0-m).tolist()))
 
 def settle(seq):
     """Ignore shapes seen for under 12 generations, and count a digit that is changing as its next value."""
-    out = seq.copy()
+    out = seq.copy(); DAY = seq.shape[1]
     for i in range(len(seq)):
         q = np.concatenate([seq[i]]*2); st = 0
         for t in range(1, len(q)+1):
@@ -52,14 +54,14 @@ def settle(seq):
         out[i] = q[DAY:2*DAY]
     return out
 
-def set_clock(seq, counts, weights):
+def set_clock(seq, counts, weights, ampm):
     """Choose which second is 12:00:00 and which shape is which number, to be right as often as possible."""
-    T = np.arange(DAY); first = sorted(set(((np.nonzero(np.diff(np.append(seq[0], seq[0][0])))[0]+1) % 60).tolist())); best = None
-    for noon in (60*m+s for m in range(720) for s in first):
+    DAY = seq.shape[1]; T = np.arange(DAY); first = sorted(set(((np.nonzero(np.diff(np.append(seq[0], seq[0][0])))[0]+1) % 60).tolist())); best = None
+    for noon in (60*m+s for m in range(DAY//60) for s in first):
         bad = np.zeros(DAY, bool); names = []
         for i, n in enumerate(counts):
             want = ((T-noon) % DAY)//weights[i] % n; C = np.zeros((n, n), int); np.add.at(C, (seq[i], want), 1); f = C.argmax(1)
-            if len(set(f.tolist())) < n: break
+            if len(set(f.tolist())) < n or (ampm and i == len(counts)-1 and f[1] != 0): break     # a boat means AM
             bad |= f[seq[i]] != want; names.append(f)
         else:
             if best is None or bad.sum() < best[0]: best = int(bad.sum()), noon, names, bad
@@ -72,11 +74,13 @@ def main():
     J = json.load(open(a.json)); counts = J['order']; weights = [60]
     for n in counts: weights.append(weights[-1]*n)
     if 3600 not in weights: A.error('the first dividers must multiply to 60, so that hours and minutes are separate')
-    nm = weights.index(3600); weights = weights[:-1]                # digits before nm are minutes
+    nm = weights.index(3600); weights_end = weights[-1]; weights = weights[:-1]; ampm = weights_end == 2*HALF
+    if weights_end not in (HALF, 2*HALF): A.error('this is not a 12- or 24-hour clock')
+                  # digits before nm are minutes
     digits = [[[frozenset(map(tuple, s)) for s in st] for st in d['states']] for d in J['digits']]
-    cells = frozenset(map(tuple, J['cells'])); raw, pops, ever = watch(cells, digits); seq = settle(raw)
-    wrong, noon, names, bad = set_clock(seq, counts, weights); T = np.arange(DAY)
-    value = [w//60 if i < nm else w//3600 for i, w in enumerate(weights)]; title = [f'{v} {"MIN" if i < nm else "HR"}' for i, v in enumerate(value)]
+    cells = frozenset(map(tuple, J['cells'])); DAY = weights_end; raw, pops, ever = watch(cells, digits, DAY); seq = settle(raw)
+    wrong, noon, names, bad = set_clock(seq, counts, weights, ampm); T = np.arange(DAY)
+    value = [w//60 if i < nm else w//3600 for i, w in enumerate(weights)]; title = ['AM/PM' if ampm and i == len(counts)-1 else f'{v} {"MIN" if i < nm else "HR"}' for i, v in enumerate(value)]
     print(f'reads correctly {100*(1-wrong/DAY):.0f}% of the time'); lag = []
     for i, n in enumerate(counts):
         off = ((T-noon) % weights[i])[names[i][seq[i]] != ((T-noon) % DAY)//weights[i] % n]
@@ -84,9 +88,9 @@ def main():
         lag.append(f'{title[i]} ' + (' or '.join([f'{l} s late']*(l > 0)+[f'{e} s early']*(e > 0)) or 'on time')); print('  at worst,', lag[-1])
     sec = (T-noon) % DAY; ok = ~bad & (raw >= 0).all(0)
     if a.start:
-        h, mi = map(int, a.start.split(':')); s = (h % 12)*3600+mi*60; ok &= (sec-s) % DAY < 600
-    else: ok &= sec >= DAY-600
-    t0 = int(min(np.nonzero(ok)[0], key=lambda t: pops[t])); g0 = int(sec[t0]); hms = f'{g0//3600 or 12:02d}:{g0//60%60:02d}:{g0%60:02d}'
+        h, mi = map(int, a.start.split(':')); s = (h*3600+mi*60) % DAY; ok &= (sec-s) % DAY < 600
+    else: ok &= (sec-(HALF-600)) % DAY < 600
+    t0 = int(min(np.nonzero(ok)[0], key=lambda t: pops[t])); g0 = int(sec[t0]); hms = f'{g0//3600 % 12 or 12:02d}:{g0//60%60:02d}:{g0%60:02d}' + (' AM' if g0 < HALF else ' PM')*ampm
     now = advance(cells, t0, pad=12)
 
     # digit shapes by value; a blinker is drawn one way only
@@ -106,15 +110,16 @@ def main():
     for i, d in enumerate(shapes):
         x0, y0, x1, y1 = bbox(frozenset().union(*d)); size.append((x0, y0, x1-x0+5, y1-y0+5)); frame(x0-2, y0-2, x1+2, y1+2, i)
     def group(i, x, y, ly):
-        x0, y0, w, h = size[i]; g = 4 if counts[i] < 5 else 3
+        x0, y0, w, h = size[i]; g = 8 if title[i] == 'AM/PM' else 4 if counts[i] < 5 else 3
         for j, s in enumerate(shapes[i]):
             frame(x, y, x+w-1, y+h-1, i); marks.update((x+2+px-x0, y+2+py-y0) for px, py in s)
-            t = str(j*value[i]); text(x+(w-width(t))//2, ly, t); x += w+g
+            t = ('AM', 'PM')[j] if title[i] == 'AM/PM' else str(j*value[i]); text(x+(w-width(t))//2, ly, t); x += w+g
         return x-g
     # the key: two-state digits share the top row, then one digit per row, largest first
     cols = []
     for ids in (range(nm, len(counts)), range(nm)):
-        ids = sorted(ids, reverse=True); two = [i for i in ids if counts[i] == 2]; cols.append(([two] if two else [])+[[i] for i in ids if counts[i] != 2])
+        ids = sorted(ids, reverse=True); last = [[i] for i in ids if title[i] == 'AM/PM']; ids = [i for i in ids if title[i] != 'AM/PM']
+        two = [i for i in ids if counts[i] == 2]; cols.append(([two] if two else [])+[[i] for i in ids if counts[i] != 2]+last)
     left = min(x for x, y in ever | marks); top = max(y for x, y in ever | marks)+9; x = left
     for name, rows in zip(('HR', 'MIN'), cols):
         text(x, top, name); y = top+10; far = x
@@ -127,16 +132,18 @@ def main():
         x = far+14
 
     cell = {p: 'B' for p in ever}; cell.update({p: 'D' for p in marks}); cell.update({p: 'C' if p in marks else 'A' for p in now})
-    x0, y0, x1, y1 = bbox(now); dim = f'{x1-x0+1} x {y1-y0+1}'
-    base = f'#C Period 43200, one generation per second. Generation 0 is {hms}.\n'
-    how = (f'#C Minutes = {" + ".join(title[i] for i in range(nm))}. Hours = {" + ".join(title[nm:])}, where 0 means 12.\n'
-           f'#C Generation = seconds since 12:00:00, plus {(-g0) % DAY} (mod 43200).\n')
+    x0, y0, x1, y1 = bbox(now); dim = f'{x1-x0+1} x {y1-y0+1}'; kind = '24-hour' if ampm else 'Twelve-hour'
+    base = f'#C Period {DAY}, one generation per second. Generation 0 is {hms}.\n'
+    how = (f'#C Minutes = {" + ".join(title[i] for i in range(nm))}. Hours = {" + ".join(t for t in title[nm:] if t != "AM/PM")}, where 0 means 12.\n'
+           + '#C The hour box with the most dots has a boat for AM and is empty for PM.\n'*ampm +
+           
+           f'#C Generation = seconds since {"midnight" if ampm else "12:00:00"}, plus {(-g0) % DAY} (mod {DAY}).\n')
     note = '#C Changes at worst: ' + ';\n#C '.join(', '.join(lag[k:k+3]) for k in range(0, len(lag), 3)) + '.\n'
     key = ('#C Each red box holds one digit. Find its shape in the key below, then add.\n#C Hour boxes have dots above, minute boxes dots below; more dots means a bigger value.\n'
            '#C Red marks do not affect the pattern. Blue is every cell that is ever alive.\n')
     credit = '#C Gun: Caleb R. Hilton.\n' + ''.join(f'#C {c[0].upper()+c[1:]}.\n' for c in sorted({CREDIT[p] for p in J['parts']}))
-    open(a.out+'-p43200.rle', 'w').write(write_rle(now, f'#N Twelve-hour clock, {dim}\n'+base+how.rstrip()))
-    open(a.out+'-labeled.rle', 'w').write(write_rle(cell, f'#N Twelve-hour clock, {dim}, labeled\n'+base+key+how+note+credit.rstrip(), 'LifeHistory'))
+    open(f'{a.out}-p{DAY}.rle', 'w').write(write_rle(now, f'#N {kind} clock, {dim}\n'+base+how+credit.rstrip()))
+    open(a.out+'-labeled.rle', 'w').write(write_rle(cell, f'#N {kind} clock, {dim}, labeled\n'+base+key+how+note+credit.rstrip(), 'LifeHistory'))
     print('starts at', hms)
     try: from PIL import Image
     except ImportError: return

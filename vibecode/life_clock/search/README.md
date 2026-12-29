@@ -8,7 +8,7 @@ Needs Python 3.10 or later, numpy, gcc and a 64-bit computer. Pillow is optional
 
     python layout.py --order 5,2,2,3,2,3,2 --seconds 300 --seed 2 --out my-clock
 
-`--order` lists the dividers from fastest to slowest. They can be 2, 3, 4 or 5 and must multiply to 720. If the first few multiply to 60, the minutes and hours are separate and `label.py` can label the clock. Each time it finds a smaller clock, it writes `my-clock.rle` and `my-clock.json`.
+`--order` lists the dividers from fastest to slowest. They can be 2, 3, 4 or 5 and must multiply to 720. If the first few multiply to 60, the minutes and hours are separate and `label.py` can label the clock. Add `--ampm` for a 24-hour clock, which ends with a boat-bit in place of the eater. Each time it finds a smaller clock, it writes `my-clock.rle` and `my-clock.json`.
 
 The example above found the 55 × 80 minimal clock in under two minutes on two shared cloud cores, with another search running beside it. The search stops by the clock, so the same seed can give different results on a faster or slower computer. Try several. `--limit 4400` looks only for something smaller.
 
@@ -20,9 +20,9 @@ The example above found the 55 × 80 minimal clock in under two minutes on two s
 
     python label.py my-clock.json --out my-clock --mirror --start 11:50
 
-This runs all twelve hours, works out which second to call 12:00:00 and which shape should stand for which number so that the clock is right as often as possible, and reports how late each digit can be. It writes `my-clock-p43200.rle` and `my-clock-labeled.rle`, both starting at the same time. It takes a few minutes. `--mirror` flips the clock left to right, and `--start` picks the starting time (by default, a quiet moment in the ten minutes before 12:00).
+This runs the whole cycle, works out which second to call 12:00:00 and which shape should stand for which number so that the clock is right as often as possible, and reports how late each digit can be. It writes `my-clock-p43200.rle` (`-p86400` for a 24-hour clock) and `my-clock-labeled.rle`, both starting at the same time. It takes a few minutes. `--mirror` flips the clock left to right, and `--start` picks the starting time (by default, a quiet moment in the ten minutes before 12:00).
 
-The two main clocks are in `examples/`, ready to label again:
+The two main clocks, with AM/PM, are in `examples/`, ready to label again:
 
     python label.py examples/legible.json --mirror --out legible
     python label.py examples/minimal.json --out minimal
@@ -31,6 +31,7 @@ The two main clocks are in `examples/`, ready to label again:
 
     gcc -O3 check.c -o check
     ./check my-clock-p43200.rle
+    ./check my-clock-p86400.rle 86400
 
 `check.c` shares no code with the search. It reads the RLE, runs it on an ordinary board, and says when it first returns to its start and how much room it ever uses.
 
@@ -41,7 +42,7 @@ The two main clocks are in `examples/`, ready to label again:
 | `layout.py` | The layout search. |
 | `label.py` | Sets a clock to a time and draws the boxes, dots and key. |
 | `parts.py` | Works out each part's orientations, timing, reach and digits by running it. |
-| `parts/` | The gun and dividers as RLE. Each divider is shown with the glider that is about to reach it, so you can open them in Golly. |
+| `parts/` | The gun and dividers as RLE. (The eater and the boat-bit are in `parts.py`.) Each divider is shown with the glider that is about to reach it, so you can open them in Golly. |
 | `life.py`, `board.c` | Life helpers and the fast board: twelve hours of a clock takes about 0.03 seconds. |
 | `check.c` | The independent checker. |
 | `examples/` | The two main clocks, as `label.py` reads them. |
