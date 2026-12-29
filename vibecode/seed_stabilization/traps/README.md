@@ -62,17 +62,18 @@ The 11 middles with a trap:
 You need `g++` with OpenMP. The one that comes with a Mac doesn't have it, but the one from Homebrew's `gcc` does (use its name, such as `g++-14`).
 
 ```
-g++ -O3 -march=native -fopenmp traps.cpp -o traps
-./traps 12 results/12.txt
+./run.sh 14
 ```
 
-This does 12 columns and adds what it finds to the file. Make the `results` folder first. It prints progress every minute, and each trap as it comes. **Long stretches with no trap are what we expect.**
+This does 14 columns in 16 parts, then says what was found. Stop it with Ctrl-C whenever you like. Run it again and it skips the parts that are finished. `./run.sh 14 15` does one length after the other, and `CXX=g++-14 ./run.sh 14` uses another compiler. It prints progress every minute, and each trap as it comes. **Long stretches with no trap are what we expect.**
 
 Each extra column takes about 4 times as long. On 2 cores, 12 columns takes about 5 minutes and 13 takes 17. The most it can do is 16.
 
-**To share the work,** split a length into parts. Each part can run on a different machine, or at a different time:
+**To share the work,** run the parts yourself. Each can go on a different machine:
 
 ```
+g++ -O3 -march=native -fopenmp traps.cpp -o traps
+mkdir -p results
 ./traps 14 1 8 results/14_1.txt      part 1 of 8
 ./traps 14 2 8 results/14_2.txt      part 2 of 8
 ```
