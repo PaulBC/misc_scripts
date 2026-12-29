@@ -2,6 +2,8 @@
 
 **Only the S-Y crystals, when whole rows are directly forced.** This is proved, for patterns that repeat sideways with any period. `proof.py` checks the whole proof in about 3 seconds. Other terms are defined in the [parent README](../README.md).
 
+Patterns that **don't** repeat can also force 5 rows at any width, in one other way. See [Patterns that don't repeat](#patterns-that-dont-repeat).
+
 ## What forcing means here
 
 Write down two rows of a still life. Sometimes only one row can go underneath.
@@ -66,11 +68,49 @@ At 7 rows, 2 given and 5 forced, what is left is the S-Y patterns, their mirror 
 
 **The other direction.** In an S-Y pattern, a change can never stop once it has begun, and none can go on past S blocks for ever. As S blocks keep coming, no change is possible. This also holds for S-Y patterns that never repeat, as long as there are endlessly many S blocks both ways.
 
+## Patterns that don't repeat
+
+A stretch in the middle of a seed can be held in place by what is on either side of it. So more is possible than in a pattern that repeats for ever. `wide.cpp` goes through every case for 5 directly forced rows.
+
+**However wide the stretch is, all but at most 35 of its columns belong to one of two things:**
+
+1. an S-Y pattern, or its mirror image
+2. a strip that **repeats every 3 columns**. There are 180 of these, counting mirror images separately.
+
+This one is held at both ends. Counting from 0, columns 6 to 38 can't be changed in any of the 5 forced rows, and the middle can be made as long as you like:
+
+```
+ooo...oo.....o..o..o..o..o..o..o..o..oo   given
+.o..oo...ooo.oo.oo.oo.oo.oo.oo.oo.oo.oo   given
+...oo..oo..o..o..o..o..o..o..o..o..o...   forced
+ooo...oo..o..o..o..o..o..o..o..o..o..oo   forced
+.o..oo...oo.oo.oo.oo.oo.oo.oo.oo.oo.oo.   forced
+...oo..oo..o..o..o..o..o..o..o..o..o...   forced
+......oo..o..o..o..o..o..o..o..o..o..oo   forced
+```
+
+If it repeated for ever, a row could be replaced as a whole, so this doesn't contradict the theorem.
+
+**How wide can a stretch be with neither kind in it?** Suppose no P neighbouring columns of the forced rows are a piece of either kind:
+
+| P | Widest stretch with 5 rows directly forced |
+|---|---|
+| 4 | 26 columns |
+| 6 | 32 columns |
+| 9 | 35 columns |
+| 12 | 38 columns |
+
+**The 3-column strips get wide, not deep.** `wide_strips.txt` has a real seed for each of the 180. With 8, 16 and 30 repeats in the middle, each needs the same number of rows to finish, at most 5. With other ends some need more, and 7 is the most seen. This is measured, not proved.
+
+**S blocks seem to be what adds depth.** In 1,260 random pieces of S-Y crystal, up to 174 columns wide, a piece with *s* S blocks never needed more than *s* + 3 rows, however many Y's there were. This is measured too.
+
+"Directly forced" here means forced by everything in the two rows above, including the surroundings. The seed alone may not force those surroundings, which is why a seed in the list can be finished in fewer than 5 rows.
+
 ## What it doesn't say
 
 - **Indirect forcing** isn't covered.
 - **Partly forced rows** aren't covered. Most hard seeds force only some of the cells in a row.
-- **Patterns that never repeat sideways** are covered only by part 2. Something that isn't S-Y throughout but forces 5 rows hasn't been ruled out there.
+- **Patterns that never repeat sideways** aren't covered by part 1 of the theorem. They have their own section above.
 - **It doesn't prove that every seed can be finished.** Finite seeds can still force cells a long way down. A finite piece of crystal loses about 3 columns for each row it forces, so it always runs out.
 
 What it does suggest is that deep forcing without a crystal has to rely on partly forced rows or indirect forcing. The seeds without a crystal in [`../hard_seeds/`](../hard_seeds/README.md) that need 9 and 10 rows force live cells down to row 6 or 7.
@@ -83,14 +123,28 @@ What it does suggest is that deep forcing without a crystal has to rely on partl
 - A separate C++ program for the first part found the same numbers of loops for 3 to 6 rows, and the same S-Y growth rate at 7.
 - The [wall census](../../wall_census/README.md) found that on cylinders of 4 to 16 columns, the only patterns that can never be finished belong to the crystal family. That includes indirect forcing.
 
-Nobody has reviewed it independently yet.
+For patterns that don't repeat:
+
+- `check_wide.py` shares no code with `wide.cpp`. It looks for a counterexample with a SAT solver. For P = 4 it finds a stretch of 26 columns and none of 27. For P = 6 it finds 32 and none of 33. It allows 13 columns of surroundings on each side. The other two rows of the table, and the 35, haven't been checked this way.
+- The mirror image of each of the 180 strips is also on the list, as it should be. The search treats left and right differently, so this is a real test.
+- `wide_examples.py` checks all 180 seeds cell by cell from the definition.
+
+Nobody has reviewed any of this independently yet.
 
 ## Try it
 
 ```
 python proof.py
 python test_proof.py      about a minute
+
+g++ -O3 -march=native -o wide wide.cpp
+./wide graph.txt                                      about a minute
+python wide.py graph.txt                              under a minute
+python wide_examples.py graph.txt > wide_strips.txt   about 5 minutes
+python check_wide.py 27 4                             about 4 minutes
 ```
+
+The last two need `python-sat`.
 
 The S-Y rule and the question are Paul Callahan's. The rule was posted in December 2026 as something found and checked by computer, not proved.
 

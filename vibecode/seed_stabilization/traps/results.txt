@@ -1,0 +1,25 @@
+done 1 columns, part 1 of 1: 4 seeds, 1 with no filling, 0 with a trap, 3 without
+done 2 columns, part 1 of 1: 6 seeds, 2 with no filling, 0 with a trap, 4 without
+trap 210
+trap 211
+trap 221
+trap 300
+trap 310
+trap 320
+done 3 columns, part 1 of 1: 16 seeds, 2 with no filling, 6 with a trap, 8 without
+trap 2100
+done 4 columns, part 1 of 1: 45 seeds, 16 with no filling, 1 with a trap, 28 without
+done 5 columns, part 1 of 1: 132 seeds, 43 with no filling, 0 with a trap, 89 without
+done 6 columns, part 1 of 1: 404 seeds, 135 with no filling, 0 with a trap, 269 without
+done 7 columns, part 1 of 1: 1296 seeds, 539 with no filling, 0 with a trap, 757 without
+done 8 columns, part 1 of 1: 4380 seeds, 1904 with no filling, 0 with a trap, 2476 without
+trap 231022110
+done 9 columns, part 1 of 1: 15064 seeds, 7042 with no filling, 1 with a trap, 8021 without
+done 10 columns, part 1 of 1: 53622 seeds, 27311 with no filling, 0 with a trap, 26311 without
+done 11 columns, part 1 of 1: 192696 seeds, 104008 with no filling, 0 with a trap, 88688 without
+trap 230231022110
+trap 231021022110
+trap 231022112110
+done 12 columns, part 1 of 2: 351948 seeds, 200443 with no filling, 1 with a trap, 151504 without
+done 12 columns, part 2 of 2: 351947 seeds, 200551 with no filling, 2 with a trap, 151394 without
+done 13 columns, part 1 of 1: 2589300 seeds, 1553677 with no filling, 0 with a trap, 1035623 without
