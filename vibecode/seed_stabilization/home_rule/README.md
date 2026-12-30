@@ -1,6 +1,6 @@
 # A rule for choosing the next home
 
-**Any finite seed that contains none of the banned 10-column windows can be finished in 8 rows, whatever its length.** The windows are in `banned_10.txt`, and `check.cpp` proves it in under a minute. Blank columns on both sides of the seed count as part of it.
+**Any finite seed that contains none of 2,777 banned windows can be finished in 8 rows, whatever its length.** The windows are 3 to 10 columns wide and are listed in `banned_shortest.txt`, and `check.cpp` proves it in under a minute. Blank columns on both sides of the seed count as part of it.
 
 It covers far more seeds than the rule in [`six_rows/`](../six_rows/README.md), which needs only 6 rows:
 
@@ -36,13 +36,15 @@ If you can always make another move, you can get along a seed of any length. Tri
 
 What is left can go on for ever, because each home left has a move to another that is left. Two more things are checked: the blank home is one of them, so there is a place to start, and every good home in blank columns can reach the blank home, so there is a way to end.
 
-At the end, 905,423 of the 1,048,576 windows are allowed, with 121 good homes in each on average.
+At the end, every allowed window has at least one good home left, and 121 on average.
 
 ## The banned windows
 
-143,153 windows are banned. From 104,249 of them, no home could go on even if the search tried to allow them again, given the rest of the list. Many of these are contradicted outright.
+**The list comes down to 2,777 windows of 3 to 10 columns,** in `banned_shortest.txt`. 157 of them are contradicted outright within 6 rows, so no seed that can be finished has one. The other 2,620 are choices.
 
-The rest are choices, made by trial and error in `search.cpp`. **When to ban a window mattered more than anything else.** Banning one only when no good home was left let trouble spread, and about half of all windows ended up banned. Banning it once it had lost half of its homes gave about 14%.
+`banned_10.txt` says the same thing in the form the programs use, as 143,153 windows of exactly 10 columns. `shortest.py` turns one into the other. It also bans windows that can't occur in a covered seed anyway, because every way of reaching them, or of getting back to blank columns, is banned. Leaving those as "allowed" does no harm, but it makes the count of allowed windows look bigger than it is: only 487,090 windows of 10 columns can really occur, out of 596,038 that aren't contradicted.
+
+The choices were made by trial and error in `search.cpp`. **When to ban a window mattered more than anything else.** Banning one only when no good home was left let trouble spread, and about half of all windows ended up banned. Banning it once it had lost half of its homes gave about 14%.
 
 What else was tried:
 
