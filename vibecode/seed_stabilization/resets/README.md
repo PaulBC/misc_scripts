@@ -60,12 +60,13 @@ These percentages are estimates from those 30 seeds.
 
 **What has been tried already**
 
+- [`wall_census/context/`](../../wall_census/context/README.md) looked for walls in windows of 10 to 14 columns, one window at a time. For the windows of 12 columns that can be finished in 4 rows, a list of 68 slices is enough: every window has a filling with one of them. The sides were left open, so the wall may not fit with what is beside the window, or with the wall chosen in the next one.
 - [`homes/`](../homes/README.md) uses a fixed list of walls. Which one works depends on the seed around it, and the list had to grow with the width.
 - An automaton for "walls are never more than so many columns apart" kept growing and wasn't finished.
 - A proof for all windows at once, by asking which fillings can't be switched to one with a wall and back, was finished only for 3 rows. With 4 rows there were too many cases.
 - [`traps/`](../traps/README.md) asks the same kind of question about seeds that repeat, up to 16 columns.
 
-What doesn't seem to have been tried is testing windows one at a time, to see how long a random one has to be before a wall is guaranteed.
+What doesn't seem to have been tried is the same test on windows with both edges held fixed, which is what makes the wall independent of the surroundings.
 
 **Two gaps**
 
