@@ -21,15 +21,17 @@ others, which gives the half step sideways that the Margolus neighborhood needs.
 The background flips between all live and all dead. Printing `0000` and `1111` in one color and the other four in another
 makes patterns stand out, as in the picture.
 
-To build, set the first layer in the base with whatever blocks you like. For each pit after that, find the block that
-fits. Square rods go through the rows from the side and hold each layer together; turn them the other way on the next
-layer. For rods both ways in one layer, use half rods: push all of one direction in flat side up, then the others over
-them flat side down. The blocks print upright with no supports. A brim helps, since they stand on a small foot.
+Single blocks tip over, so join them into clusters of 2x2 or more with short pegs in the holes in their sides. A peg
+stops short of the middle of a block, so there is room for one in every side. Set the first layer in the base with
+whatever blocks you like. For each pit after that, find the block that fits, peg a cluster together, and lower it
+straight in. Clusters that sit across the joints of the layer below hold best.
 
-    python make_blocks.py                              the files in stl/, 20 mm blocks and 3 mm rods
-    python make_blocks.py --size-mm 10.6 --rod-mm 1.2  smaller
+The blocks print upright with no supports. A brim helps, since they stand on a small foot.
+
+    python make_blocks.py                              the files in stl/, 20 mm blocks and 3 mm pegs
+    python make_blocks.py --size-mm 10.6 --peg-mm 1.2  smaller
     python check.py                                    stacks a spaceship and tests the fit
 
-`--base` sets how many pits the base has along each side. `--rod-mm 0` leaves out the holes.
+`--base` sets how many pits the base has along each side. `--peg-mm 0` leaves out the holes.
 
 Needs numpy and manifold3d.

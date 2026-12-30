@@ -1,6 +1,6 @@
 """Rhombic dodecahedron blocks that run the Critters cellular automaton as they are stacked.
 
-    python make_blocks.py                 six blocks, a base and rods, into stl/
+    python make_blocks.py                 six blocks, a base and a peg, into stl/
     python make_blocks.py --size-mm 24    bigger blocks
 
 Needs numpy and manifold3d. Each block is one 2x2 Margolus block. Seen from above it is a square, and each of its four
@@ -8,9 +8,8 @@ top faces covers one cell. The dents underneath are the four cells before the st
 after it: a dome is live and a flat step is dead. A block only sits in the pit between four others, which gives the
 half step sideways that the Margolus neighborhood needs. File names give the cells before the step, going round.
 
-Rods hold each layer together. Drop the blocks in, then slide a square rod through each row from the side. Turn the rods
-the other way on the next layer to tie the stack together both ways. The holes cross, so a block can face either way.
-Both holes go through the middle, so two whole rods cannot cross in one layer, but two half rods can.
+Single blocks tip over easily. Pegs in the holes in the sides join them into clusters of 2x2 or more, which hold much
+better. Peg a cluster together first and then lower it into place.
 
 Blocks print upright, on the flat foot, with no supports. Everything is at 45 degrees or steeper
 except the small roofs of the dents."""
@@ -18,7 +17,7 @@ import argparse
 from pathlib import Path
 
 import numpy as np
-from manifold3d import Manifold, OpType
+from manifold3d import CrossSection, Manifold, OpType
 
 HERE = Path(__file__).resolve().parent
 KINDS = ("0000", "0001", "0011", "0101", "0111", "1111")  # up to rotation
@@ -56,20 +55,25 @@ def peg(live, half, extra=0.0):
     return Manifold.cube(size).translate((half - size[0]/2, -size[1]/2, low))
 
 
-def rod(length, width):
-    """Square rod along x, lying on a side as it prints, with the ends narrowed so that it starts easily."""
-    end = min(width/3, 1.5)
-    tip = Manifold.cube((length, width - 2*end/2, width - 2*end/2), True)
-    return (Manifold.cube((length - 2*end, width, width), True) + tip).hull()
+def pin(size=20.0, width=3.0, loose=0.4, spring=0.1):
+    """Square peg that joins two blocks, lying on a side as it prints.
+
+    It stops short of the middle of each block, so pegs can go into all four sides. Each end is split into two prongs
+    that swell a little past the hole, by spring on each side, for a light grip."""
+    half = size/2 - (width + loose)/np.sqrt(2) - 0.3
+    wide = width/2 + loose/2 + spring
+    side = [(0, width/2), (0.35*half, width/2), (0.7*half, wide), (0.8*half, wide), (half, 0.3*width)]
+    outline = [(x, y) for x, y in side] + [(x, -y) for x, y in side[::-1]]
+    outline += [(-x, -y) for x, y in side[1:]] + [(-x, y) for x, y in side[:0:-1]]
+    if CrossSection([outline]).area() < 1:
+        outline = outline[::-1]
+    slit = CrossSection.square((0.75*half, 0.3*width), True)
+    outline = CrossSection([outline]) - slit.translate((0.7*half, 0)) - slit.translate((-0.7*half, 0))
+    return Manifold.extrude(outline, width).translate((0, 0, -width/2))
 
 
-def half_rod(length, width):
-    """Rod cut in two from corner to corner, lying on the cut. One each way can cross inside a block, cut to cut."""
-    return rod(length, width).rotate((45, 0, 0)).trim_by_plane((0, 0, 1), 0)
-
-
-def block(cells, size=20.0, gap=0.1, clear=0.15, rod_width=3.0, loose=0.4):
-    """One block, centered on the origin, with its top faces toward +x, +y, -x and -y. rod_width 0 means no holes."""
+def block(cells, size=20.0, gap=0.1, clear=0.15, pin_width=3.0, loose=0.4):
+    """One block, centered on the origin, with its top faces toward +x, +y, -x and -y. pin_width 0 means no holes."""
     half = size/np.sqrt(8)
     body = dodecahedron(half, 0.56*half, gap)
     above = Manifold.cube((9*half,)*3, True).translate((0, 0, 4.5*half))
@@ -77,8 +81,8 @@ def block(cells, size=20.0, gap=0.1, clear=0.15, rod_width=3.0, loose=0.4):
         body += (peg(new, half) ^ above).rotate((0, 0, 90*i))
     for i, old in enumerate(cells):  # the block below is two halves down and two across, and this is its peg
         body -= peg(old, half, clear).rotate((0, 0, 180)).translate((2*half, 0, -2*half)).rotate((0, 0, 90*i))
-    if rod_width:  # two crossing holes through the blank sides, turned on edge so that the roofs are at 45 degrees
-        hole = Manifold.cube((3*size, rod_width + loose, rod_width + loose), True).rotate((45, 0, 0))
+    if pin_width:  # two crossing holes through the blank sides, turned on edge so that the roofs are at 45 degrees
+        hole = Manifold.cube((3*size, pin_width + loose, pin_width + loose), True).rotate((45, 0, 0))
         body -= hole.rotate((0, 0, 45)) + hole.rotate((0, 0, -45))
     return body
 
@@ -107,19 +111,18 @@ def save_stl(path, solid):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--size-mm", type=float, default=20, help="width of a block, two cells (default 20)")
-    ap.add_argument("--rod-mm", type=float, default=3, help="width of the square rods, 0 for no holes (default 3)")
+    ap.add_argument("--peg-mm", type=float, default=3, help="width of the square pegs, 0 for no holes (default 3)")
     ap.add_argument("--base", type=int, default=4, help="pits along each side of the base (default 4)")
     ap.add_argument("--out", type=Path, default=HERE/"stl")
     a = ap.parse_args()
-    if not (10 <= a.size_mm <= 60 and 1 <= a.base <= 10 and 0 <= a.rod_mm <= 0.25*a.size_mm):
-        ap.error("--size-mm has to be 10 to 60, --base 1 to 10, and --rod-mm up to a quarter of the size")
+    if not (10 <= a.size_mm <= 60 and 1 <= a.base <= 10 and 0 <= a.peg_mm <= 0.25*a.size_mm):
+        ap.error("--size-mm has to be 10 to 60, --base 1 to 10, and --peg-mm up to a quarter of the size")
     a.out.mkdir(parents=True, exist_ok=True)
     for k in KINDS:
-        solid = block([int(c) for c in k], a.size_mm, rod_width=a.rod_mm)
+        solid = block([int(c) for c in k], a.size_mm, pin_width=a.peg_mm)
         save_stl(a.out/("critters_block_%s.stl" % k), solid.rotate((0, 0, 45)))
-    if a.rod_mm:
-        save_stl(a.out/"critters_rod.stl", rod(a.base*a.size_mm - 1, a.rod_mm))
-        save_stl(a.out/"critters_half_rod.stl", half_rod(a.base*a.size_mm - 1, a.rod_mm))
+    if a.peg_mm:
+        save_stl(a.out/"critters_peg.stl", pin(a.size_mm, a.peg_mm))
     save_stl(a.out/"critters_base.stl", base(a.base, a.size_mm))
 
 

@@ -1,10 +1,10 @@
 """Check that the blocks fit together and follow the Critters rule. Needs numpy and manifold3d.
 
     python check.py
-    python check.py --size-mm 24 --rod-mm 4
+    python check.py --size-mm 24 --peg-mm 4
 
-Runs a spaceship for its whole period, stacks the blocks it calls for, puts a rod through every row, and looks for
-anything that overlaps. Then it drops blocks straight down into place and tries each bump in each dent."""
+Runs a spaceship for its whole period, stacks the blocks it calls for, pegs every block to all its neighbors,
+and looks for anything that overlaps. Then it drops blocks straight down into place and tries each bump in each dent."""
 import argparse
 import itertools
 
@@ -46,7 +46,7 @@ def place(x, y, layer, cells, size, width, cache={}):
     """Block whose lower left cell is (x, y), turned to match the cells."""
     if cells not in cache:
         turn = next(i for i in range(4) if "".join(map(str, cells[i:] + cells[:i])) in M.KINDS)
-        cache[cells] = M.block(cells[turn:] + cells[:turn], size, rod_width=width).rotate((0, 0, 45 + 90*turn))
+        cache[cells] = M.block(cells[turn:] + cells[:turn], size, pin_width=width).rotate((0, 0, 45 + 90*turn))
     return cache[cells].translate(((x + 1)*size/2, (y + 1)*size/2, layer*size/np.sqrt(2)))
 
 
@@ -63,9 +63,9 @@ def spaceship():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--size-mm", type=float, default=20)
-    ap.add_argument("--rod-mm", type=float, default=3)
+    ap.add_argument("--peg-mm", type=float, default=3)
     a = ap.parse_args()
-    size, width = a.size_mm, a.rod_mm
+    size, width = a.size_mm, a.peg_mm
     tall = size/np.sqrt(2)  # from one layer to the next
 
     after = [M.critters(c) for c in itertools.product((0, 1), repeat=4)]
@@ -86,23 +86,21 @@ def main():
     print("%d blocks, %d neighboring pairs, largest overlap %.4f mm3" % (sum(map(len, solids)), pairs, worst))
     assert worst < 1e-3
 
-    if width:  # rods along x and y in turn, one through every row of blocks
-        hit, rods = 0.0, 0
+    if width:  # a peg between every two neighbors, without the swelling that grips
+        peg = M.pin(size, width, spring=-0.2).rotate((45, 0, 0))
+        hit, pegs = 0.0, 0
         for t, layer in enumerate(solids):
-            for row in sorted({b[1 - t % 2] for b in layer}):
-                rod = M.rod(9*size, width).rotate((45, 0, 0)).rotate((0, 0, 90*(t % 2)))
-                middle, across = 4*size, (row + 1)*size/2
-                rod = rod.translate((*((across, middle) if t % 2 else (middle, across)), t*tall))
-                hit = max([hit] + [(rod ^ s).volume() for near in solids[max(t - 1, 0):t + 2] for _, _, s in near])
-                rods += 1
-        print("%d rods, largest overlap with a block %.4f mm3" % (rods, hit))
-        assert hit < 1e-3
-        over = M.half_rod(9*size, width)
-        under = over.rotate((180, 0, 0)).rotate((0, 0, 90))
-        cross = over + under
-        hit = max((cross.translate(((x + 1)*size/2, (y + 1)*size/2, 0)) ^ s).volume() for x, y, s in solids[0])
-        hit = max(hit, (over ^ under).volume())
-        print("half rods crossing in a layer, largest overlap %.4f mm3" % hit)
+            here = {(x, y): s for x, y, s in layer}
+            for x, y in here:
+                around = []
+                for turn, (dx, dy) in enumerate(((2, 0), (0, 2), (-2, 0), (0, -2))):
+                    if (x + dx, y + dy) in here:
+                        around.append(peg.rotate((0, 0, 90*turn)).translate(
+                            ((x + 1 + dx/2)*size/2, (y + 1 + dy/2)*size/2, t*tall)))
+                hit = max([hit] + [(p ^ here[x, y]).volume() for p in around] +
+                          [(p ^ q).volume() for p, q in itertools.combinations(around, 2)])
+                pegs += len(around)
+        print("%d pegs, largest overlap %.4f mm3" % (pegs//2, hit))
         assert hit < 1e-3
 
     drop = 0.0
