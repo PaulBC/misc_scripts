@@ -17,6 +17,24 @@ These are shares of 20,000 random seeds of each width that aren't contradicted w
 
 Paul Callahan's version of homes is what makes this work: use every possible [home](../GLOSSARY.md), and ask how to get from one to the next. See [`trips/`](../trips/README.md).
 
+## Exact coverage
+
+Watching for banned windows takes an automaton with 1,802 states, so the covered seeds can be counted exactly. `coverage.py` does that, and divides by the number of seeds that aren't contradicted within 6 rows.
+
+| Columns | Share covered |
+|---|---|
+| 5 | 86% |
+| 10 | 73% |
+| 20 | 53% |
+| 30 | 39% |
+| 40 | 28% |
+| 60 | 15% |
+| 80 | 7.7% |
+| 100 | 4.0% |
+| 200 | 0.16% |
+
+For long seeds, each extra column multiplies the share by 0.968, so **it halves every 21.5 columns**. Any fixed list with something to ban will fade like this. The rate is a good single number for comparing lists.
+
 ## How it works
 
 Think of it as a game.
@@ -74,6 +92,12 @@ It ends with `PROVED`. To look up a seed, or test the rule on random ones:
 ```
 python seeds.py 0123001
 python seeds.py --test 200          needs python-sat
+```
+
+For the exact coverage, after running [`../finish_dfa/run.sh`](../finish_dfa/README.md) (needs numpy):
+
+```
+python coverage.py ../finish_dfa/build/contra6.txt
 ```
 
 To look for a better list:
