@@ -103,6 +103,20 @@ def main():
         print("%d pegs, largest overlap %.4f mm3" % (pegs//2, hit))
         assert hit < 1e-3
 
+        # a rod one way, pegs the other way on both sides of it, and a key, all in and around one block
+        rod = M.rod(3*size, width).rotate((45, 0, 0))
+        joiners = [rod, M.key(size).rotate((180, 0, 0)).translate((size/2, size/2, 0))] + [
+            peg.rotate((0, 0, 90)).translate((0, side*size/2, 0)) for side in (-1, 1)]
+        hit = max((p ^ q).volume() for p, q in itertools.combinations(joiners, 2))
+        for kind in M.KINDS:
+            keyed = M.block([int(k) for k in kind], size, pin_width=width, keyed=True).rotate((0, 0, 45))
+            hit = max([hit] + [(j ^ keyed.rotate((0, 0, 90*turn))).volume() for j in joiners for turn in range(4)])
+            for up in np.arange(0, size/2, 0.5):  # the key going in, and the next block over it
+                hit = max(hit, (joiners[1].translate((0, 0, up)) ^ keyed).volume())
+            hit = max(hit, (joiners[1].translate((-size/2, -size/2, -tall)) ^ keyed).volume())
+        print("rod, pegs and key together, largest overlap %.4f mm3" % hit)
+        assert hit < 1e-3
+
     drop = 0.0
     for x, y, s in solids[1]:
         below = [o for u, v, o in solids[0] if abs(u - x) == 1 and abs(v - y) == 1]

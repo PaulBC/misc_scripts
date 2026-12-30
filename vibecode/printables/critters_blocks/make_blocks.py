@@ -1,6 +1,6 @@
 """Rhombic dodecahedron blocks that run the Critters cellular automaton as they are stacked.
 
-    python make_blocks.py                 six blocks, a base and a peg, into stl/
+    python make_blocks.py                 six blocks, a base, a peg and a rod, into stl/
     python make_blocks.py --size-mm 24    bigger blocks
 
 Needs numpy and manifold3d. Each block is one 2x2 Margolus block. Seen from above it is a square, and each of its four
@@ -8,8 +8,11 @@ top faces covers one cell. The dents underneath are the four cells before the st
 after it: a dome is live and a flat step is dead. A block only sits in the pit between four others, which gives the
 half step sideways that the Margolus neighborhood needs. File names give the cells before the step, going round.
 
-Single blocks tip over easily. Pegs in the holes in the sides join them into clusters of 2x2 or more, which hold much
-better. Peg a cluster together first and then lower it into place.
+Single blocks tip over easily, so there are three ways to join them, which can be used together:
+
+  pegs    short, between two neighbors, to make clusters before they are lowered into place
+  rods    through a whole row, from the side. Whole rods cannot cross inside a block, but pegs fit on both sides of one
+  keys    dropped into the pocket where four blocks meet, and locked in by the next block (only with --keys)
 
 Blocks print upright, on the flat foot, with no supports. Everything is at 45 degrees or steeper
 except the small roofs of the dents."""
@@ -55,6 +58,13 @@ def peg(live, half, extra=0.0):
     return Manifold.cube(size).translate((half - size[0]/2, -size[1]/2, low))
 
 
+def rod(length, width):
+    """Square rod along x, lying on a side as it prints, with the ends narrowed so that it starts easily."""
+    end = min(width/3, 1.5)
+    tip = Manifold.cube((length, width - end, width - end), True)
+    return (Manifold.cube((length - 2*end, width, width), True) + tip).hull()
+
+
 def pin(size=20.0, width=3.0, loose=0.4, spring=0.1):
     """Square peg that joins two blocks, lying on a side as it prints.
 
@@ -72,8 +82,29 @@ def pin(size=20.0, width=3.0, loose=0.4, spring=0.1):
     return Manifold.extrude(outline, width).translate((0, 0, -width/2))
 
 
-def block(cells, size=20.0, gap=0.1, clear=0.15, pin_width=3.0, loose=0.4):
-    """One block, centered on the origin, with its top faces toward +x, +y, -x and -y. pin_width 0 means no holes."""
+def corner_pins(size, radius, low, high):
+    """Four upright pins around the origin, where four blocks meet, one into the corner of each."""
+    pins = Manifold()
+    for i in range(4):
+        pins += Manifold.cylinder(high - low, radius, radius, 32).translate((0.148*size, 0, low)).rotate((0, 0, 90*i))
+    return pins
+
+
+def key(size=20.0, gap=0.15, fit=0.35):
+    """Key that ties four blocks together, upside down as it prints. It fills the pocket at the bottom of a pit."""
+    half = size/np.sqrt(8)
+    top = 0.56*half - gap
+    wide, low = top - gap*np.sqrt(2), 0.11*half
+    square = [(x, y) for x in (-1, 1) for y in (-1, 1)]
+    plug = Manifold.hull_points(np.array([(x*wide, y*wide, top) for x, y in square] +
+                                         [(x*low, y*low, low + gap*np.sqrt(2)) for x, y in square]))
+    return (plug + corner_pins(size, 0.0575*size - fit/2, -0.1*size, top)).rotate((180, 0, 45))
+
+
+def block(cells, size=20.0, gap=0.1, clear=0.15, pin_width=3.0, loose=0.4, keyed=False):
+    """One block, centered on the origin, with its top faces toward +x, +y, -x and -y.
+
+    pin_width 0 leaves out the holes in the sides, and keyed adds the ones in the corners."""
     half = size/np.sqrt(8)
     body = dodecahedron(half, 0.56*half, gap)
     above = Manifold.cube((9*half,)*3, True).translate((0, 0, 4.5*half))
@@ -84,6 +115,10 @@ def block(cells, size=20.0, gap=0.1, clear=0.15, pin_width=3.0, loose=0.4):
     if pin_width:  # two crossing holes through the blank sides, turned on edge so that the roofs are at 45 degrees
         hole = Manifold.cube((3*size, pin_width + loose, pin_width + loose), True).rotate((45, 0, 0))
         body -= hole.rotate((0, 0, 45)) + hole.rotate((0, 0, -45))
+    if keyed:
+        holes = corner_pins(size, 0.0575*size, -3*half, 3*half).translate((2*half, 0, 0))
+        for i in range(4):
+            body -= holes.rotate((0, 0, 90*i))
     return body
 
 
@@ -111,7 +146,9 @@ def save_stl(path, solid):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--size-mm", type=float, default=20, help="width of a block, two cells (default 20)")
-    ap.add_argument("--peg-mm", type=float, default=3, help="width of the square pegs, 0 for no holes (default 3)")
+    ap.add_argument("--peg-mm", type=float, default=3, 
+                    help="width of the square pegs and rods, 0 for no holes (default 3)")
+    ap.add_argument("--keys", action="store_true", help="add small holes in the corners, and make a key for them")
     ap.add_argument("--base", type=int, default=4, help="pits along each side of the base (default 4)")
     ap.add_argument("--out", type=Path, default=HERE/"stl")
     a = ap.parse_args()
@@ -119,10 +156,13 @@ def main():
         ap.error("--size-mm has to be 10 to 60, --base 1 to 10, and --peg-mm up to a quarter of the size")
     a.out.mkdir(parents=True, exist_ok=True)
     for k in KINDS:
-        solid = block([int(c) for c in k], a.size_mm, pin_width=a.peg_mm)
+        solid = block([int(c) for c in k], a.size_mm, pin_width=a.peg_mm, keyed=a.keys)
         save_stl(a.out/("critters_block_%s.stl" % k), solid.rotate((0, 0, 45)))
     if a.peg_mm:
         save_stl(a.out/"critters_peg.stl", pin(a.size_mm, a.peg_mm))
+        save_stl(a.out/"critters_rod.stl", rod(a.base*a.size_mm - 1, a.peg_mm))
+    if a.keys:
+        save_stl(a.out/"critters_key.stl", key(a.size_mm))
     save_stl(a.out/"critters_base.stl", base(a.base, a.size_mm))
 
 
