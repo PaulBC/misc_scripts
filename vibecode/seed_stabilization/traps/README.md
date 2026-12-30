@@ -12,7 +12,7 @@ Suppose some family of seeds could keep walls out over wider and wider stretches
 
 ## What is tested
 
-All of this is about 6 rows below the seed, with anything allowed below them. Walls are dead in rows 5 and 6.
+All of this is about 6 rows below the seed, with anything allowed below them. Walls are dead in rows 5 and 6. In the [Glossary](../GLOSSARY.md)'s terms these are 4-walls, checked as far as row 6.
 
 Repeat a middle for ever and look at every way to fill it. A **trap** is a set of endless fillings with no walls, from which you can't switch to a filling with walls and back again.
 

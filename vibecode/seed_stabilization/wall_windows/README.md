@@ -6,7 +6,7 @@ The question is Paul Callahan's. Terms are defined in the [Glossary](../GLOSSARY
 
 ## The question
 
-A **wall** is two neighbouring columns that are dead from some row down. Here that means dead in rows 5 and 6. There are 6 rows below the seed, with anything allowed after them.
+A **k-wall** is two neighbouring columns with at most *k* rows used below the seed, so they are dead from row *k* + 1 down. This folder is about **4-walls, checked as far as row 6**: both columns are dead in rows 5 and 6, and anything is allowed after that.
 
 Fix the two columns at each end of a window, all the way down. A window **guarantees a wall** if every filling can be swapped for one that has a wall, without touching those end columns. Then nothing outside the window has to change, so it doesn't matter what is there.
 
@@ -53,12 +53,20 @@ With the last rule, changing what counts as long gave:
 
 A looser rule allows everything a stricter one does, so the 49 only shows that the search didn't look hard enough there.
 
+## How far apart would the walls be?
+
+If every window of L columns guarantees a wall, walls can be placed with **at most L - 3 columns between neighbours**. Suppose a gap has L - 2 columns or more. Then a window of L columns fits that starts on the inner column of one wall and ends no further than the inner column of the next. It guarantees a wall of its own, and the two walls already there stay as they are. The gap gets narrower, and this can be repeated.
+
+Close spacing is useful because narrow pieces can be finished. [`width_limits/`](../width_limits/README.md) shows that any piece of up to **19 columns** between walls that can go on for ever can be finished in 9 more rows. That takes windows of 22 columns or fewer. Any other fixed spacing would also leave only finitely many pieces to check.
+
+This hasn't been proved for any L. Random windows need up to 25 columns, and the 50-column example shows that some windows without long crystal or stripe pieces need more than 50.
+
 ## What this doesn't show
 
 - **None of the longest ones is proved to be the longest.** The search drops most of what it finds to save memory. Nine runs with the 8 and 9 rule stopped between 43 and 50 columns, and more searching could find longer ones.
 - **Whether there is a limit at all.** If there is, every longer window either guarantees a wall or has a long piece of crystal or short repeat in some two rows of the filling that resists. [`traps/`](../traps/README.md) supports this for seeds that repeat every 16 columns or less.
-- **That the pieces between walls can be finished.** A wall separates two sides, but a filling with a wall could still get stuck below row 6.
-- **Other depths.** All of this is for walls in rows 5 and 6.
+- **That the pieces between walls can be finished.** The two columns are dead in rows 5 and 6, but a filling could still get stuck below that, or need one of them to come alive again. So the pieces have to be ones that can go on for ever.
+- **Other depths.** All of this is for 4-walls.
 
 ## Run it
 
