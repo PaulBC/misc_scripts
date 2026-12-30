@@ -97,6 +97,13 @@ def main():
                 rods += 1
         print("%d rods, largest overlap with a block %.4f mm3" % (rods, hit))
         assert hit < 1e-3
+        over = M.half_rod(9*size, width)
+        under = over.rotate((180, 0, 0)).rotate((0, 0, 90))
+        cross = over + under
+        hit = max((cross.translate(((x + 1)*size/2, (y + 1)*size/2, 0)) ^ s).volume() for x, y, s in solids[0])
+        hit = max(hit, (over ^ under).volume())
+        print("half rods crossing in a layer, largest overlap %.4f mm3" % hit)
+        assert hit < 1e-3
 
     drop = 0.0
     for x, y, s in solids[1]:

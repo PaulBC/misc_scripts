@@ -1,6 +1,6 @@
 """Rhombic dodecahedron blocks that run the Critters cellular automaton as they are stacked.
 
-    python make_blocks.py                 six blocks, a base and a rod, into stl/
+    python make_blocks.py                 six blocks, a base and rods, into stl/
     python make_blocks.py --size-mm 24    bigger blocks
 
 Needs numpy and manifold3d. Each block is one 2x2 Margolus block. Seen from above it is a square, and each of its four
@@ -10,6 +10,7 @@ half step sideways that the Margolus neighborhood needs. File names give the cel
 
 Rods hold each layer together. Drop the blocks in, then slide a square rod through each row from the side. Turn the rods
 the other way on the next layer to tie the stack together both ways. The holes cross, so a block can face either way.
+Both holes go through the middle, so two whole rods cannot cross in one layer, but two half rods can.
 
 Blocks print upright, on the flat foot, with no supports. Everything is at 45 degrees or steeper
 except the small roofs of the dents."""
@@ -60,6 +61,11 @@ def rod(length, width):
     end = min(width/3, 1.5)
     tip = Manifold.cube((length, width - 2*end/2, width - 2*end/2), True)
     return (Manifold.cube((length - 2*end, width, width), True) + tip).hull()
+
+
+def half_rod(length, width):
+    """Rod cut in two from corner to corner, lying on the cut. One each way can cross inside a block, cut to cut."""
+    return rod(length, width).rotate((45, 0, 0)).trim_by_plane((0, 0, 1), 0)
 
 
 def block(cells, size=20.0, gap=0.1, clear=0.15, rod_width=3.0, loose=0.4):
@@ -113,6 +119,7 @@ def main():
         save_stl(a.out/("critters_block_%s.stl" % k), solid.rotate((0, 0, 45)))
     if a.rod_mm:
         save_stl(a.out/"critters_rod.stl", rod(a.base*a.size_mm - 1, a.rod_mm))
+        save_stl(a.out/"critters_half_rod.stl", half_rod(a.base*a.size_mm - 1, a.rod_mm))
     save_stl(a.out/"critters_base.stl", base(a.base, a.size_mm))
 
 

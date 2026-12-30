@@ -23,7 +23,8 @@ makes patterns stand out, as in the picture.
 
 To build, set the first layer in the base with whatever blocks you like. For each pit after that, find the block that
 fits. Square rods go through the rows from the side and hold each layer together; turn them the other way on the next
-layer. The blocks print upright with no supports. A brim helps, since they stand on a small foot.
+layer. For rods both ways in one layer, use half rods: push all of one direction in flat side up, then the others over
+them flat side down. The blocks print upright with no supports. A brim helps, since they stand on a small foot.
 
     python make_blocks.py                              the files in stl/, 20 mm blocks and 3 mm rods
     python make_blocks.py --size-mm 10.6 --rod-mm 1.2  smaller
