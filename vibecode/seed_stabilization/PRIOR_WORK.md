@@ -37,7 +37,7 @@ What was known before this folder, and how each claim here relates to it. Writte
 | Claim | Where | Status |
 |---|---|---|
 | Every S-Y pattern with S blocks for ever in both directions forces every row | `forcing/` | **Known.** Proved in Lean by rbgran, 2026 |
-| Among repeats of up to 12 columns, the only ones that can't be finished are 4 crystals | `traps/` | **Known.** Also in rbgran's survey. The method here is different, and also covers 13 to 15 columns and what the ends can do |
+| Among repeats of up to 12 columns, the only ones that can't be finished are 4 crystals | `traps/` | **Known.** Also in rbgran's survey. The method here is different, and also covers 13 to 16 columns and what the ends can do |
 | There are uncountably many S-Y patterns that force every row | `forcing/lean/` | **Known**, but not stated as a theorem in rbgran's file. Proved here on top of it |
 | S blocks for ever on one side force every row up to the last S | `forcing/` | Not found, but close to what the December 9 post says about finite pieces |
 | Nothing else that repeats can directly force 5 whole rows | `forcing/` | Not found |

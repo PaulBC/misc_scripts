@@ -2,7 +2,7 @@
 
 A **wall** is two neighbouring columns that are dead from some row down. Walls cut a seed into pieces that can be finished separately, and [`width_limits/`](../width_limits/README.md) shows that narrow pieces can be finished in few rows. So if walls can always be placed close together by some fixed row, no seed needs more than a fixed number of rows.
 
-Crystals break this. A wide one leaves no room for walls until far down. **Does anything else?** This folder looks for it among seeds that repeat sideways. So far nothing else has turned up. Anyone can take it to longer repeats.
+Crystals break this. A wide one leaves no room for walls until far down. **Does anything else?** This folder looks for it among seeds that repeat sideways. So far nothing else has turned up.
 
 Other terms are defined in the [parent README](../README.md).
 
@@ -40,7 +40,8 @@ Repeat a middle for ever and look at every way to fill it. A **trap** is a set o
 | 13 | 2,589,300 | 1,553,677 | 1,035,623 | 0 |
 | 14 | 9,606,744 | 6,018,636 | 3,588,108 | 0 |
 | 15 | 35,824,088 | 23,348,076 | 12,476,006 | **6** |
-| **Total** | 48,991,692 | 31,462,386 | 17,529,289 | **17** |
+| 16 | 134,297,280 | 90,716,117 | 43,581,163 | 0 |
+| **Total** | 183,288,972 | 122,178,503 | 61,110,452 | **17** |
 
 The 17 middles with a trap:
 
@@ -54,7 +55,7 @@ The 17 middles with a trap:
 
 ## What it doesn't show
 
-- **Longer middles** haven't been tried. There are no S-Y crystals of 16 columns, so any trap there would be something new.
+- **Longer middles** haven't been tried, and `traps.cpp` can't do them as it is. The next S-Y crystals are at 18 columns, so any trap at 17 would be something new.
 - **Longer ends** for the 7 middles above.
 - **Deeper rows.** A wall here is dead in rows 5 and 6. Nothing is checked below that.
 - **Why 6 rows:** with only 3, 4 or 5 rows and walls one row from the bottom, some middles that are neither crystals nor stripes have traps too.
@@ -69,7 +70,7 @@ You need `g++` with OpenMP. The one that comes with a Mac doesn't have it, but t
 
 This does 14 columns in 16 parts, then says what was found. Stop it with Ctrl-C whenever you like. Run it again and it skips the parts that are finished. `./run.sh 14 15` does one length after the other, and `CXX=g++-14 ./run.sh 14` uses another compiler. It prints progress every minute, and each trap as it comes. **Long stretches with no trap are what we expect.**
 
-Each extra column takes 3 to 4 times as long. On 2 cores, 12 columns takes about 5 minutes and 13 takes 17. On a faster laptop, 14 took about 37 minutes and 15 took an hour and three quarters. The most it can do is 16.
+Each extra column takes 3 to 4 times as long. On 2 cores, 12 columns takes about 5 minutes and 13 takes 17. On a faster laptop, 14 took about 37 minutes, 15 took an hour and three quarters, and 16 took about five and a half hours, not counting slowdowns from other work. The most it can do is 16.
 
 **To share the work,** run the parts yourself. Each can go on a different machine:
 
