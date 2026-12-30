@@ -39,3 +39,25 @@ done 14 columns, part 13 of 16: 600421 seeds, 375837 with no filling, 0 with a t
 done 14 columns, part 14 of 16: 600421 seeds, 376213 with no filling, 0 with a trap, 224208 without
 done 14 columns, part 15 of 16: 600421 seeds, 376152 with no filling, 0 with a trap, 224269 without
 done 14 columns, part 16 of 16: 600421 seeds, 376319 with no filling, 0 with a trap, 224102 without
+done 15 columns, part 1 of 16: 2239006 seeds, 1458924 with no filling, 0 with a trap, 780082 without
+done 15 columns, part 2 of 16: 2239006 seeds, 1460191 with no filling, 0 with a trap, 778815 without
+done 15 columns, part 3 of 16: 2239006 seeds, 1460150 with no filling, 0 with a trap, 778856 without
+done 15 columns, part 4 of 16: 2239006 seeds, 1458766 with no filling, 0 with a trap, 780240 without
+trap 231021021022110
+done 15 columns, part 5 of 16: 2239006 seeds, 1458939 with no filling, 1 with a trap, 780066 without
+trap 231022112112110
+trap 230231022112110
+done 15 columns, part 6 of 16: 2239006 seeds, 1459966 with no filling, 2 with a trap, 779038 without
+done 15 columns, part 7 of 16: 2239006 seeds, 1460184 with no filling, 0 with a trap, 778822 without
+done 15 columns, part 8 of 16: 2239006 seeds, 1459013 with no filling, 0 with a trap, 779993 without
+done 15 columns, part 9 of 16: 2239005 seeds, 1459342 with no filling, 0 with a trap, 779663 without
+trap 230231021022110
+done 15 columns, part 10 of 16: 2239005 seeds, 1458170 with no filling, 1 with a trap, 780834 without
+trap 230230231022110
+done 15 columns, part 11 of 16: 2239005 seeds, 1458300 with no filling, 1 with a trap, 780704 without
+done 15 columns, part 12 of 16: 2239005 seeds, 1459581 with no filling, 0 with a trap, 779424 without
+done 15 columns, part 13 of 16: 2239005 seeds, 1458763 with no filling, 0 with a trap, 780242 without
+done 15 columns, part 14 of 16: 2239005 seeds, 1459205 with no filling, 0 with a trap, 779800 without
+trap 231021022112110
+done 15 columns, part 15 of 16: 2239005 seeds, 1459467 with no filling, 1 with a trap, 779537 without
+done 15 columns, part 16 of 16: 2239005 seeds, 1459115 with no filling, 0 with a trap, 779890 without

@@ -39,11 +39,12 @@ Repeat a middle for ever and look at every way to fill it. A **trap** is a set o
 | 12 | 703,895 | 400,994 | 302,898 | **3** |
 | 13 | 2,589,300 | 1,553,677 | 1,035,623 | 0 |
 | 14 | 9,606,744 | 6,018,636 | 3,588,108 | 0 |
-| **Total** | 13,167,604 | 8,114,310 | 5,053,283 | **11** |
+| 15 | 35,824,088 | 23,348,076 | 12,476,006 | **6** |
+| **Total** | 48,991,692 | 31,462,386 | 17,529,289 | **17** |
 
-The 11 middles with a trap:
+The 17 middles with a trap:
 
-- **4 are S-Y crystals**, and they are all the S-Y crystals of these lengths.
+- **10 are S-Y crystals**, and they are all the S-Y crystals of these lengths.
 - **6 are stripes that repeat every 3 columns:** `210`, `211`, `221`, `300`, `310` and `320`.
 - **1 is a slanted line that repeats every 4 columns:** `2100`.
 
@@ -53,7 +54,7 @@ The 11 middles with a trap:
 
 ## What it doesn't show
 
-- **Longer middles** haven't been tried. The next S-Y crystals are at 15 columns, so traps should turn up again there.
+- **Longer middles** haven't been tried. There are no S-Y crystals of 16 columns, so any trap there would be something new.
 - **Longer ends** for the 7 middles above.
 - **Deeper rows.** A wall here is dead in rows 5 and 6. Nothing is checked below that.
 - **Why 6 rows:** with only 3, 4 or 5 rows and walls one row from the bottom, some middles that are neither crystals nor stripes have traps too.
@@ -68,7 +69,7 @@ You need `g++` with OpenMP. The one that comes with a Mac doesn't have it, but t
 
 This does 14 columns in 16 parts, then says what was found. Stop it with Ctrl-C whenever you like. Run it again and it skips the parts that are finished. `./run.sh 14 15` does one length after the other, and `CXX=g++-14 ./run.sh 14` uses another compiler. It prints progress every minute, and each trap as it comes. **Long stretches with no trap are what we expect.**
 
-Each extra column takes about 4 times as long. On 2 cores, 12 columns takes about 5 minutes and 13 takes 17. The most it can do is 16.
+Each extra column takes 3 to 4 times as long. On 2 cores, 12 columns takes about 5 minutes and 13 takes 17. On a faster laptop, 14 took about 37 minutes and 15 took an hour and three quarters. The most it can do is 16.
 
 **To share the work,** run the parts yourself. Each can go on a different machine:
 
