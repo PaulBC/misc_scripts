@@ -91,6 +91,8 @@ S:  ...     Y:  ..o
 
 **Wall.** Two neighbouring columns that are dead from some row down. The two sides can't affect each other below that row, so each can be finished separately.
 
+**Guaranteed wall.** A window guarantees a wall if every filling can be swapped for one with a wall, keeping the two columns at each end the same. What is beside the window then doesn't matter. See `wall_windows/`.
+
 **Stretch.** The columns between one wall and the next. "The widest stretch" means the widest one when the walls are placed as well as possible.
 
 **Home.** A wall that starts at row 6, with every cell above it fixed too. `homes/` has a list of 141.

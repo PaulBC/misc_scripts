@@ -13,6 +13,7 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 | [`forcing/`](forcing/README.md) | **What can keep forcing rows for ever.** Only the S-Y crystals, when whole rows are directly forced. Proved for every repeat length. Also what can happen when nothing repeats. |
 | [`hunt/`](hunt/README.md) | **A long-running search for hard seeds without crystals.** Anyone can run it, and results can be added together. |
 | [`traps/`](traps/README.md) | **Can anything but a crystal keep walls out for ever?** Nothing else has turned up among all repeating patterns of up to 16 columns. |
+| [`wall_windows/`](wall_windows/README.md) | **Windows that can always be split by a wall, whatever is beside them.** Random ones need about 17 columns. The ones that hold out much longer seem to need a long piece of crystal or stripe. |
 | [`resets/`](resets/README.md) | **When a seed can be split in two.** Random seeds forget what was to the left within about 22 columns. |
 
 ## What we know so far
@@ -40,6 +41,7 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 - **The deeper you go, the more it is crystals.** A crystal run of 8 or more columns is in 6% of the shortest pieces that need more than 4 rows, 29% for 5 rows and 87% for 6 rows.
 - **Almost every random seed can be settled by a fairly small automaton.** The three in `finish_dfa/` and `approx_dfa/` together settle 99.999% of random 40-column seeds and 99.994% of 100-column ones. They have been tested but not verified state by state.
 - **Hard seeds are rare.** About 1 random 40-column seed in 85 needs more than 4 rows, 1 in 24,000 more than 5, and 1 in 4 million more than 6.
+- **Random windows guarantee a wall within 25 columns.** The wall is in rows 5 and 6, and it doesn't matter what is beside the window. See `wall_windows/`.
 
 **Counterexamples**
 
