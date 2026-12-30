@@ -1,17 +1,18 @@
 # Life clock
 
-Clocks made from a single oscillator in Conway's Game of Life. Run one at one generation per second and it keeps time. The two main clocks have an AM/PM box and repeat after exactly 86,400 generations, which is 24 hours. The earlier ones repeat after twelve hours.
+Clocks made from a single oscillator in Conway's Game of Life. Run one at one generation per second and it keeps time. The three main clocks have an AM/PM box and repeat after exactly 86,400 generations, which is 24 hours. The earlier ones repeat after twelve hours.
 
 ![The legible clock at 11:50:49 AM, with the key to its digits](life-clock-legible-labeled.png)
 
-There are two to start with:
+There are three to start with:
 
 - **The legible clock** (`life-clock-legible-labeled.rle`, above) is 106 × 46. It runs left to right, hours then minutes, and has separate boxes for the quarter hours.
 - **The minimal clock** (`life-clock-minimal-labeled.rle`) is 55 × 80, or 4,400 cells, the smallest found so far whose digits can be read.
+- **The six-box clock** (`life-clock-six-boxes-labeled.rle`) is 114 × 46. It divides by 4 where the others divide by 2 twice, so there are six boxes to read instead of eight, and one of them gives the quarter hour. Left to right the digits go from biggest to smallest, like a written number, except that AM/PM sits up above the hours. The hour also changes sooner than on the legible clock: 113 seconds late at worst, against 157. The catch is that some of its shapes are harder to tell apart.
 
 Each also comes without labels, as `...-p86400.rle`. Everything made along the way is kept too, and [described below](#all-the-versions).
 
-To see either one running without Golly, open [`../life-clock.html`](../life-clock.html), a web page that sets it to the current time and reads the time from the cells. The page allows for carries that are still on their way, so its reading is right every second of the day.
+To see any of them running without Golly, open [`../life-clock.html`](../life-clock.html), a web page that sets it to the current time and reads the time from the cells. The page allows for carries that are still on their way, so its reading is right every second of the day.
 
 ## Quick start in Golly
 
@@ -47,6 +48,12 @@ Each red box on the clock holds one digit: a scrap of debris whose shape and pos
 | two | 0, 6 | 0, 15 | 0, 6 | 0, 10 |
 | three | AM or PM | 0, 30 | AM or PM | 0, 20, 40 |
 
+| Dots | Six boxes: hours | Six boxes: minutes |
+| --- | --- | --- |
+| none | 0, 1, 2 | 0 to 4 |
+| one | 0, 3, 6, 9 | 0, 5, 10 |
+| two | AM or PM | 0, 15, 30, 45 |
+
 Find each shape in the key, then add. An hour of 0 means 12. The glider gun repeats every 60 generations, so it is the second hand.
 
 **The boxes with two values are the easy ones: a boat is 0, and a blinker means count it.** The AM/PM box is empty for AM and has a boat for PM. On the legible clock, the 15 and 30 minute boxes give the quarter hour on their own.
@@ -61,12 +68,13 @@ A few things to know:
 
 ## Time by generation
 
-Every file with a starting time has it in its comments, as "Generation 0 is ...". For the two main clocks:
+Every file with a starting time has it in its comments, as "Generation 0 is ...". For the three main clocks:
 
 | Clock | Starts at | Generation |
 | --- | --- | --- |
 | Legible | 11:50:49 AM | seconds since midnight, plus 43,751 |
 | Minimal | 11:57:41 AM | seconds since midnight, plus 43,339 |
+| Six boxes | 11:50:49 AM | seconds since midnight, plus 43,751 |
 
 Subtract 86,400 if the result is that large. For 4:12:36 PM on the legible clock this gives 16 × 3600 + 12 × 60 + 36 + 43,751 = 102,107, and then 15,707.
 
@@ -90,7 +98,7 @@ Any oscillator with period 86,400 comes back to the same state once a day, but t
 1. **Separate.** The second, minute, hour and AM/PM can each be read from its own part of the pattern, and no two parts share a cell.
 2. **Persistent.** A part goes on showing the same thing for as long as its value holds, apart from brief reactions and small flickers. A boat or a blinker just sits there.
 
-For the two main clocks, the first was checked at every second of the day. Every cell that is ever alive was assigned to exactly one of four regions. A region passes if its cells alone, with no memory, always give the right value, up to a fixed delay:
+For the legible and minimal clocks, the first was checked at every second of the day. Every cell that is ever alive was assigned to exactly one of four regions. A region passes if its cells alone, with no memory, always give the right value, up to a fixed delay:
 
 | Region | Legible | Minimal |
 | --- | --- | --- |
@@ -112,6 +120,7 @@ The second condition is needed too. Oscillators with periods 64, 27 and 25 repea
 | File | Box | Notes |
 | --- | --- | --- |
 | `life-clock-legible-labeled.rle`, `life-clock-legible-p86400.rle` | 106 × 46 | The legible clock, 24 hours. Start here. |
+| `life-clock-six-boxes-labeled.rle`, `life-clock-six-boxes-p86400.rle` | 114 × 46 | The six-box clock, 24 hours. `search/layout.py --order 5,3,4,3,4 --ampm --longest 130 --seed 1` finds it in under a minute, and `search/examples/six-boxes.json` is the layout to label with `--mirror`. |
 | `life-clock-minimal-labeled.rle`, `life-clock-minimal-p86400.rle` | 55 × 80 | The minimal clock, 24 hours. |
 | `life-clock-compact-labeled.rle`, `life-clock-compact-p43200.rle` | 90 × 70 | The previous best, dividing by 3, 4, 5, then 4, 3, with only still parts apart from the gun. The minute digits change within four seconds of the true minute, because the path lengths were chosen to line them up. Its picture is `life-clock-labeled.png`. |
 | `life-clock-smallest-p43200.rle` | 92 × 61 | The smallest found with only still parts apart from the gun. The digits don't change in step, so it is harder to read. |

@@ -1,0 +1,26 @@
+#N 24-hour clock, 114 x 46
+#C Period 86400, one generation per second. Generation 0 is 11:50:49 AM.
+#C Minutes = 1 MIN + 5 MIN + 15 MIN. Hours = 1 HR + 3 HR, where 0 means 12.
+#C The hour box with the most dots is empty for AM and has a boat for PM.
+#C Generation = seconds since midnight, plus 43751 (mod 86400).
+#C Gun: Caleb R. Hilton.
+#C AM/PM: boat-bit.
+#C Divide by 3: tremi-Snark (Tanner Jacobi).
+#C Divide by 4: quadri-Snark (Tanner Jacobi).
+#C Divide by 5: quinti-Snark (Tanner Jacobi).
+x = 114, y = 46, rule = B3/S23
+29b2obo9b2o2bo57bo$29bob2o8bob4o55b3o$41bo59bo$39b2ob7o52b2o7bo$37bo
+2bobo6bo58b3o2bo$37b2o3bob2o2b2o57bo3b3o$41b2ob2o7b2o52bob2o$54bo34b
+2o17bobob2o$52bo35bo2bo18bo2bo$52b5o32b2o13b2o3bo2bo$4b2o50bo47b2o3bo
+$5bo44b4o55bo$3bo19b2o19b2o4bo2bo32b2o7bo$3b2o18bo20b2o41bo7b2o13b2o$
+b2o3bo14bobo33b2o25b3o7bobo13bob2o$o2b4o14b2o29b2obo2bo25bo22b2obob2o
+$2obo48b2ob2o44b2o5bobo$bobob2o5b2o11bo75bo3bo2bob4o$bobob2o5b2o11b3o
+74b4obobo3bo$2obo24bo26bo51b2ob3o$3bo23b2o26b3o46b5o$3bobo35b2o15bo
+45bo6bobo$4b2o36bo14b2o18b3o14b2o9b3o2bob2o$11b2o26b3o33bob3o14bo13bo
+bo$11bo27bo34bobobo13bobo12bo2bo$8b2obo3b2o57bo2bo7bo6b2o14b2o$6bo2bo
+b2o2b2o58b2o7bobo$6b2obo27b2o45bobo$9bo5b2o13b2o5bobo45bo$9b2o5bo13b
+2o7bo27b2o18b3o$14bo24b2o26bobo17bo6b2o$14b2o53bo18bo5b2o$59b2o8b2o$
+59b2o2$27b2ob2o41b2o$23b2o3bob2o2b2o37bo$23bo2bobo6bo21b2ob2o12b3o$
+25b2ob7o18b2o3bob2o2b2o9bob2ob2o$27bo25bo2bobo6bo7bo7bo6b2ob2o$27bob
+4o22b2ob7o8b5obobob2ob2ob2obo$28b2o2bo24bo20b2obobo$57bob4o12b2o4bobo
+bob2ob2o$58b2o2bo12bo5bo2b2obo3bo$76bo3b2o5bo3bobo$75b2o10b2o3b2o!
