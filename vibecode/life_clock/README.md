@@ -174,6 +174,7 @@ The components are mostly other people's discoveries, taken from [LifeWiki](http
 - Blocker: Robert Wainwright
 - Quinti-Snark (divide by 5, in the newer clocks): Tanner Jacobi
 - 90° version of the quinti-Snark (in the divide-by-3-first clock): found with Claude from Paul Callahan's idea of replacing the two catalysts above the base, December 2026
+- 30P25, the period-25 oscillator in it: Charity Engine, May 2022 (from Golly's oscillator collection)
 - Rich's p16 (in the filters clock): Rich Holmes
 - Queen bee shuttle (in the shuttle clock): Bill Gosper
 - Period-60 glider gun: Caleb R. Hilton

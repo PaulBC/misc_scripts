@@ -1,4 +1,4 @@
-#N Divide by 5, 90 degrees: quinti-Snark base (Tanner Jacobi) with a period-25 oscillator in place of the top two catalysts
+#N Divide by 5, 90 degrees: quinti-Snark base (Tanner Jacobi) with 30P25 (Charity Engine) in place of the top two catalysts
 #C Shown with the glider that is about to arrive.
 x = 49, y = 50, rule = B3/S23
 47bo$46bo$46b3o12$18b2o$18bo$15b2obo$17bo$10bo$10b2o3bo$13bo$11b3o5$6b
