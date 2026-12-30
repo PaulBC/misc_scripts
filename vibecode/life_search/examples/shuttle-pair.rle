@@ -1,0 +1,5 @@
+#N Two queen bee shuttles at right angles
+#C A glider stream of period 30 comes out with period 60, turned 90 degrees.
+x = 24, y = 21, rule = B3/S23
+20b2o$20b2o6$19b3o$18b2ob2o$18b2ob2o$18b5o$17b2o3b2o3$9bobo$7bo3bo$7bo
+$2o4bo4bo$2o5bo$7bo3bo$9bobo!
