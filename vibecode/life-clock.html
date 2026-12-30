@@ -107,27 +107,28 @@
         <div class="row" id="which" role="group" aria-labelledby="whichT">
           <button data-v="legible" title="Hours on the left, with boxes for the quarter hours">Legible</button>
           <button data-v="minimal" title="The smallest one, 55 by 80 cells">Minimal</button>
+          <button data-v="six" title="Fewer boxes to read: one gives the quarter hour">Six boxes</button>
         </div>
       </section>
       <section class="card" id="keys">
           <h2>Hours</h2><div id="keyHr" class="keys"></div>
           <h2>Minutes</h2><div id="keyMin" class="keys"></div>
-          <p class="sub">Add the outlined numbers. An hour of 0 means 12. In the pairs, a boat means 0 and a blinker means count it. For AM and PM, look for a boat: none is AM.</p>
+          <p class="sub">Add the outlined numbers. An hour of 0 means 12. <span id="hint"></span> For AM and PM, look for a boat: none is AM.</p>
       </section>
       <details class="card">
         <summary>How it works</summary>
         <p>The glider gun, in blue, repeats every 60 generations. At one generation per second it is the second hand, and it fires one glider a minute.</p>
-        <p>The gliders go through a chain of counters. Each one passes on every second, third or fifth glider and is left in a different shape each time. Those shapes are the digits. <span id="order"></span></p>
+        <p>The gliders go through a chain of counters. Each one passes on every second, third, fourth or fifth glider and is left in a different shape each time. Those shapes are the digits. <span id="order"></span></p>
         <p>The last glider comes out once every twelve hours. It leaves a boat beside a small snake, or takes it away, which gives AM (no boat) and PM (a boat). Altogether it takes 86,400 generations to repeat, which is a day.</p>
-        <p>In the counters with two shapes, one glider turns a boat into a blinker, and the next turns it back and sends a glider out. That reaction <a href="https://conwaylife.com/forums/viewtopic.php?p=245217#p245217">turned up while making these clocks</a>, but it needed a long oscillator, a queen bee shuttle, beside it.</p>
-        <p>A few hours after it was posted, KtT <a href="https://conwaylife.com/forums/viewtopic.php?t=1657&amp;start=1550">used it to shrink a glider gun</a>, with a much smaller oscillator called a blocker in place of the shuttle. These clocks use KtT's version. The smallest clock found with shuttles was 62 by 100 cells, and the minimal clock here is 55 by 80. There is more in the <a href="https://github.com/PaulBC/misc_scripts/blob/main/vibecode/life_clock/README.md#how-it-works">write-up</a>.</p>
+        <p>Legible and Minimal have counters with just two shapes. There, one glider turns a boat into a blinker, and the next turns it back and sends a glider out. That reaction <a href="https://conwaylife.com/forums/viewtopic.php?p=245217#p245217">turned up while making these clocks</a>, but it needed a long oscillator, a queen bee shuttle, beside it.</p>
+        <p>A few hours after it was posted, KtT <a href="https://conwaylife.com/forums/viewtopic.php?t=1657&amp;start=1550">used it to shrink a glider gun</a>, with a much smaller oscillator called a blocker in place of the shuttle. Those two clocks use KtT's version. The smallest clock found with shuttles was 62 by 100 cells, and the minimal clock here is 55 by 80. There is more in the <a href="https://github.com/PaulBC/misc_scripts/blob/main/vibecode/life_clock/README.md#how-it-works">write-up</a>.</p>
         <p>A counter that has just been hit already counts as its next digit. Carries travel as gliders, so the bigger digits can change a few minutes late, and one box changes a little early. The page allows for that, so the time it shows is right even while a carry is on its way.</p>
       </details>
       <details class="card">
         <summary>Editing it</summary>
         <p>This is an ordinary Game of Life board. Choose <b>Draw</b> and change any cells you like, even while it runs. The time is always read from the cells, so if you break a counter, the clock is really broken, and a part that can't be read shows as a question mark. <b>Now</b> brings back a working clock.</p>
         <p>You can also paste any other pattern as RLE, for the standard rule B3/S23. Keys: space to pause, period to step, Ctrl+Z to undo.</p>
-        <p>The pattern and versions for Golly are in <a href="https://github.com/PaulBC/misc_scripts/tree/main/vibecode/life_clock">life_clock</a>. Its parts were found by Caleb R. Hilton (the gun), Tanner Jacobi (the counters that divide by 3 and 5) and Robert Wainwright (the blocker).</p>
+        <p>The pattern and versions for Golly are in <a href="https://github.com/PaulBC/misc_scripts/tree/main/vibecode/life_clock">life_clock</a>. Its parts were found by Caleb R. Hilton (the gun), Tanner Jacobi (the counters that divide by 3, 4 and 5) and Robert Wainwright (the blocker).</p>
       </details>
     </div>
   </div>
@@ -145,13 +146,14 @@
 <script>
 (function () {
   'use strict';
-  // The two clocks. Patterns are [x, y, RLE], in cells from the top left corner.
+  // The three clocks. Patterns are [x, y, RLE], in cells from the top left corner.
   // "fixed" is every part of the dividers, for coloring. Each counter's "body" is
   // the cells that must be there for it to work, and each of its shapes is a digit.
   // A blinker counts as one shape in two positions.
   const CLOCKS = {
     legible: {
       order: 'Here they divide by 5, 3, 2 and 2 for the minutes, so two boxes give the quarter hour, and by 3, 2 and 2 for the hours.',
+      hint: 'In the pairs, a boat means 0 and a blinker means count it.',
       sec: [91, 3],                                  // where the seconds are written
       start: 11 * 3600 + 50 * 60 + 49, w: 106, h: 46,
       rle: '67b2o10b2o3b2o$16b4o48bo3b2o5bo3bobo$15bo7b2o42bo5bo2b2obo3bo$15bo3b2o2b2o26b2o2bo11b2o4bobobob2ob2o$16bo2' +
@@ -194,6 +196,7 @@
     },
     minimal: {
       order: 'Here they divide by 5, 2, 2 and 3 for the minutes and by 2, 3 and 2 for the hours.',
+      hint: 'In the pairs, a boat means 0 and a blinker means count it.',
       sec: [18.5, 5],                                  // where the seconds are written
       start: 11 * 3600 + 57 * 60 + 41, w: 55, h: 80,
       rle: '44b2o2b2o$33b2o9bobo2bo$32bo2bo10b2obob2obo$31bobobo10bo2bobob2o$30b3obo12bobo$30b3o14bo2bo$49b2o$47bo5bo$' +
@@ -231,6 +234,47 @@
           shapes: [[[19, 66, '2o$obo$bo!']], [[19, 67, '3o!'], [20, 66, 'o$o$o!']]] },
         { unit: 'half', times: 12, wait: 326, side: 'bl', body: [8, 74, '2obo$ob2o!'],
           shapes: [[[0, 0, '!']], [[13, 73, 'bo$obo$2o!']]] }
+      ]
+    },
+    six: {
+      order: 'Here they divide by 5, 3 and 4 for the minutes, so one box gives the quarter hour, and by 3 and 4 for the hours.',
+      hint: '',
+      sec: [98, 37],                                 // where the seconds are written
+      start: 11 * 3600 + 50 * 60 + 49, w: 114, h: 46,
+      rle: '29b2obo9b2o2bo57bo$29bob2o8bob4o55b3o$41bo59bo$39b2ob7o52b2o7bo$37bo2bobo6bo58b3o2bo$37b2o3bob2o2b2o57bo3b' +
+        '3o$41b2ob2o7b2o52bob2o$54bo34b2o17bobob2o$52bo35bo2bo18bo2bo$52b5o32b2o13b2o3bo2bo$4b2o50bo47b2o3bo$5bo44b4o' +
+        '55bo$3bo19b2o19b2o4bo2bo32b2o7bo$3b2o18bo20b2o41bo7b2o13b2o$b2o3bo14bobo33b2o25b3o7bobo13bob2o$o2b4o14b2o29b' +
+        '2obo2bo25bo22b2obob2o$2obo48b2ob2o44b2o5bobo$bobob2o5b2o11bo75bo3bo2bob4o$bobob2o5b2o11b3o74b4obobo3bo$2obo2' +
+        '4bo26bo51b2ob3o$3bo23b2o26b3o46b5o$3bobo35b2o15bo45bo6bobo$4b2o36bo14b2o18b3o14b2o9b3o2bob2o$11b2o26b3o33bob' +
+        '3o14bo13bobo$11bo27bo34bobobo13bobo12bo2bo$8b2obo3b2o57bo2bo7bo6b2o14b2o$6bo2bob2o2b2o58b2o7bobo$6b2obo27b2o' +
+        '45bobo$9bo5b2o13b2o5bobo45bo$9b2o5bo13b2o7bo27b2o18b3o$14bo24b2o26bobo17bo6b2o$14b2o53bo18bo5b2o$59b2o8b2o$5' +
+        '9b2o2$27b2ob2o41b2o$23b2o3bob2o2b2o37bo$23bo2bobo6bo21b2ob2o12b3o$25b2ob7o18b2o3bob2o2b2o9bob2ob2o$27bo25bo2' +
+        'bobo6bo7bo7bo6b2ob2o$27bob4o22b2ob7o8b5obobob2ob2ob2obo$28b2o2bo24bo20b2obobo$57bob4o12b2o4bobobob2ob2o$58b2' +
+        'o2bo12bo5bo2b2obo3bo$76bo3b2o5bo3bobo$75b2o10b2o3b2o!',
+      gun: [73, 20, '14b4o$3b3o7b4o$3b4o5b4o5b2o$2bob3o5b4o5bo$bobob2o3b7ob2obo$bo2bo3b9ob3o$2b2o3b12o$6b13o$7b12o$' +
+        '9b11obo$10b9ob3o$10b13o$9b10ob2o$10b9o$5bo4b7o$2ob5o2b6o$o2b5o2b5o$b8o2b5o$2bob5o2b5o$o3bobobob7ob2o$5obobob' +
+        '5ob2obo$5b2obobobobo$2b2o4bobobob2ob2o$2bo5bo2b2obo3bo$3bo3b2o5bo3bobo$2b2o10b2o3b2o!'],
+      fixed: [0, 0, '29b2obo9b2o2bo57bo$29bob2o8bob4o55b3o$41bo59bo$39b2ob7o52b2o7bo$37bo2bobo6bo58b3o2bo$37b2o3bob' +
+        '2o2b2o57bo3b3o$41b2ob2o7b2o52bob2o$54bo34b2o17bobob2o$52bo35bo2bo18bob2o$52b5o32b2o17b5o$4b2o50bo51b4o$5bo44' +
+        'b4o55b3o$3bo19b2o25bo2bo32b2o22bo$3b2o18bo63bo21b4o$b2o3bo14bobo33b2o25b3o21bobob2o$o2b4o14b2o29b2obo2bo25bo' +
+        '22b2obob2o$2obo48b2ob2o44b2o4b2obo$bobob2o18bo75bo3b4ob4o$bobob2o18b3o74b4ob3o3bo$2obo24bo26bo51b2ob3o$3bo23' +
+        'b2o26b3o46b7o$3bobo35b2o15bo45bo3bo2bobo$4b2o36bo14b2o46b3ob2ob2o$11b2o26b3o66bobo$11bo27bo67bo2bo$8b2obo3b2' +
+        'o91b2o$6bo2bob2o2b2o$6b2obo27b2o$9bo5b2o20bobo$9b2o5bo22bo27b2o$14bo24b2o26bobo$14b2o53bo$69b2o3$27b2ob2o$23' +
+        'b2o3bob2o2b2o$23bo2bobo6bo21b2ob2o$25b2ob7o18b2o3bob2o2b2o$27bo25bo2bobo6bo$27bob4o22b2ob7o$28b2o2bo24bo$57b' +
+        'ob4o$58b2o2bo!'],
+      counters: [
+        { unit: 'min', times: 1, wait: 19, side: 'tl', body: [84, 0, '20bo$18b3o$17bo$17b2o7bo$24b3o2bo$23bo3b3o$23bob2o$24bobob2o$26bo2bo4$2b2o$3bo22bo$3o23bo2bo$o25bob2o$17b2o7bo$17bo3bo2bob4o$18b4o7bo$26b3o$20b2o2bo$20bo6bobo$21b3o2bob2o$24bobo$23bo2bo$24b2o!'],
+          shapes: [[[104, 9, '2o$2o!']], [[102, 10, '2o$2o!']], [[103, 8, 'bo$obo$obo$bo!']], [[98, 7, 'b2o$o2bo$o2bo2b2o$b2o3b2o!']], [[99, 7, '2o$obo$b2o2b2o$5b2o!']]] },
+        { unit: 'min', times: 5, wait: 36, side: 'l', body: [53, 19, '2bo$2b3o$5bo$4b2o7$14b2o$14bobo$16bo$16b2o5$4b2ob2o$2o3bob2o2b2o$o2bobo6bo$2b2ob7o$4bo$4bob4o$5b2o2bo!'],
+          shapes: [[[57, 30, 'bo$obo$obo$bo!']], [[59, 32, '2o$2o!']], [[60, 30, '2o$2o!']]] },
+        { unit: 'min', times: 15, wait: 67, side: 'l', body: [37, 0, '5b2o2bo$4bob4o$4bo$2b2ob7o$o2bobo6bo$2o3bob2o2b2o$4b2ob2o7b2o$17bo$15bo$15b5o$19bo$13b4o$13bo2bo2$20b2o$15b2obo2bo$15b2ob2o5$4b2o$5bo$2b3o$2bo!'],
+          shapes: [[[41, 10, 'bo$obo$obo$bo3$7bo$6bobo$7bo!']], [[41, 10, 'bo$obo$obo$bo!']], [[43, 10, '2o$2o!']], [[44, 12, '2o$2o!']]] },
+        { unit: 'hr', times: 1, wait: 127, side: 'l', body: [23, 17, '2bo$2b3o$5bo$4b2o7$14b2o$14bobo$16bo$16b2o5$4b2ob2o$2o3bob2o2b2o$o2bobo6bo$2b2ob7o$4bo$4bob4o$5b2o2bo!'],
+          shapes: [[[27, 28, 'bo$obo$obo$bo!']], [[29, 30, '2o$2o!']], [[30, 28, '2o$2o!']]] },
+        { unit: 'hr', times: 3, wait: 185, side: 'tl', body: [0, 10, '4b2o$5bo$3bo19b2o$3b2o18bo$b2o3bo14bobo$o2b4o14b2o$2obo$bobob2o$bobob2o$2obo$3bo$3bobo$4b2o$11b2o$11bo$8b2obo3b2o$6bo2bob2o2b2o$6b2obo$9bo5b2o$9b2o5bo$14bo$14b2o!'],
+          shapes: [[[10, 14, 'b2o$o2bo$b2o4$7bo$6bobo$7bo!']], [[10, 14, 'b2o$o2bo$b2o!']], [[10, 16, '2o$2o!']], [[12, 17, '2o$2o!']]] },
+        { unit: 'half', times: 12, wait: 238, side: 'tl', body: [29, 0, '2obo$ob2o!'],
+          shapes: [[[0, 0, '!']], [[25, 0, 'b2o$obo$bo!']]] }
       ]
     }
   };
@@ -441,7 +485,7 @@
     refresh();
   }
 
-  // Change to the other clock, showing the same time if there is one.
+  // Change to another clock, showing the same time if there is one.
   function choose(name) {
     if (name === CLOCK.name) return;
     const r = reading(), at = [r.h, r.m, r.s, r.half].includes(null) ? null : (r.h + r.half) * 3600 + r.m * 60 + r.s;
@@ -548,7 +592,7 @@
   function buildKey() {
     $('keyHr').replaceChildren(); $('keyMin').replaceChildren();
     document.querySelectorAll('#which button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === CLOCK.name));
-    $('order').textContent = CLOCK.order;
+    $('order').textContent = CLOCK.order; $('hint').textContent = CLOCK.hint;
     // Largest first, with the two-digit counters in pairs.
     const rows = {};
     keyBoxes = counters.map(c => {
