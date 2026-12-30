@@ -12,7 +12,7 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 | [`width_limits/`](width_limits/README.md) | **How wide every seed can be finished.** All seeds of up to 25 columns, in at most 9 rows. |
 | [`forcing/`](forcing/README.md) | **What can keep forcing rows for ever.** Only the S-Y crystals, when whole rows are directly forced. Proved for every repeat length. Also what can happen when nothing repeats. |
 | [`hunt/`](hunt/README.md) | **A long-running search for hard seeds without crystals.** Anyone can run it, and results can be added together. |
-| [`traps/`](traps/README.md) | **Can anything but a crystal keep walls out for ever?** Nothing else has turned up among all repeating patterns of up to 13 columns. Anyone can take it further. |
+| [`traps/`](traps/README.md) | **Can anything but a crystal keep walls out for ever?** Nothing else has turned up among all repeating patterns of up to 15 columns. Anyone can take it further. |
 | [`resets/`](resets/README.md) | **When a seed can be split in two.** Random seeds forget what was to the left within about 22 columns. |
 
 ## What we know so far
@@ -32,7 +32,7 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 - Every seed of up to 25 columns that is not contradicted within 6 rows can be finished in 9 rows, with blank sides. Up to 15 columns 6 rows are enough, up to 19 columns 7, and up to 22 columns 8.
 - The shortest seeds that need more than 6 rows are 16 columns wide. There are 410 shortest ones up to 20 columns, counting mirror images once and leaving out those with no still life above.
 - Up to 23 columns, a seed that needs more than 6 rows always forces a live cell in row 3.
-- Among all repeating patterns of up to 13 columns that can be filled, only S-Y crystals keep walls out for ever. If anything is allowed at the two ends, 7 others are still open. This looks 6 rows down. See `traps/`.
+- Among all repeating patterns of up to 15 columns that can be filled, only S-Y crystals keep walls out for ever. If anything is allowed at the two ends, 7 others are still open. This looks 6 rows down. See `traps/`.
 
 **Seen in samples**
 

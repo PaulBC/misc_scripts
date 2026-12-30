@@ -46,6 +46,34 @@ These percentages are estimates from those 30 seeds.
 - **The test is strict.** It asks every slice to give the same result, even ones that no real left side would give. A stretch that fails it may still forget every real left side.
 - **It doesn't describe the seeds that fail.** It only says how far to look for the reason.
 
+## An idea to follow up: windows that always allow a wall
+
+*From a discussion on December 29, 2026. Nothing in this section has been run. The arguments are short but haven't been checked by a program.*
+
+**The goal (Paul Callahan's):** a window that can always be split by a wall some fixed number of rows down, whatever is to its left or right.
+
+**Reset, wall, reset.** Suppose a window starts with one reset and ends with another, and a single filling of it has a wall in between. Then the wall can be used in every seed that contains the window. The first reset can lead from whatever is on the left into that filling, and the second can lead from it to whatever the right side needs. Nothing outside the window has to change. With the resets above, that suggests windows of about 45 columns.
+
+**A direct test** should find shorter windows. For every two slices at the window's edges that some filling joins, ask if a filling with a wall joins them too.
+
+**Not every window can pass.** Long crystals can't, and long stripes may not. The hope is that every window of some fixed length either passes or contains a long piece of one of those.
+
+**What has been tried already**
+
+- [`homes/`](../homes/README.md) uses a fixed list of walls. Which one works depends on the seed around it, and the list had to grow with the width.
+- An automaton for "walls are never more than so many columns apart" kept growing and wasn't finished.
+- A proof for all windows at once, by asking which fillings can't be switched to one with a wall and back, was finished only for 3 rows. With 4 rows there were too many cases.
+- [`traps/`](../traps/README.md) asks the same kind of question about seeds that repeat, up to 15 columns.
+
+What doesn't seem to have been tried is testing windows one at a time, to see how long a random one has to be before a wall is guaranteed.
+
+**Two gaps**
+
+- The resets measured above are for finishing in 6 rows. This needs the version where anything may follow row 6.
+- A wall separates the two sides, but it doesn't show that either side can be finished. If walls are never far apart, there are only finitely many pieces to check.
+
+**A related fact.** Take a shortest piece that can't be finished in 6 rows, so that removing a column from either end makes it possible. There is no reset strictly inside it. If there were, one of the two parts would already be impossible, and it would be shorter.
+
 ## Try it
 
 ```
