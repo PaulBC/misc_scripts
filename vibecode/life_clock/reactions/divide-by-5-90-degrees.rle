@@ -1,0 +1,14 @@
+#N Divide by 5, 90 degrees
+#C The base and period-5 sparker of the quinti-Snark (Tanner Jacobi), with a period-25
+#C oscillator in place of the eater and beehive that normally sit above them.
+#C Shown with 10 gliders arriving 90 generations apart; 2 come out.
+#C Gliders must be at least 90 generations apart, at multiples of 5. It fails at 60.
+x = 252, y = 252, rule = B3/S23
+249bo$249bobo$249b2o20$227bo$226bo$226b3o21$204bo$204bobo$204b2o20$
+182bo$181bo$181b3o21$159bo$159bobo$159b2o20$137bo$136bo$136b3o21$114bo
+$114bobo$114b2o20$92bo$91bo$91b3o21$69bo$69bobo$69b2o20$47bo$46bo$46b
+3o12$18b2o$18bo$16bobo$12bo3b2o$10b2o$10b2o$7bo3bo3bo$5b3o3bo3bobo$5b
+3o3b2o$4b3o4b2o$7b2o4b3o$7b2o3b3o$2bobo3bo3b3o$4bo3bo3bo$8b2o$8b2o$2b
+2o3bo$bobo$bo9b2o12b2o$2o8bobo12bobo$10bo7b2o7bo$9b2o6bo2bo6b2o$18b2o
+4$18b2o2b2o$17b2obo2bo$17b2o2b2o$17b2obo2b3o$18bob2obo2bo$16bobobo2bob
+o$16bo3bo2b2o$17bobo$15bobobobo$15b2o3b2o!

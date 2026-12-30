@@ -18,6 +18,7 @@ HALF = 43200                                               # seconds in 12 hours
 CREDIT = dict(div2='divide by 2: boat/blinker reaction (Paul Callahan, found with Claude) with a\n#C blocker (Robert Wainwright) as sparker, an idea from KtT',
               div3='divide by 3: tremi-Snark (Tanner Jacobi)', div4='divide by 4: quadri-Snark (Tanner Jacobi)',
               boatbit='AM/PM: boat-bit',
+              div5c='divide by 5, 90 degrees: quinti-Snark base (Tanner Jacobi), p25 in place of two catalysts',
               div5a='divide by 5: quinti-Snark (Tanner Jacobi)', div5b='divide by 5: quinti-Snark (Tanner Jacobi)')
 def width(t): return sum(len(FONT[c].split()[0])+1 for c in t)-1
 

@@ -22,10 +22,13 @@ The example above found the 55 × 80 minimal clock in under two minutes on two s
 
 This runs the whole cycle, works out which second to call 12:00:00 and which shape should stand for which number so that the clock is right as often as possible, and reports how late each digit can be. It writes `my-clock-p43200.rle` (`-p86400` for a 24-hour clock) and `my-clock-labeled.rle`, both starting at the same time. It takes a few minutes. `--mirror` flips the clock left to right, and `--start` picks the starting time (by default, a quiet moment in the ten minutes before 12:00).
 
-The two main clocks, with AM/PM, are in `examples/`, ready to label again:
+The two main clocks and the divide-by-3-first clock, all with AM/PM, are in `examples/`, ready to label again:
 
     python label.py examples/legible.json --mirror --out legible
     python label.py examples/minimal.json --out minimal
+    python label.py examples/divide-by-3-first.json --mirror --out divide-by-3-first
+
+The last one came from `python layout.py --order 3,5c,2,2,3,2,2 --ampm --longest 140 --seed 1`. Here `5c` is the divide by 5 that turns the glider 90°. It needs gliders at least 90 generations apart, so it can't come first.
 
 ## Checking it
 
@@ -45,7 +48,7 @@ The two main clocks, with AM/PM, are in `examples/`, ready to label again:
 | `parts/` | The gun and dividers as RLE. (The eater and the boat-bit are in `parts.py`.) Each divider is shown with the glider that is about to reach it, so you can open them in Golly. |
 | `life.py`, `board.c` | Life helpers and the fast board: twelve hours of a clock takes about 0.03 seconds. |
 | `check.c` | The independent checker. |
-| `examples/` | The two main clocks, as `label.py` reads them. |
+| `examples/` | The two main clocks and the divide-by-3-first clock, as `label.py` reads them. |
 | [`collisions/`](collisions/README.md) | The searches that found the boat/blinker divide by 2. |
 
 These are cleaned-up versions of the programs that found the two main clocks. The older clocks came from earlier programs, which are not included.

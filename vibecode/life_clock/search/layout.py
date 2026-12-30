@@ -10,6 +10,7 @@ How it works: a beam search adds one part at a time. A part can slide along the 
 that feeds it and can be turned or flipped. After each addition the chain so far is capped with an
 eater and run for real, and it is kept only if it repeats with the right period. The search is
 random, so different seeds give different clocks, and nothing it finds is proved smallest.
+In --order, 5c is the 90-degree divide by 5, which can't come straight after the gun.
 """
 import argparse, json, random, time
 from parts import *
@@ -24,8 +25,8 @@ def moved(m, p):
 def merge(b, q, p=(0, 0)): return min(b[0], q[0]+p[0]), min(b[1], q[1]+p[1]), max(b[2], q[2]+p[0]), max(b[3], q[3]+p[1])
 def area(b): return (b[2]-b[0]+1)*(b[3]-b[1]+1)
 
-KINDS = {'2': ['div2'], '3': ['div3'], '4': ['div4'], '5': ['div5a', 'div5b']}
-COUNT = dict(div2=2, div3=3, div4=4, div5a=5, div5b=5, boatbit=2)
+KINDS = {'2': ['div2'], '3': ['div3'], '4': ['div4'], '5': ['div5a', 'div5b'], '5c': ['div5c']}
+COUNT = dict(div2=2, div3=3, div4=4, div5a=5, div5b=5, div5c=5, boatbit=2)
 
 class Library:
     def __init__(self, kinds):
@@ -88,6 +89,11 @@ def runs(cells, kinds, full=False):
             if P % q == 0:
                 B.g = z.copy(); B.run(P//q)
                 if (B.g == z).all(): return False          # some counter is stuck
+    else:                                                  # the same check when the period is not a multiple of 8
+        for q in (3, 5):
+            if P % q == 0:
+                B.g = z.copy(); B.run(P1//q)
+                if (B.g == z).all(): return False
     B.g = z.copy()
     if full:
         a = B.array()
@@ -156,8 +162,8 @@ if __name__ == '__main__':
     A.add_argument('--ampm', action='store_true', help='end with a boat-bit that shows AM or PM, for a 24-hour clock')
     A.add_argument('--out', default='clock'); a = A.parse_args()
     order = a.order.split(','); n = 1
-    for k in order: n *= int(k)
-    if n != 720 or any(k not in KINDS for k in order): A.error('the dividers must be 2, 3, 4 or 5 and multiply to 720')
+    for k in order: n *= int(k[0])
+    if n != 720 or any(k not in KINDS for k in order): A.error('the dividers must be 2, 3, 4, 5 or 5c and multiply to 720')
     lib = Library({x for k in order for x in KINDS[k]}); rng = random.Random(a.seed); t0 = time.time(); best = a.limit; tries = 0
     while time.time()-t0 < a.seconds:
         kinds = [rng.choice(KINDS[k]) for k in order]; tries += 1
