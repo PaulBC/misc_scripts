@@ -105,7 +105,11 @@ The programs in `traps/` and `wall_windows/` look for 4-walls but only see down 
 
 **Stretch.** The columns between one wall and the next. "The widest stretch" means the widest one when the walls are placed as well as possible.
 
-**Home.** A 5-wall (dead from row 6 down), with every cell above it fixed too. `homes/` has a list of 141.
+**Home.** A 5-wall (dead from row 6 down), with every cell above it fixed too. `homes/` has a list of 141. In `trips/`, a home is any 4-wall with its cells fixed, and all 4,096 are used.
+
+**Live home.** One from which some filling goes on for the rest of the seed, seen to a certain depth.
+
+**Dead end.** A pair of rows between two walls that can't go on for ever.
 
 **Trip.** A finite filling between two homes.
 
