@@ -63,7 +63,7 @@ These percentages are estimates from those 30 seeds.
 - [`homes/`](../homes/README.md) uses a fixed list of walls. Which one works depends on the seed around it, and the list had to grow with the width.
 - An automaton for "walls are never more than so many columns apart" kept growing and wasn't finished.
 - A proof for all windows at once, by asking which fillings can't be switched to one with a wall and back, was finished only for 3 rows. With 4 rows there were too many cases.
-- [`traps/`](../traps/README.md) asks the same kind of question about seeds that repeat, up to 13 columns.
+- [`traps/`](../traps/README.md) asks the same kind of question about seeds that repeat, up to 14 columns.
 
 What doesn't seem to have been tried is testing windows one at a time, to see how long a random one has to be before a wall is guaranteed.
 
