@@ -24,11 +24,12 @@ makes patterns stand out, as in the picture.
 To build, set the first layer in the base with whatever blocks you like. For each pit after that, find the block that
 fits. Single blocks tip over, so join them as you go. There are three ways, and they can be mixed:
 
-- **Pegs** are short and join two neighbors. Peg a cluster of 2x2 or more together and lower it straight in.
+- **Pegs** are short and join two neighbors. Peg a cluster of 2x2 or more together and lower it straight in. They hold
+  by fit alone, so try a few with `--peg-play-mm` to suit your printer.
 - **Rods** go through a whole row from the side and hold it firmly. Two rods cannot cross inside a block, so turn them
   the other way on the next layer, or use pegs across them.
 - **Keys** drop into the pocket where four corners meet, and the next block locks them in, like a burr puzzle. They need
-  blocks made with `--keys`.
+  blocks made with `--keys`, 16 mm or bigger.
 
 The blocks print upright with no supports. A brim helps, since they stand on a small foot.
 

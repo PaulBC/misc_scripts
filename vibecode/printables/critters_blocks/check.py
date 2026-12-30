@@ -86,8 +86,8 @@ def main():
     print("%d blocks, %d neighboring pairs, largest overlap %.4f mm3" % (sum(map(len, solids)), pairs, worst))
     assert worst < 1e-3
 
-    if width:  # a peg between every two neighbors, without the swelling that grips
-        peg = M.pin(size, width, spring=-0.2).rotate((45, 0, 0))
+    if width:  # a peg between every two neighbors
+        peg = M.pin(size, width).rotate((45, 0, 0))
         hit, pegs = 0.0, 0
         for t, layer in enumerate(solids):
             here = {(x, y): s for x, y, s in layer}

@@ -20,7 +20,7 @@ import argparse
 from pathlib import Path
 
 import numpy as np
-from manifold3d import CrossSection, Manifold, OpType
+from manifold3d import Manifold, OpType
 
 HERE = Path(__file__).resolve().parent
 KINDS = ("0000", "0001", "0011", "0101", "0111", "1111")  # up to rotation
@@ -65,21 +65,22 @@ def rod(length, width):
     return (Manifold.cube((length - 2*end, width, width), True) + tip).hull()
 
 
-def pin(size=20.0, width=3.0, loose=0.4, spring=0.1):
-    """Square peg that joins two blocks, lying on a side as it prints.
+def pin(size=20.0, width=3.0, loose=0.4, play=0.1):
+    """Solid peg that joins two blocks, lying on a side as it prints.
 
-    It stops short of the middle of each block, so pegs can go into all four sides. Each end is split into two prongs
-    that swell a little past the hole, by spring on each side, for a light grip."""
+    It stops short of the middle of each block, so pegs can go into all four sides. It is held only by its fit: play is
+    the space left in the hole. The long edges are cut off so that the corners of the hole do not matter."""
     half = size/2 - (width + loose)/np.sqrt(2) - 0.3
-    wide = width/2 + loose/2 + spring
-    side = [(0, width/2), (0.35*half, width/2), (0.7*half, wide), (0.8*half, wide), (half, 0.3*width)]
-    outline = [(x, y) for x, y in side] + [(x, -y) for x, y in side[::-1]]
-    outline += [(-x, -y) for x, y in side[1:]] + [(-x, y) for x, y in side[:0:-1]]
-    if CrossSection([outline]).area() < 1:
-        outline = outline[::-1]
-    slit = CrossSection.square((0.75*half, 0.3*width), True)
-    outline = CrossSection([outline]) - slit.translate((0.7*half, 0)) - slit.translate((-0.7*half, 0))
-    return Manifold.extrude(outline, width).translate((0, 0, -width/2))
+    full = width + loose - play
+    point = full/3
+
+    def bar(x, w):
+        cut = 0.2*w
+        end = [(w/2, w/2 - cut), (w/2 - cut, w/2)]
+        end = [(sy*y, sz*z) for y, z in end for sy in (-1, 1) for sz in (-1, 1)]
+        return [(sx*x, y, z) for y, z in end for sx in (-1, 1)]
+
+    return Manifold.hull_points(np.array(bar(half - point, full) + bar(half, 0.6*full)))
 
 
 def corner_pins(size, radius, low, high):
@@ -148,18 +149,23 @@ def main():
     ap.add_argument("--size-mm", type=float, default=20, help="width of a block, two cells (default 20)")
     ap.add_argument("--peg-mm", type=float, default=3, 
                     help="width of the square pegs and rods, 0 for no holes (default 3)")
+    ap.add_argument("--peg-play-mm", type=float, default=0.1, help="space around a peg; less is tighter (default 0.1)")
     ap.add_argument("--keys", action="store_true", help="add small holes in the corners, and make a key for them")
     ap.add_argument("--base", type=int, default=4, help="pits along each side of the base (default 4)")
     ap.add_argument("--out", type=Path, default=HERE/"stl")
     a = ap.parse_args()
     if not (10 <= a.size_mm <= 60 and 1 <= a.base <= 10 and 0 <= a.peg_mm <= 0.25*a.size_mm):
         ap.error("--size-mm has to be 10 to 60, --base 1 to 10, and --peg-mm up to a quarter of the size")
+    if a.keys and a.size_mm < 16:
+        ap.error("--keys needs --size-mm 16 or more; the pins on the key are too thin below that")
+    if not -0.2 <= a.peg_play_mm <= 0.6:
+        ap.error("--peg-play-mm has to be -0.2 to 0.6")
     a.out.mkdir(parents=True, exist_ok=True)
     for k in KINDS:
         solid = block([int(c) for c in k], a.size_mm, pin_width=a.peg_mm, keyed=a.keys)
         save_stl(a.out/("critters_block_%s.stl" % k), solid.rotate((0, 0, 45)))
     if a.peg_mm:
-        save_stl(a.out/"critters_peg.stl", pin(a.size_mm, a.peg_mm))
+        save_stl(a.out/"critters_peg.stl", pin(a.size_mm, a.peg_mm, play=a.peg_play_mm))
         save_stl(a.out/"critters_rod.stl", rod(a.base*a.size_mm - 1, a.peg_mm))
     if a.keys:
         save_stl(a.out/"critters_key.stl", key(a.size_mm))
