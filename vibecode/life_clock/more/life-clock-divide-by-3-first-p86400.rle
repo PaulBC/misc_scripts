@@ -1,0 +1,26 @@
+#N 24-hour clock, 100 x 49
+#C Period 86400, one generation per second. Generation 0 is 11:52:43 AM.
+#C Minutes = 1 MIN + 3 MIN + 15 MIN + 30 MIN. Hours = 1 HR + 3 HR + 6 HR, where 0 means 12.
+#C The hour box with the most dots is empty for AM and has a boat for PM.
+#C Generation = seconds since midnight, plus 43637 (mod 86400).
+#C Gun: Caleb R. Hilton.
+#C AM/PM: boat-bit.
+#C Divide by 2: boat/blinker reaction (Paul Callahan, found with Claude) with a
+#C blocker (Robert Wainwright) as sparker, an idea from KtT.
+#C Divide by 3: tremi-Snark (Tanner Jacobi).
+#C Divide by 5, 90 degrees: quinti-Snark base (Tanner Jacobi), p25 in place of two catalysts.
+x = 100, y = 49, rule = B3/S23
+20b2o57b2o3b2o10b2o$ob2o16b2o34bo22bobo3bo5b2o3bo$2obo52b3o22bo3bob2o
+2bo5bo$59bo21b2ob2obobobo4b2o$21b2o35bo28bobobob2o$19bob2o35bo2bo18bo
+b2obo2b2obobob5o$19bo60b2ob3o5bobo5bo$19bo42b2o27b2o2bobo$19bo2bo40bo
+31b4o$b2o17b2o39bobo21bo13bo$b2o51bo5b2o36b2o$b2o51b3o13b2o11bobo$bo
+12b3o40bo10bobo$obo53b2o10bo15bobo$ob2o64b2o7b2o$77b2o3b2o$21b4o15b2o
+28bo2bo9bo$b2o17bo7b2o10bo2b2o28bo10bo2bo$b2o17bo3b2o2b2o11b2o3b3o23b
+o12b3o$21bo2b2o18b6o3b2o18b3o10bo9b2o$7bo33b2o6bo3b2o20bo3b2o14bo2bo$
+7bo32bo2b4obo29bobo13bobobo$7bo24bo7b2o3bobo30bo15bo2bo$32bo14bobo27b
+2o14bo$18bo13bo10b4ob2o22bo21bobo$18b3o22bo2bo25b3o$21bo22bobo9b2o17b
+o$20b2o23bo11bo16b2o$54b3o22bo$54bo23bo$78b3o4$30b2o52b2o$23b2o5bobo
+44b2o5bobo$23b2o7bo44b2o7bo$32b2o52b2o3$49b3o2$20b2ob2o49b2ob2o$16b2o
+3bob2o2b2o41b2o3bob2o2b2o$16bo2bobo6bo14bo26bo2bobo6bo$18b2ob7o10b3ob
+2o2b2o24b2ob7o$20bo17b4o4b2o26bo$20bob4o16b2o30bob4o$21b2o2bo49b2o2bo
+!

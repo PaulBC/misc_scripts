@@ -1,0 +1,5 @@
+#N Buckaroo: a queen bee shuttle that turns a glider 90 degrees
+#C Shown with the glider that is about to arrive.
+x = 31, y = 20, rule = B3/S23
+bo$2bo$3o9$18bo$16bobo$15bobo$14bo2bo$15bobo$10b2o4bobo8b2o$9bobo6bo8b
+obo$9bo19bo$8b2o19b2o!

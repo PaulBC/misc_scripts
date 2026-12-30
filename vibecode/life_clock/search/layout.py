@@ -10,6 +10,7 @@ How it works: a beam search adds one part at a time. A part can slide along the 
 that feeds it and can be turned or flipped. After each addition the chain so far is capped with an
 eater and run for real, and it is kept only if it repeats with the right period. The search is
 random, so different seeds give different clocks, and nothing it finds is proved smallest.
+In --order, 5c is the 90-degree divide by 5, which can't come straight after the gun.
 """
 import argparse, json, random, time
 from parts import *
@@ -24,12 +25,13 @@ def moved(m, p):
 def merge(b, q, p=(0, 0)): return min(b[0], q[0]+p[0]), min(b[1], q[1]+p[1]), max(b[2], q[2]+p[0]), max(b[3], q[3]+p[1])
 def area(b): return (b[2]-b[0]+1)*(b[3]-b[1]+1)
 
-KINDS = {'2': ['div2'], '3': ['div3'], '4': ['div4'], '5': ['div5a', 'div5b']}
-COUNT = dict(div2=2, div3=3, div4=4, div5a=5, div5b=5, boatbit=2)
+KINDS = {'2': ['div2'], '3': ['div3'], '4': ['div4'], '5': ['div5a', 'div5b'], '5c': ['div5c']}
+COUNT = dict(turn=1, div2=2, div3=3, div4=4, div5a=5, div5b=5, div5c=5, boatbit=2)
 
 class Library:
     def __init__(self, kinds):
-        self.V = {k: variants(k, COUNT[k]) for k in kinds}
+        self.V = {k: variants(k, COUNT[k]) for k in kinds if k != 'turn'}
+        if 'turn' in kinds: self.V['turn'] = [v for i in range(6) for v in variants(f'turn{i}', 1)]    # six kinds of buckaroo
         for vs in self.V.values():
             for v in vs: v['sb'] = bits(grow(v['static'])); v['eb'] = bits(grow(v['env'])); v['bb'] = bbox(v['static'])
         self.guns = gun_variants()
@@ -43,6 +45,7 @@ class Library:
 
 def slides(kind, before):
     """How far a part may sit along the glider's path, in cells, measured from where the glider appears."""
+    if 'turn' in (kind, before): return range(-22, 16)
     if kind == 'div2':
         if before == 'div2': return range(1, 12)
         if before == 'gun': return range(-9, 8)
@@ -88,6 +91,11 @@ def runs(cells, kinds, full=False):
             if P % q == 0:
                 B.g = z.copy(); B.run(P//q)
                 if (B.g == z).all(): return False          # some counter is stuck
+    else:                                                  # the same check when the period is not a multiple of 8
+        for q in (3, 5):
+            if P % q == 0:
+                B.g = z.copy(); B.run(P1//q)
+                if (B.g == z).all(): return False
     B.g = z.copy()
     if full:
         a = B.array()
@@ -134,17 +142,25 @@ def search(lib, kinds, width, rng, overlap_cost, jitter, limit, longest, ampm=Fa
     res = [(area(e[0]), e[0], ch, e[1], e[2]) for used, live, prev, b, d, p, ch in beam for e in [cap(lib, b, d, p, used, prev, ampm)] if e]
     return sorted(res, key=lambda r: r[0])
 
+def apart(lib, kinds, chain, boat, minutes):
+    """How many cells lie between the first few digits and the rest, across or down. Negative if they overlap."""
+    q = [bbox(shift(frozenset().union(*(s for st in lib.V[k][vi]['digit'] for s in st)), P)) for k, (vi, P, _, _) in zip(kinds, chain[1:]) if COUNT[k] > 1]
+    if boat: q.append(bbox(boat))
+    m, h = q[:minutes], q[minutes:]
+    return max(d for i in (0, 1) for d in (min(b[i] for b in h)-max(b[i+2] for b in m), min(b[i] for b in m)-max(b[i+2] for b in h)))
+
 def save(lib, kinds, chain, eater, boat, board, name):
     """Write the pattern, and where its digits are."""
     c = board.cells(); x0, y0, x1, y1 = bbox(c); o = (-x0, -y0)
     digits = []
     for k, (vi, P, _, _) in zip(kinds, chain[1:]):
+        if COUNT[k] == 1: continue                          # a buckaroo has no digit
         v = lib.V[k][vi]; q = (P[0]+o[0], P[1]+o[1])
         digits.append(dict(count=COUNT[k], states=[[sorted(shift(s, q)) for s in st] for st in v['digit']]))
     if boat: digits.append(dict(count=2, states=[[[]], [sorted(shift(boat, o))]])); kinds = [*kinds, 'boatbit']
-    order = ' '.join(str(COUNT[k]) for k in kinds)
+    parts = kinds; kinds = [k for k in kinds if COUNT[k] > 1]; order = ' '.join(str(COUNT[k]) for k in kinds)
     open(name+'.rle', 'w').write(write_rle(c, f'#N {"24-hour" if boat else "Twelve-hour"} clock, {x1-x0+1} x {y1-y0+1}\n#C Period {period(kinds)}, one generation per second. Dividers: {order}.\n#C Not set to a time of day; run label.py for that.'))
-    json.dump(dict(order=[COUNT[k] for k in kinds], parts=list(kinds), digits=digits, cells=sorted(shift(c, o))), open(name+'.json', 'w'))
+    json.dump(dict(order=[COUNT[k] for k in kinds], parts=parts, digits=digits, cells=sorted(shift(c, o))), open(name+'.json', 'w'))
     return x1-x0+1, y1-y0+1
 
 if __name__ == '__main__':
@@ -154,15 +170,19 @@ if __name__ == '__main__':
     A.add_argument('--limit', type=int, default=10**9, help='only look for boxes smaller than this many cells')
     A.add_argument('--longest', type=int, default=115, help='longest side allowed')
     A.add_argument('--ampm', action='store_true', help='end with a boat-bit that shows AM or PM, for a 24-hour clock')
+    A.add_argument('--turns', type=int, default=0, help='add up to this many buckaroos, which turn a glider 90 degrees')
+    A.add_argument('--apart', type=int, default=0, metavar='N', help='keep only clocks whose first N digits are all to one side of the others (4 for minutes and hours, with --order 5,3,2,2,3,2,2)')
     A.add_argument('--out', default='clock'); a = A.parse_args()
     order = a.order.split(','); n = 1
-    for k in order: n *= int(k)
-    if n != 720 or any(k not in KINDS for k in order): A.error('the dividers must be 2, 3, 4 or 5 and multiply to 720')
-    lib = Library({x for k in order for x in KINDS[k]}); rng = random.Random(a.seed); t0 = time.time(); best = a.limit; tries = 0
+    for k in order: n *= int(k[0])
+    if n != 720 or any(k not in KINDS for k in order): A.error('the dividers must be 2, 3, 4, 5 or 5c and multiply to 720')
+    lib = Library({x for k in order for x in KINDS[k]} | ({'turn'} if a.turns else set())); rng = random.Random(a.seed); t0 = time.time(); best = a.limit; tries = 0
     while time.time()-t0 < a.seconds:
         kinds = [rng.choice(KINDS[k]) for k in order]; tries += 1
+        for _ in range(rng.randint(1, a.turns) if a.turns else 0): kinds.insert(rng.randrange(len(kinds)), 'turn')
         for A_, b, ch, e, boat in search(lib, kinds, rng.choice([15, 40, 80]), rng, rng.choice([.5, 2, 6]), rng.choice([.05, .2, .5]), best, a.longest, a.ampm)[:40]:
             if A_ >= best: break
+            if a.apart and apart(lib, kinds, ch, boat, a.apart) < 0: continue
             B = runs(build(lib, kinds, ch, e), kinds+['boatbit']*a.ampm, full=True)
             if B:
                 best = A_; w, h = save(lib, kinds, ch, e, boat, B, a.out)

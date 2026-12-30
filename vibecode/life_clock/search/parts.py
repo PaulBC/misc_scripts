@@ -17,7 +17,7 @@ def variants(name, count):
     assert t0 == 0; body = shift(c-g, (-X, -Y))
     phases = [body]
     while step(phases[-1]) != body: phases.append(step(phases[-1])); assert len(phases) <= 60
-    per = len(phases); gap = 480 if per == 8 else 420             # a multiple of the part's own period
+    per = len(phases); gap = 480 if per == 8 else 450 if per == 25 else 420             # a multiple of the part's own period
     whole = frozenset().union(*phases); box = bbox(whole)
     c = body; env = set(); rests = []; out = None; t = 0
     for i in range(count):
