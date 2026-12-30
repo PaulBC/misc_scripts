@@ -5,7 +5,7 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 | Folder | What it has |
 |---|---|
 | [`six_rows/`](six_rows/README.md) | **A simple set of seeds that always stabilize in 6 rows, at any length.** Avoiding 336 small windows is enough. Checked for all lengths. |
-| [`homes/`](homes/README.md) | **Slices where the past can be forgotten.** With 141 of them and crystals left out, no seed of up to 24 columns gets stuck. Not known for longer seeds. |
+| [`homes/`](homes/README.md) | **Slices where the past can be forgotten: the original version, with a fixed list.** With 141 of them and crystals left out, no seed of up to 24 columns gets stuck. Not known for longer seeds. Extended in `trips/`. |
 | [`finish_dfa/`](finish_dfa/README.md) | **The exact automaton for "4 rows are enough".** It has 21,367,148 states, and it decides seeds of any length. |
 | [`approx_dfa/`](approx_dfa/README.md) | **Automata for 6 and 7 rows that settle nearly every random seed.** One-sided: a yes means it can be done, a no only means "not settled". The best has 791,827 states and accepts 99.99% of random 40-column seeds. |
 | [`hard_seeds/`](hard_seeds/README.md) | **What makes a seed need many rows.** Fair samples of hard seeds, a tool that shows what a seed forces, and counterexamples to two simple conjectures. |
@@ -56,7 +56,8 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 2. **Prove something about crystals alone.** In the cases tried, each S block sends the forcing down one row and Y blocks carry it sideways without loss. A proof that every S-Y crystal can be finished in about as many rows as it has S blocks would settle the case that seems to matter most.
 3. **Test a shrinking lemma.** Can every seed that can be continued be continued so that its live part gets a column narrower within some fixed number of rows? That would bound the depth by a multiple of the width.
 4. **See whether hidden forcing adds up.** One either/or choice hid about 3 rows of depth in the seeds tried. Several in a row might hide more.
-5. **Resets and homes** haven't paid off yet. They may be useful in a proof, because they say how far apart two parts of a seed can affect each other.
+5. **Homes, without a fixed list.** `trips/` asks how far it is from any home to the next. A proof would need a rule for choosing the next home by looking at a limited stretch of the seed. How long that stretch has to be hasn't been measured.
+6. **Resets** haven't paid off yet. They may be useful in a proof, because they say how far apart two parts of a seed can affect each other.
 
 ## Earlier work
 

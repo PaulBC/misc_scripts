@@ -2,7 +2,7 @@
 
 **In random seeds, every live home tried could reach another live one nearby.** Nearly all needed 8 rows or fewer, and the rest needed 9. The only homes found with no way out are in long crystals.
 
-The idea is Paul Callahan's: don't look for a short list of homes. Take them all, and ask how far you can always get from one to the next. Terms are defined in the [Glossary](../GLOSSARY.md).
+The idea is Paul Callahan's: don't look for a short list of homes. Take them all, and ask how far you can always get from one to the next. It extends the homes in [`homes/`](../homes/README.md), which came from a fixed list of 141. Terms are defined in the [Glossary](../GLOSSARY.md).
 
 ## The question
 
