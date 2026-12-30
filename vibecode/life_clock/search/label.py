@@ -15,7 +15,8 @@ FONT = {'0':'111 101 101 101 111','1':'010 110 010 010 111','2':'111 001 111 100
         'M':'10001 11011 10101 10001 10001','I':'111 010 010 010 111','N':'1001 1101 1011 1001 1001','H':'101 101 111 101 101','R':'110 101 110 101 101',
         'A':'111 101 111 101 101','P':'111 101 111 100 100'}
 HALF = 43200                                               # seconds in 12 hours
-CREDIT = dict(div2='divide by 2: boat/blinker reaction (Paul Callahan, found with Claude) with a\n#C blocker (Robert Wainwright) as sparker, an idea from KtT',
+CREDIT = dict(turn='buckaroo, which turns a glider 90 degrees (Dave Buckingham)',
+              div2='divide by 2: boat/blinker reaction (Paul Callahan, found with Claude) with a\n#C blocker (Robert Wainwright) as sparker, an idea from KtT',
               div3='divide by 3: tremi-Snark (Tanner Jacobi)', div4='divide by 4: quadri-Snark (Tanner Jacobi)',
               boatbit='AM/PM: boat-bit',
               div5c='divide by 5, 90 degrees: quinti-Snark base (Tanner Jacobi), p25 in place of two catalysts',

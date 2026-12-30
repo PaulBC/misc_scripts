@@ -14,7 +14,9 @@ The example above found the 55 × 80 minimal clock in under two minutes on two s
 
 **How it works.** It is a beam search. It starts with the period-60 gun and adds one divider at a time, trying all eight orientations and every distance along the path of the glider that feeds it. Parts may not share cells that are ever at rest, but they may share space at different times, at a cost. After each addition the chain so far is capped with an eater and run for real, and it is kept only if it repeats with exactly the right period. Testing at every step matters: long chains nearly always fail from chance collisions if you only test them at the end.
 
-**What it doesn't do.** It is random and keeps only a limited number of layouts at each step, so nothing it finds is proved smallest. It uses only the parts it is given, each feeding straight into the next, with no reflectors in between. It looks only at size, not at how late the carries arrive.
+**What it doesn't do.** It is random and keeps only a limited number of layouts at each step, so nothing it finds is proved smallest. It uses only the parts it is given, each feeding straight into the next, unless you allow buckaroos with `--turns`. It looks only at size, not at how late the carries arrive.
+
+**Buckaroos.** `--turns 1` lets it add a buckaroo, a queen bee shuttle with an eater that turns a glider 90°, between any two parts. They haven't made a clock smaller so far. Added after each divider of the two main clocks in turn, with the rest laid out again, the best came out about 10% bigger than the legible clock and 17% bigger than the minimal one. But they do change the shape. `--apart 4` keeps only clocks with the minutes all to one side of the hours.
 
 ## Setting and labeling it
 
@@ -22,13 +24,14 @@ The example above found the 55 × 80 minimal clock in under two minutes on two s
 
 This runs the whole cycle, works out which second to call 12:00:00 and which shape should stand for which number so that the clock is right as often as possible, and reports how late each digit can be. It writes `my-clock-p43200.rle` (`-p86400` for a 24-hour clock) and `my-clock-labeled.rle`, both starting at the same time. It takes a few minutes. `--mirror` flips the clock left to right, and `--start` picks the starting time (by default, a quiet moment in the ten minutes before 12:00).
 
-The two main clocks and the divide-by-3-first clock, all with AM/PM, are in `examples/`, ready to label again:
+The two main clocks, the divide-by-3-first clock and the ring clock, all with AM/PM, are in `examples/`, ready to label again:
 
     python label.py examples/legible.json --mirror --out legible
     python label.py examples/minimal.json --out minimal
     python label.py examples/divide-by-3-first.json --mirror --out divide-by-3-first
+    python label.py examples/ring.json --out ring
 
-The last one came from `python layout.py --order 3,5c,2,2,3,2,2 --ampm --longest 140 --seed 1`. Here `5c` is the divide by 5 that turns the glider 90°. It needs gliders at least 90 generations apart, so it can't come first.
+The divide-by-3-first clock came from `python layout.py --order 3,5c,2,2,3,2,2 --ampm --longest 140 --seed 1`. Here `5c` is the divide by 5 that turns the glider 90°. It needs gliders at least 90 generations apart, so it can't come first. The ring came from keeping the legible clock's gun and first two dividers, adding a buckaroo and laying out the rest again, with a one-off script that isn't included.
 
 ## Checking it
 
@@ -45,10 +48,10 @@ The last one came from `python layout.py --order 3,5c,2,2,3,2,2 --ampm --longest
 | `layout.py` | The layout search. |
 | `label.py` | Sets a clock to a time and draws the boxes, dots and key. |
 | `parts.py` | Works out each part's orientations, timing, reach and digits by running it. |
-| `parts/` | The gun and dividers as RLE. (The eater and the boat-bit are in `parts.py`.) Each divider is shown with the glider that is about to reach it, so you can open them in Golly. |
+| `parts/` | The gun, dividers and buckaroos as RLE. (The eater and the boat-bit are in `parts.py`.) Each one but the gun is shown with the glider that is about to reach it, so you can open them in Golly. |
 | `life.py`, `board.c` | Life helpers and the fast board: twelve hours of a clock takes about 0.03 seconds. |
 | `check.c` | The independent checker. |
-| `examples/` | The two main clocks and the divide-by-3-first clock, as `label.py` reads them. |
+| `examples/` | The two main clocks, the divide-by-3-first clock and the ring clock, as `label.py` reads them. |
 | [`collisions/`](collisions/README.md) | The searches that found the boat/blinker divide by 2. |
 
 These are cleaned-up versions of the programs that found the two main clocks. The older clocks came from earlier programs, which are not included.

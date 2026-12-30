@@ -124,6 +124,7 @@ The second condition is needed too. Oscillators with periods 64, 27 and 25 repea
 | --- | --- | --- |
 | `life-clock-legible-12h-labeled.rle`, `life-clock-legible-12h-p43200.rle` | 105 × 46 | The legible clock without AM/PM. |
 | `life-clock-minimal-12h-labeled.rle`, `life-clock-minimal-12h-p43200.rle` | 55 × 80 | The minimal clock without AM/PM. |
+| `life-clock-ring-labeled.rle`, `life-clock-ring-p86400.rle` | 72 × 78 | 24 hours, with AM/PM. The legible clock with one buckaroo added, which bends the chain into a ring: from the 5-minute box at the top right it runs clockwise through the minutes, the hours and AM/PM. It is nearly square, so it suits a square display, but it takes up more room than the legible clock and the hour changes later (198 seconds late at worst, against 157). |
 | `life-clock-divide-by-3-first-labeled.rle`, `life-clock-divide-by-3-first-p86400.rle` | 101 × 49 | 24 hours, with AM/PM. Divides by 3 and then 5, using a divide by 5 that turns the glider 90°. The hour changes sooner than on the legible clock (77 seconds late at worst, against 157), and the hours and minutes are neatly on separate sides. The minutes are harder to read, though: 0 to 2 in one box, then a multiple of 3 up to 12, then 15 and 30. |
 | `life-clock-52x88-labeled.rle`, `life-clock-52x88-p43200.rle` | 52 × 88 | Dividers 3, 4, 5, then 4, 3. The first to use the smaller divide by 5, which has an oscillator in it. |
 | `life-clock-shuttle-p43200.rle` | 62 × 100 | Each divide by 4 is two queen bee shuttles with a boat or a blinker beside each. The most to watch. Not set to a time of day. |
@@ -176,7 +177,9 @@ The components are mostly other people's discoveries, taken from [LifeWiki](http
 - 90° version of the quinti-Snark (in the divide-by-3-first clock): found with Claude from Paul Callahan's idea of replacing the two catalysts above the base, December 2026
 - 30P25, the period-25 oscillator in it: Charity Engine, May 2022 (from Golly's oscillator collection)
 - Rich's p16 (in the filters clock): Rich Holmes
-- Queen bee shuttle (in the shuttle clock): Bill Gosper
+- Queen bee shuttle (in the shuttle clock and the ring clock): Bill Gosper
+- Buckaroo, a shuttle that turns gliders (in the ring clock): Dave Buckingham
+- Adding a part just to change a glider's path: Paul Callahan's idea
 - Period-60 glider gun: Caleb R. Hilton
 - Tremi-Snark (divide by 3) and quadri-Snark (divide by 4): Tanner Jacobi
 - Stable divide-by-5: from the LifeWiki page on the [quinti-Snark](https://conwaylife.com/wiki/Quinti-Snark)
