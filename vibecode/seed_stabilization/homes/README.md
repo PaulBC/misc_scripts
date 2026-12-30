@@ -2,6 +2,8 @@
 
 **With 141 homes and crystals left out, no seed of 24 columns or fewer gets stuck.** This is an exhaustive check of those widths. It is not known to hold for longer seeds. The terms are defined in the [parent README](../README.md).
 
+> **Homes have since been extended.** This folder used a fixed list of 141, and the list had to keep growing. The newer version, suggested by Paul Callahan, drops the list: a home is **any** [k-wall](../GLOSSARY.md) with its cells filled in. The question is no longer how few homes are enough, but how far you ever have to go from one to the next. That work is in [`trips/`](../trips/README.md). What follows is the original version, and its results still stand.
+
 ## The idea
 
 - **Home:** two adjacent columns fixed from row A down to row 5, and dead from row 6 down. What is to its left and what is to its right can then be settled separately.

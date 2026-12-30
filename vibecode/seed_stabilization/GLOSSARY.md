@@ -91,9 +91,25 @@ S:  ...     Y:  ..o
 
 **Wall.** Two neighbouring columns that are dead from some row down. The two sides can't affect each other below that row, so each can be finished separately.
 
+**k-wall** (PC). A wall with at most *k* rows used below the seed: its two columns are dead from row *k* + 1 down. They may be live in A, B and rows 1 to *k*. So a 0-wall has nothing live under the seed, and a seed finished in *k* rows has a k-wall at every pair of neighbouring columns.
+
+| | Rows that may be live | Dead from |
+|---|---|---|
+| 0-wall | A, B | row 1 |
+| 4-wall | A, B, 1 to 4 | row 5 |
+| 5-wall | A, B, 1 to 5 | row 6 |
+
+The programs in `traps/` and `wall_windows/` look for 4-walls but only see down to row 6, so they check that rows 5 and 6 are dead. Whether the columns can stay dead below that is a separate question. The homes in `homes/` are 5-walls.
+
+**Guaranteed wall.** A window guarantees a wall if every filling can be swapped for one with a wall, keeping the two columns at each end the same. What is beside the window then doesn't matter. See `wall_windows/`.
+
 **Stretch.** The columns between one wall and the next. "The widest stretch" means the widest one when the walls are placed as well as possible.
 
-**Home.** A wall that starts at row 6, with every cell above it fixed too. `homes/` has a list of 141.
+**Home.** A k-wall with every cell above it fixed too, so what is to its left and to its right can be settled separately. There are 4^(*k* + 2) of them for each *k*. The word was first used for a list of 141 chosen 5-walls, in `homes/`. It now means any of them: `trips/` uses all 4,096 homes with *k* = 4.
+
+**Live home.** One from which some filling goes on for the rest of the seed, seen to a certain depth.
+
+**Dead end.** A pair of rows between two walls that can't go on for ever.
 
 **Trip.** A finite filling between two homes.
 

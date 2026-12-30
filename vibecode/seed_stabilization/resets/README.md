@@ -48,7 +48,7 @@ These percentages are estimates from those 30 seeds.
 
 ## An idea to follow up: windows that always allow a wall
 
-*From a discussion on December 29, 2026. Nothing in this section has been run. The arguments are short but haven't been checked by a program.*
+*From a discussion on December 29, 2026. The direct test below has since been run: see [`wall_windows/`](../wall_windows/README.md). The arguments about resets are short but haven't been checked by a program.*
 
 **The goal (Paul Callahan's):** a window that can always be split by a wall some fixed number of rows down, whatever is to its left or right.
 
@@ -60,16 +60,17 @@ These percentages are estimates from those 30 seeds.
 
 **What has been tried already**
 
+- [`wall_census/context/`](../../wall_census/context/README.md) looked for walls in windows of 10 to 14 columns, one window at a time. For the windows of 12 columns that can be finished in 4 rows, a list of 68 slices is enough: every window has a filling with one of them. The sides were left open, so the wall may not fit with what is beside the window, or with the wall chosen in the next one.
 - [`homes/`](../homes/README.md) uses a fixed list of walls. Which one works depends on the seed around it, and the list had to grow with the width.
 - An automaton for "walls are never more than so many columns apart" kept growing and wasn't finished.
 - A proof for all windows at once, by asking which fillings can't be switched to one with a wall and back, was finished only for 3 rows. With 4 rows there were too many cases.
-- [`traps/`](../traps/README.md) asks the same kind of question about seeds that repeat, up to 15 columns.
+- [`traps/`](../traps/README.md) asks the same kind of question about seeds that repeat, up to 16 columns.
 
-What doesn't seem to have been tried is testing windows one at a time, to see how long a random one has to be before a wall is guaranteed.
+What was missing is the same test on windows with both edges held fixed, which is what makes the wall independent of the surroundings. [`wall_windows/`](../wall_windows/README.md) does that.
 
 **Two gaps**
 
-- The resets measured above are for finishing in 6 rows. This needs the version where anything may follow row 6.
+- The resets measured above are for finishing in 6 rows. This needs the version where anything may follow row 6, which `wall_windows/` also measures.
 - A wall separates the two sides, but it doesn't show that either side can be finished. If walls are never far apart, there are only finitely many pieces to check.
 
 **A related fact.** Take a shortest piece that can't be finished in 6 rows, so that removing a column from either end makes it possible. There is no reset strictly inside it. If there were, one of the two parts would already be impossible, and it would be shorter.

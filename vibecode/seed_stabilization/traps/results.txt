@@ -61,3 +61,19 @@ done 15 columns, part 14 of 16: 2239005 seeds, 1459205 with no filling, 0 with a
 trap 231021022112110
 done 15 columns, part 15 of 16: 2239005 seeds, 1459467 with no filling, 1 with a trap, 779537 without
 done 15 columns, part 16 of 16: 2239005 seeds, 1459115 with no filling, 0 with a trap, 779890 without
+done 16 columns, part 1 of 16: 8393580 seeds, 5670551 with no filling, 0 with a trap, 2723029 without
+done 16 columns, part 2 of 16: 8393580 seeds, 5670643 with no filling, 0 with a trap, 2722937 without
+done 16 columns, part 3 of 16: 8393580 seeds, 5669641 with no filling, 0 with a trap, 2723939 without
+done 16 columns, part 4 of 16: 8393580 seeds, 5669323 with no filling, 0 with a trap, 2724257 without
+done 16 columns, part 5 of 16: 8393580 seeds, 5669481 with no filling, 0 with a trap, 2724099 without
+done 16 columns, part 6 of 16: 8393580 seeds, 5669427 with no filling, 0 with a trap, 2724153 without
+done 16 columns, part 7 of 16: 8393580 seeds, 5669399 with no filling, 0 with a trap, 2724181 without
+done 16 columns, part 8 of 16: 8393580 seeds, 5668381 with no filling, 0 with a trap, 2725199 without
+done 16 columns, part 9 of 16: 8393580 seeds, 5669348 with no filling, 0 with a trap, 2724232 without
+done 16 columns, part 10 of 16: 8393580 seeds, 5669713 with no filling, 0 with a trap, 2723867 without
+done 16 columns, part 11 of 16: 8393580 seeds, 5670659 with no filling, 0 with a trap, 2722921 without
+done 16 columns, part 12 of 16: 8393580 seeds, 5671461 with no filling, 0 with a trap, 2722119 without
+done 16 columns, part 13 of 16: 8393580 seeds, 5669119 with no filling, 0 with a trap, 2724461 without
+done 16 columns, part 14 of 16: 8393580 seeds, 5669535 with no filling, 0 with a trap, 2724045 without
+done 16 columns, part 15 of 16: 8393580 seeds, 5669828 with no filling, 0 with a trap, 2723752 without
+done 16 columns, part 16 of 16: 8393580 seeds, 5669608 with no filling, 0 with a trap, 2723972 without
