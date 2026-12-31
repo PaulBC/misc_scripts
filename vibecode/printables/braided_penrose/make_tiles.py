@@ -114,8 +114,8 @@ def seam_spans(kind, side):
     The snap sits up by the wide corner, and its length is well away from those on the outer sides, so that they do not
     fit each other anywhere. The key is by the tip. It does not hold, but it keeps the tips level."""
     name = kind.split()[0]
-    end = frame(name, *SIDES[name][2][1:], side)[3] - (4.0 if name == "kite" else 1.7)
-    return (4.0, 5.8), (max(7.0, end - (10.0 if name == "kite" else 6.3)), end)
+    end = frame(name, *SIDES[name][2][1:], side)[3] - (3.0 if name == "kite" else 1.7)
+    return (4.0, 5.8), (max(7.0, end - (14.3 if name == "kite" else 6.3)), end)
 
 
 def key(start, end, trim, size=0.75):
