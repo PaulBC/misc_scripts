@@ -27,7 +27,7 @@ For seeds of any length:
 
 The other numbers in the table are the worst examples found, so the true ones could be higher. "Goes on for ever" was seen down to row 14.
 
-**Not proved: the same for every depth at once.** A filling with a small fringe is only known to be stable as far down as was looked. It might get stuck below that, while one with a larger fringe doesn't.
+**Not proved: the same for every depth at once.** A filling with a small fringe is only known to be stable as far down as was looked. It might get stuck below that, while one with a larger fringe doesn't. The gap is real: a [406-column seed](../hard_seeds/seam_406_impossible.txt) can be continued for exactly 65 rows and no more.
 
 ## Worst cases
 

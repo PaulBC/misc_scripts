@@ -2,6 +2,8 @@
 
 Experiments on one question about Conway's Game of Life. Take two consecutive rows of a still life. Can they always be stabilized from below, and how many rows does it take?
 
+**[`NOTES.md`](NOTES.md) says where things stand:** what is known, what was already tried, what is easy to get wrong, and an index of the forum thread.
+
 | Folder | What it has |
 |---|---|
 | [`six_rows/`](six_rows/README.md) | **A simple set of seeds that always stabilize in 6 rows, at any length.** Avoiding 336 small windows is enough. Checked for all lengths. |

@@ -44,6 +44,14 @@ Each side can finish in 4 rows, but not both at once. `either_or.rle` shows both
 
 **A few windows don't describe the hard seeds.** Banning two S blocks side by side, in every alignment, costs 3% of 20-column seeds and catches 322 of the 410 shortest pieces that need more than 6 rows. The other 88 are still there, and after banning those too, new ones kept turning up at every width from 21 to 25.
 
+## A seed that fails after 65 rows
+
+**The 406-column seed in `seam_406_impossible.txt` can be continued for 65 rows, but row 66 is impossible, whatever surrounds it.** Paul Callahan posted it on December 19, 2026. Two skew crystals lean towards each other, with a narrow seam between them. Each crystal loses about 3 columns per row at its outer end, so the forced part is a V. The seam isn't periodic, and it runs out of choices just at the tip.
+
+With one column less at either end, row 66 can be filled. `seam_404_columns.rle` is the seed with one column less at both ends, as a finite still life. Its rows below don't settle into a short repeating pattern first.
+
+A SAT solver was used to check that 65 rows are possible for the 406 columns and 66 aren't, and that 66 are possible for 404 and for both kinds of 405.
+
 ## Crystals of any length
 
 S blocks with equal runs of Y between them and at both ends:
@@ -82,6 +90,7 @@ The sampling uses the 4-row automaton to pass about 99% of the seeds at once. An
 | `shortest_pieces_6.txt` | The 410 shortest pieces of 16 to 20 columns that need more than 6 rows. |
 | `exceptions.txt` | The 36 seeds that need 7 or 8 rows but force much less. |
 | `other_pieces_20.rle` | 70 of the 410 as finite still lifes: 64 with no long crystal run by an earlier count that missed upside-down crystals, and 6 that need 8 rows. |
+| `seam_406_impossible.txt`, `seam_404_columns.rle` | The deep seam above. The text file has one digit per column: 1 if only A is live, 2 if only B is, 3 if both are. |
 | `counterexample_24.rle`, `either_or.rle`, `no_crystal_8_rows.rle` | The counterexamples above. |
 
 In the RLE files, yellow cells are forced.
