@@ -13,6 +13,8 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 | [`forcing/`](forcing/README.md) | **What can keep forcing rows for ever.** Only the S-Y crystals, when whole rows are directly forced. Proved for every repeat length. Also what can happen when nothing repeats. |
 | [`hunt/`](hunt/README.md) | **A long-running search for hard seeds without crystals.** Anyone can run it, and results can be added together. |
 | [`traps/`](traps/README.md) | **Can anything but a crystal keep walls out for ever?** Nothing else has turned up among all repeating patterns of up to 16 columns. |
+| [`edges/`](edges/README.md) | **A missing lemma: a filling shouldn't have to spread far sideways.** Proved for the first 9 rows, for seeds of any length: 4 columns past the end of the seed are always enough, and 3 are not. Every depth at once is still open. See [`FRINGE.md`](edges/FRINGE.md). |
+| [`home_rule/`](home_rule/README.md) | **A proof that works by always being able to choose a next home.** Any seed that avoids 2,777 banned windows can be finished in 8 rows. That covers 28% of random 40-column seeds, far fewer than the automata in `finish_dfa/` and `approx_dfa/`. It is here for the method. |
 | [`trips/`](trips/README.md) | **How far it is from one home to the next, using all 4,096 homes.** In random seeds, every one tried reached another close by, in 9 rows or fewer. Only long crystals get stuck. |
 | [`wall_windows/`](wall_windows/README.md) | **Windows that can always be split by a wall, whatever is beside them.** Random ones need about 17 columns. The ones that hold out much longer seem to need a long piece of crystal or stripe. |
 | [`resets/`](resets/README.md) | **When a seed can be split in two.** Random seeds forget what was to the left within about 22 columns. |
@@ -56,8 +58,11 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 2. **Prove something about crystals alone.** In the cases tried, each S block sends the forcing down one row and Y blocks carry it sideways without loss. A proof that every S-Y crystal can be finished in about as many rows as it has S blocks would settle the case that seems to matter most.
 3. **Test a shrinking lemma.** Can every seed that can be continued be continued so that its live part gets a column narrower within some fixed number of rows? That would bound the depth by a multiple of the width.
 4. **See whether hidden forcing adds up.** One either/or choice hid about 3 rows of depth in the seeds tried. Several in a row might hide more.
-5. **Homes, without a fixed list.** `trips/` asks how far it is from any home to the next. A proof would need a rule for choosing the next home by looking at a limited stretch of the seed. How long that stretch has to be hasn't been measured.
-6. **Resets** haven't paid off yet. They may be useful in a proof, because they say how far apart two parts of a seed can affect each other.
+5. **Homes, without a fixed list.** `trips/` asks how far it is from any home to the next. [`home_rule/`](home_rule/README.md) has a rule for choosing the next home that sees only 10 columns of the seed. It is proved, but only for seeds without a banned window. The next step is to ban fewer windows, by seeing further or allowing more rows.
+6. **Prove the edge lemma.** Show that 4 columns past the end of a seed are always enough, however deep it goes. This is proved for the first 9 rows. See [`edges/`](edges/README.md).
+7. **Resets** haven't paid off yet. They may be useful in a proof, because they say how far apart two parts of a seed can affect each other.
+
+Ideas that haven't been followed up are in [`IDEAS.md`](IDEAS.md).
 
 ## Earlier work
 
