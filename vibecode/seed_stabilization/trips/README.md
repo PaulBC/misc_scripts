@@ -1,6 +1,6 @@
 # How far is it from one home to the next?
 
-**In random seeds, every live home tried could reach another live one nearby.** Nearly all needed 8 rows or fewer, and the rest needed 9. The only homes found with no way out are in long crystals.
+**In random seeds, every live home tried could reach another live one nearby.** Nearly all needed 8 rows or fewer. In about 1.73 billion, one needed 11, and none needed more. The only homes found with no way out are in long crystals.
 
 The idea is Paul Callahan's: don't look for a short list of homes. Take them all, and ask how far you can always get from one to the next. It extends the homes in [`homes/`](../homes/README.md), which came from a fixed list of 141. Terms are defined in the [Glossary](../GLOSSARY.md).
 
@@ -31,6 +31,16 @@ A **trip** goes from one home to a later one. It is a finite filling of the colu
 At 84% of the places, even the worst home moved 6 columns or fewer.
 
 **All 151 that failed only needed one more row.** With 9 rows, every one of them has a trip that moves 21 columns or fewer. With up to 15 rows, the longest moved 14.
+
+**A longer run:** Paul Callahan ran `run.sh` overnight on December 31, 2026, for about 1.73 billion live homes.
+
+| | Homes |
+|---|---|
+| Needed more than 8 rows | 53,661, about 1 in 32,000 |
+| Needed more than 10 rows | 1 |
+| Stuck, or a dead end | 0 |
+
+The one exception needed 11 rows, and moved 7 columns. The depth comes from the home and not from the seed, which can be finished in 3 rows. The longest piece of crystal in it is 6 columns. The home has cells 12 and 10, in the format of `escape.py`, and the seed is `201011230231130122131020313012023220102032001`.
 
 **The hardest crystal-free seeds:** the 23 in `hard.txt`, which need 8 to 10 rows. Of 86,133 live homes, 98 failed with 8 rows. All 98 have a trip of 10 rows or fewer. With up to 15 rows, the longest moved 16.
 
@@ -81,7 +91,7 @@ You need `g++` with OpenMP, and Python with `python-sat`. First run [`../finish_
 It tries random seeds until you stop it with Ctrl-C, and looks again at every home that fails with 8 rows. Each round takes a minute or so, and is added to a file in `results/`. Look for:
 
 - **`STUCK`:** no trip of 15 rows or fewer that moves 21 columns or fewer. With only short pieces of crystal, that would be **a counterexample to the idea in its present form**.
-- **`MORE THAN 10 ROWS`:** harder than anything found so far.
+- **`MORE THAN 10 ROWS`:** rare. One is known, with 11 rows. The lines for all rounds so far are repeated after every round.
 
 For particular seeds, and for the dead ends:
 
