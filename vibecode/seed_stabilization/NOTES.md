@@ -54,26 +54,28 @@ The belief behind most of this work: **only crystals need more than about 10 row
 
 ## The thread, post by post
 
-[Still life finitization conjecture](https://conwaylife.com/forums/viewtopic.php?t=7589), by Paul Callahan unless it says otherwise. Read on December 30, 2026.
+[Still life finitization conjecture](https://conwaylife.com/forums/viewtopic.php?t=7589), by Paul Callahan unless it says otherwise. All 28 posts, read on December 30, 2026. The last one then was the one of December 27, with no replies yet. Several posts were added to after their date.
 
 | Date | What it says |
 |---|---|
 | [Dec 3](https://conwaylife.com/forums/viewtopic.php?p=242399#p242399) | The conjecture, with Ilkka Törmä's idea of a proof by automata. Seeds that force a contradiction, and why they have to be avoided. |
-| Dec 5 | A tool that stabilizes a boundary or proves that it is impossible. |
-| Dec 6 | A 653-state automaton for "no immediate contradiction". Windows that need 5 and 6 rows. A parity effect that reaches arbitrarily far sideways. |
-| Dec 7 | Törmä: if "can go on N rows" and "N + 1 rows" ever allow the same strips, that settles going on for ever. Callahan: a census of random windows. The shapes behind windows that need 6 rows, mainly the **T**, and periods that decay or repeat. |
+| [Dec 5](https://conwaylife.com/forums/viewtopic.php?p=242670#p242670) | A tool that stabilizes a boundary or proves that it is impossible. |
+| [Dec 6](https://conwaylife.com/forums/viewtopic.php?p=242862#p242862) | A 653-state automaton for "no immediate contradiction". Windows that need 5 and 6 rows. A parity effect that reaches arbitrarily far sideways. |
+| [Dec 7](https://conwaylife.com/forums/viewtopic.php?p=242933#p242933) | Törmä: if "can go on N rows" and "N + 1 rows" ever allow the same strips, that settles going on for ever. Callahan: a census of random windows. The shapes behind windows that need 6 rows, mainly the **T**, and periods that decay or repeat. |
 | [Dec 9](https://conwaylife.com/forums/viewtopic.php?p=243129#p243129) | The S-Y crystals. Each S pays for one forced row, and Y's add nothing. A finite piece wears away from one end only. Later that day: crystals whose two outer edges hold to the bottom. |
-| Dec 11 | Y's only force downwards. A pattern with 4 live cells in every 3 x 3 window that repeats in neither direction. |
-| Dec 12 | A full description of the patterns with 4 live cells in every 3 x 3 window: 7 types. |
-| Dec 14 | Conjecture: *k* rows, then a tail of period *p*. No counterexample then for *k* = 3, *p* = 6. |
-| Dec 16 | Conjectures 1 and 2. A long plan for building row by row: safe classes, potentials, defects, walls. |
-| Dec 17 | Pieces between walls. Up to 16 columns, at most 8 rows below the seed. |
-| Dec 18 | Cylinders. Everything breaks up in a few rows except the crystal family. |
-| Dec 19 | How little the edges matter to the number of possible pieces. Then **the 406-column seed that lasts 65 rows**, with the last step checked by hand. Of the 30-column windows that last 5 rows, only 12 (24 with mirror images) fail to last 6, and all are related to the crystal. |
-| Dec 21 | A 48-column seed that needs 9 rows, with a skew tetromino turned on its side. |
-| Dec 22 | The impossible seam, shortened until it can be finished: 140 and [404 columns](hard_seeds/seam_404_columns.rle). These need many rows and no tail of period 6. |
-| Dec 23 | A 35-column seed without an obvious crystal that needs 9 rows. |
-| Dec 25 | Not the Coolout Conjecture, which Schroeppel disproved in 2001. Seeds that need 7 rows: all of the shortest ones up to 20 columns, one that forces almost nothing, and one where either side can be shallow but not both. |
+| [Dec 11](https://conwaylife.com/forums/viewtopic.php?p=243378#p243378) | Y's only force downwards. A pattern with 4 live cells in every 3 x 3 window that repeats in neither direction. |
+| [Dec 12](https://conwaylife.com/forums/viewtopic.php?p=243471#p243471) | A full description of the patterns with 4 live cells in every 3 x 3 window: 7 types. |
+| [Dec 14](https://conwaylife.com/forums/viewtopic.php?p=243699#p243699) | Conjecture: *k* rows, then a tail of period *p*. No counterexample then for *k* = 3, *p* = 6. |
+| [Dec 16](https://conwaylife.com/forums/viewtopic.php?p=243854#p243854) | Conjectures 1 and 2. A long plan for building row by row: safe classes, potentials, defects, walls. |
+| [Dec 17](https://conwaylife.com/forums/viewtopic.php?p=243934#p243934) | Pieces between walls. Up to 16 columns, at most 8 rows below the seed. |
+| [Dec 18](https://conwaylife.com/forums/viewtopic.php?p=244091#p244091) | Cylinders. Everything breaks up in a few rows except the crystal family. |
+| [Dec 19](https://conwaylife.com/forums/viewtopic.php?p=244210#p244210) | How little the edges matter to the number of possible pieces. Then [**the 406-column seed that lasts 65 rows**](https://conwaylife.com/forums/viewtopic.php?p=244257#p244257), with the last step checked by hand. Of the 30-column windows that last 5 rows, only 12 (24 with mirror images) fail to last 6, and all are related to the crystal. |
+| [Dec 21](https://conwaylife.com/forums/viewtopic.php?p=244264#p244264) | A 48-column seed that needs 9 rows, with a skew tetromino turned on its side. |
+| [Dec 22](https://conwaylife.com/forums/viewtopic.php?p=244531#p244531) | The impossible seam, shortened until it can be finished: 140 and [404 columns](hard_seeds/seam_404_columns.rle). These need many rows and no tail of period 6. |
+| [Dec 23](https://conwaylife.com/forums/viewtopic.php?p=244531#p244531) | A 35-column seed without an obvious crystal that needs 9 rows. |
+| [Dec 25](https://conwaylife.com/forums/viewtopic.php?p=244709#p244709) | Not the Coolout Conjecture, which Schroeppel disproved in 2001. Seeds that need 7 rows: all of the shortest ones up to 20 columns, one that forces almost nothing, and one where either side can be shallow but not both. |
+| [Dec 26](https://conwaylife.com/forums/viewtopic.php?p=244709#p244709) | Added to the post of Dec 25: 179 seeds that need 7 rows and have no crystal, in the seed or in the rows it forces. |
+| [Dec 27](https://conwaylife.com/forums/viewtopic.php?p=245050#p245050) | "Where things stand": how hard seeds are found with automata, what is settled by computer, and why the rest is hard. Crystal-free seeds that need 8, 9 and 10 rows. A search for patterns that force a copy of themselves one or two rows down found only the skew crystal, among the small shifts that could be finished. Part of it was by sampling, and its code isn't in this repository. Added later: a link to `hunt/`, and Callahan's [talk from 2000](https://www.csun.edu/~kme52026/callahan.html), which already states the open problem. He asks for comments, particularly from Törmä. |
 
 Related: [rbgran's conjectures and Lean proof](https://conwaylife.com/forums/viewtopic.php?t=7622), and Callahan's [2019 posts](https://conwaylife.com/forums/viewtopic.php?p=86665#p86665) on the skew crystal.
 
