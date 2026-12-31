@@ -1,0 +1,80 @@
+# Where things stand
+
+**Read this first**, whether you are a person or an AI assistant picking this up. It says what is known, what was already tried, and what is easy to get wrong. The [README](README.md) describes the folders, the [Glossary](GLOSSARY.md) the terms, and [PRIOR_WORK](PRIOR_WORK.md) who did what. Last updated December 30, 2026.
+
+## The question
+
+Take two neighbouring rows of a still life, live only in a stretch *m* columns wide. **Can they always be finished below in a number of rows proportional to *m*?** That is Paul Callahan's Conjecture 2, from the [thread](https://conwaylife.com/forums/viewtopic.php?t=7589). The larger question is whether any finite patch of a still life also occurs in a finite one.
+
+The belief behind most of this work: **only crystals need more than about 10 rows.**
+
+## Easy to get wrong
+
+1. **Being fine for K rows doesn't mean being fine for ever.** A [406-column seed](hard_seeds/seam_406_impossible.txt) can be continued for exactly 65 rows, and row 66 is impossible, whatever is beside it. Callahan posted it on December 19. Two crystals lean towards each other, and the narrow seam between them runs out of choices. With one column less at either end, row 66 can be filled. Every result here that "looks K rows deep" has this gap.
+2. **A seed that isn't contradicted within 6 rows may still be impossible.** That is how "random seeds" are drawn in most folders. At 40 columns or so, deeper contradictions are very rare.
+3. **Random seeds are easy.** They say little about the worst case. Searches that aim for bad cases have found far worse ones every time.
+4. **"No crystal in the seed" isn't enough.** A crystal can first show up in the rows below. Check every pair of rows.
+5. **A wall doesn't guarantee that its two sides can be finished.** Putting it in changes the rows, and a side can become a dead end.
+6. **Coverage of random seeds is a solved problem.** The automata in `finish_dfa/` and `approx_dfa/` settle 99.99% of them at 40 columns. A new method is only interesting if it does something for the hard ones, or proves something.
+7. **Look before calling something new or untried.** Search this file, the thread, [`wall_census/`](../wall_census/README.md) and PRIOR_WORK. The same ideas have come back several times.
+
+## What is known
+
+| | Status | Where |
+|---|---|---|
+| S-Y crystals force every row for ever | Proved, by rbgran in Lean | `forcing/` |
+| Nothing else that repeats sideways directly forces 5 rows | Proved by computer | `forcing/` |
+| Every seed of up to 25 columns can be finished, in at most 9 rows, unless it is contradicted within 6 | Proved by computer | `width_limits/` |
+| Every piece of up to 19 columns between walls that can go on for ever can be finished in 9 more rows | Proved by computer | `width_limits/`, `wall_census/` |
+| Up to 16 columns, only the crystal family can't be finished on a cylinder, apart from a comb at 3 columns | Proved by computer | `wall_census/` |
+| 4 columns past the end of a seed are enough, for the first 10 rows | Proved by computer, any length | [`edges/`](edges/FRINGE.md) |
+| 4 columns are enough at every depth | Open | `edges/` |
+| A crystal piece with *s* S blocks is finished by row *s* + 3 | Seen in 1,260 samples | `forcing/` |
+| Seeds without a long crystal that need 8, 9 and 10 rows | Examples | `hard_seeds/` |
+| There is a limit on depth for seeds without a crystal | Open | |
+
+## What was tried, and why it stopped
+
+| Idea | What happened |
+|---|---|
+| Follow every set of fillings (subset construction) | Exact up to 4 rows, 21 million states. Explodes after that. |
+| 3 rows, then a tail that repeats every 6 | Callahan's conjecture of December 14. The strong form is **false**: he posted counterexamples on December 22, crystals with a seam. |
+| Next row with the fewest live cells | Makes gaps, and usually works. No proof. |
+| Walls close together | Can't be done inside a crystal. For everything else it looks true, but every attempt at a proof grew too big. |
+| A fixed list of homes | The list kept growing. Replaced by using all of them, in `trips/`. |
+| Listing the bad windows | New ones turn up at every width. |
+| Always having a next home to go to | Proved for some seeds, in `home_rule/`. Covers far fewer than the automata. |
+
+## Ideas still open
+
+- **Cut along a contour** instead of a row. The skew crystal can be cut for free along a slanted line. See [IDEAS](IDEAS.md).
+- **The edge lemma at every depth.**
+- **Seams.** What can live in the strip between two crystals, and for how long? The seam in the 406-column seed isn't periodic. Callahan's point: a seam that could be repeated for ever, but not ended, would be a **counterexample to finitization**. None has been found.
+- **Hunting** for deep seeds without crystals, in `hunt/`, and for stuck homes, in `trips/`.
+
+## The thread, post by post
+
+[Still life finitization conjecture](https://conwaylife.com/forums/viewtopic.php?t=7589), by Paul Callahan unless it says otherwise. Read on December 30, 2026.
+
+| Date | What it says |
+|---|---|
+| [Dec 3](https://conwaylife.com/forums/viewtopic.php?p=242399#p242399) | The conjecture, with Ilkka Törmä's idea of a proof by automata. Seeds that force a contradiction, and why they have to be avoided. |
+| Dec 5 | A tool that stabilizes a boundary or proves that it is impossible. |
+| Dec 6 | A 653-state automaton for "no immediate contradiction". Windows that need 5 and 6 rows. A parity effect that reaches arbitrarily far sideways. |
+| Dec 7 | Törmä: if "can go on N rows" and "N + 1 rows" ever allow the same strips, that settles going on for ever. Callahan: a census of random windows. The shapes behind windows that need 6 rows, mainly the **T**, and periods that decay or repeat. |
+| [Dec 9](https://conwaylife.com/forums/viewtopic.php?p=243129#p243129) | The S-Y crystals. Each S pays for one forced row, and Y's add nothing. A finite piece wears away from one end only. Later that day: crystals whose two outer edges hold to the bottom. |
+| Dec 11 | Y's only force downwards. A pattern with 4 live cells in every 3 x 3 window that repeats in neither direction. |
+| Dec 12 | A full description of the patterns with 4 live cells in every 3 x 3 window: 7 types. |
+| Dec 14 | Conjecture: *k* rows, then a tail of period *p*. No counterexample then for *k* = 3, *p* = 6. |
+| Dec 16 | Conjectures 1 and 2. A long plan for building row by row: safe classes, potentials, defects, walls. |
+| Dec 17 | Pieces between walls. Up to 16 columns, at most 8 rows below the seed. |
+| Dec 18 | Cylinders. Everything breaks up in a few rows except the crystal family. |
+| Dec 19 | How little the edges matter to the number of possible pieces. Then **the 406-column seed that lasts 65 rows**, with the last step checked by hand. Of the 30-column windows that last 5 rows, only 12 (24 with mirror images) fail to last 6, and all are related to the crystal. |
+| Dec 21 | A 48-column seed that needs 9 rows, with a skew tetromino turned on its side. |
+| Dec 22 | The impossible seam, shortened until it can be finished: 140 and [404 columns](hard_seeds/seam_404_columns.rle). These need many rows and no tail of period 6. |
+| Dec 23 | A 35-column seed without an obvious crystal that needs 9 rows. |
+| Dec 25 | Not the Coolout Conjecture, which Schroeppel disproved in 2001. Seeds that need 7 rows: all of the shortest ones up to 20 columns, one that forces almost nothing, and one where either side can be shallow but not both. |
+
+Related: [rbgran's conjectures and Lean proof](https://conwaylife.com/forums/viewtopic.php?t=7622), and Callahan's [2019 posts](https://conwaylife.com/forums/viewtopic.php?p=86665#p86665) on the skew crystal.
+
+*Written by Claude, from the thread and this repository. Corrections welcome.*
