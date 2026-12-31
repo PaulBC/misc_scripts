@@ -12,9 +12,9 @@ the golden ratio times that. The parts do not all scale the same way:
           more than the kite's, so it cannot be had by scaling a finished tile.
   snaps   keep their profile, so they catch and flex the same at every size. Only their length changes, on small
           tiles, to stay clear of the corners.
-  seam    has two snaps with the same profile, where an outer side has one, so that neither fits the other. With --slide
-          it has a sliding rail instead, with a click-stop: the rail has a break in the middle that drops onto a low
-          bump in the channel.
+  seam    has one snap with the same profile, but a different length and off to one end, and a small key at the other,
+          so that it does not fit an outer side. With --slide it has a sliding rail instead, with a click-stop: the
+          rail has a break in the middle that drops onto a low bump in the channel.
 
 The snaps and the sliding seam are from Paul Callahan's checkered Penrose triangles
 (https://www.printables.com/model/1136508-checkered-penrose-tile-triangles), in middle/. The braids are from his
@@ -109,15 +109,23 @@ def snap_span(kind, side):
 
 
 def seam_spans(kind, side):
-    """Where the two snaps on a middle seam start and end.
+    """Where the key and the snap on a middle seam start and end.
 
-    Outer sides have one snap and seams have two, with solid wall between them where the one would need its slot. So a
-    seam only fits a seam."""
-    start, end = 4.0, frame(kind.split()[0], *SIDES[kind.split()[0]][2][1:], side)[3] - (4.0 if "kite" in kind else 1.7)
-    half = (end - start)/2
-    length = min(5.0, half - 0.8)
-    rest = half - 0.8 - length
-    return (start + rest/2, start + rest/2 + length), (end - rest/2 - length, end - rest/2)
+    The snap sits up by the wide corner, and its length is well away from those on the outer sides, so that they do not
+    fit each other anywhere. The key is by the tip. It does not hold, but it keeps the tips level."""
+    name = kind.split()[0]
+    end = frame(name, *SIDES[name][2][1:], side)[3] - (4.0 if name == "kite" else 1.7)
+    return (4.0, 5.8), (max(7.0, end - (10.0 if name == "kite" else 6.3)), end)
+
+
+def key(start, end, trim, size=0.75):
+    """Key along x with an S-shaped section: a ridge on the lower half of the side and the same shape cut into the upper
+    half. Turned over it fits itself, and its slopes are at 45 degrees. Returns the ridge and the groove."""
+    def bar(x0, x1, points):
+        return Manifold.hull_points(np.array([(x, y, z) for x in (x0, x1) for y, z in points]))
+    low, high = MIDDLE/4, 3*MIDDLE/4
+    return (bar(start, end, [(trim + 0.02, low - size), (trim - size, low), (trim + 0.02, low + size)]),
+            bar(start - 0.2, end + 0.2, [(trim - 0.02, high - size), (trim + size, high), (trim - 0.02, high + size)]))
 
 
 def smallest_side():
@@ -139,7 +147,7 @@ def middle(name, side=UNIT, kerf=0.15, seam=None):
         if "seam" not in kind:
             sources = [(target, SNAPS[kind], snap_span(kind, side))]
         elif seam is None:
-            sources = [(SIDES[name][0], SNAPS["short"], span) for span in seam_spans(kind, side)]
+            sources = [(SIDES[name][0], SNAPS["short"], seam_spans(kind, side)[1])]
         else:
             length, new_length = [frame(name, *target[1:], s)[3] for s in (UNIT, side)]
             u, v = STOPS[kind]
@@ -180,6 +188,13 @@ def middle(name, side=UNIT, kerf=0.15, seam=None):
                 body -= place(slot).translate((*(-0.02*into2), 0))  # so that no skin is left on the side
             if not tab.is_empty():
                 tabs.append(place(tab))
+    if seam is None:
+        kind, start, end = SIDES[name][2]
+        a, along, into, _ = frame(name, start, end, side)
+        turn = np.array([[along[0], into[0], 0, a[0]], [along[1], into[1], 0, a[1]], [0, 0, 1, 0]])
+        ridge, groove = [part.transform(turn) for part in key(*seam_spans(kind, side)[0], kerf/2)]
+        body -= groove
+        tabs.append(ridge)
     for tab in tabs:
         body += tab
     body.num_tri()  # work it out now; left for later, the whole tile at once takes too much memory
@@ -236,7 +251,7 @@ def main():
         if not low <= value <= high:
             ap.error("%s has to be %g to %g" % (option, low, high))
     if not a.slide and a.side_mm < 13.5:
-        ap.error("--side-mm has to be 13.5 or more, or 12 with --slide; the dart's seam has no room for two snaps")
+        ap.error("--side-mm has to be 13.5 or more, or 12 with --slide, so that the snaps fit on the dart")
     a.out.mkdir(parents=True, exist_ok=True)
     seam = a.slide_kerf_mm if a.slide else None
     for name in SIDES:

@@ -1,8 +1,8 @@
 # Braided flippable Penrose tiles
 
 Half-kites and half-darts with braids sunk into both faces, for printing in two colors. Neighbors always have opposite
-faces up, so every tile can be used either way. All sides snap together. The middle edge of a full kite or dart has two
-snaps where the outer sides have one, so the pieces only go together the right way.
+faces up, so every tile can be used either way. All sides snap together. The middle edge of a full kite or dart has its
+snap off to one end and a small key at the other, so the pieces only go together the right way.
 
     python make_tiles.py                               kite and dart halves, 15 mm short side
     python make_tiles.py --side-mm 20 --depth-mm 0.8   bigger, with deeper braids
