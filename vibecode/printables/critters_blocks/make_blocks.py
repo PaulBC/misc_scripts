@@ -10,7 +10,8 @@ half step sideways that the Margolus neighborhood needs. File names give the cel
 
 Single blocks tip over easily, so there are three ways to join them, which can be used together:
 
-  rods    through a whole row, from the side. They are three-sided, so that they can cross inside a block
+  rods    through a whole row, from the side. Each hole has room for two, one above the other, so they can cross
+          inside a block, and a waist between them keeps each in its own half
   pegs    short, between two neighbors, to make clusters before they are lowered into place
   keys    dropped into the pocket where four blocks meet, and locked in by the next block (only with --keys)
 
@@ -20,10 +21,10 @@ import argparse
 from pathlib import Path
 
 import numpy as np
-from manifold3d import Manifold, OpType
+from manifold3d import CrossSection, Manifold, OpType
 
 HERE = Path(__file__).resolve().parent
-LOOSE = 0.4  # room around a rod
+ROOM = 0.2  # space on each side of a rod
 KINDS = ("0000", "0001", "0011", "0101", "0111", "1111")  # up to rotation
 
 
@@ -59,33 +60,46 @@ def peg(live, half, extra=0.0):
     return Manifold.cube(size).translate((half - size[0]/2, -size[1]/2, low))
 
 
-def rod(length, width):
-    """Three-sided rod along x, lying on its wide side as it prints, with the ends narrowed so that it starts easily.
-
-    It is a square rod cut in two from corner to corner, so it fills half of a hole. One can go each way through a
-    block, wide side to wide side."""
-    end = min(width/3, 1.5)
-    square = Manifold.cube((length - 2*end, width, width), True)
-    square += Manifold.cube((length, width - end, width - end), True)
-    return square.hull().rotate((45, 0, 0)).trim_by_plane((0, 0, 1), 0)
+def diamonds(hole):
+    """Half width of the two overlapping diamonds that make a hole, and how far their middles are from its middle."""
+    reach = hole/np.sqrt(2)
+    return 0.85*reach, 0.34*reach
 
 
-def pin(size=20.0, width=3.0, loose=LOOSE, play=0.1):
-    """Solid peg that joins two blocks, lying on a side as it prints.
+def bar(outline, length):
+    """Bar along x from points (y, z) of its cross-section."""
+    points = CrossSection([outline]) if CrossSection([outline]).area() > 0 else CrossSection([outline[::-1]])
+    return Manifold.extrude(points, length).translate((0, 0, -length/2)).rotate((90, 0, 90))
 
-    It stops short of the middle of each block, so pegs can go into all four sides. It is held only by its fit: play is
-    the space left in the hole. The long edges are cut off so that the corners of the hole do not matter."""
-    half = size/2 - (width + loose)/np.sqrt(2) - 0.3
-    full = width + loose - play
-    point = full/3
 
-    def bar(x, w):
-        cut = 0.2*w
-        end = [(w/2, w/2 - cut), (w/2 - cut, w/2)]
-        end = [(sy*y, sz*z) for y, z in end for sy in (-1, 1) for sz in (-1, 1)]
-        return [(sx*x, y, z) for y, z in end for sx in (-1, 1)]
+def side_hole(length, hole):
+    """Hole for two rods along x, one above the other. The waist between them is narrower than a rod, so each stays in
+    its own half, and every wall is at 45 degrees."""
+    wide, up = diamonds(hole)
+    right = [(0, -up - wide), (wide, -up), (wide - up, 0), (wide, up), (0, up + wide)]
+    return bar(right + [(-y, z) for y, z in right[-2:0:-1]], length)
 
-    return Manifold.hull_points(np.array(bar(half - point, full) + bar(half, 0.6*full)))
+
+def rod(length, hole, room=ROOM, apart=0.6):
+    """Rod along x in the lower half of a hole. Turned over it fits the upper half, and one can go each way.
+
+    room is the space on each of its sloping sides, and apart the space between the flat sides of two rods."""
+    wide, up = diamonds(hole)
+    wide -= room*np.sqrt(2)
+    flat = up - apart/2  # height of the flat side over the widest part
+    end = min(0.6*wide, 1.5)
+
+    def ring(x, k):
+        half = [(0, -wide), (wide, 0), (wide - flat, flat)]
+        return [(x, sy*y*k, z*k - up) for y, z in half for sy in (-1, 1)]
+
+    return Manifold.hull_points(np.array([p for sx in (-1, 1) for p in
+                                          ring(sx*(length/2 - end), 1) + ring(sx*length/2, 0.55)]))
+
+
+def pin(size, hole, room=0.05):
+    """Short piece of rod that joins two blocks by its fit alone. It stops short of the middle of each block."""
+    return rod(size - 2*diamonds(hole)[0] - 0.6, hole, room)
 
 
 def corner_pins(size, radius, low, high):
@@ -107,10 +121,10 @@ def key(size=20.0, gap=0.15, fit=0.35):
     return (plug + corner_pins(size, 0.0575*size - fit/2, -0.1*size, top)).rotate((180, 0, 45))
 
 
-def block(cells, size=20.0, gap=0.1, clear=0.15, pin_width=3.0, loose=LOOSE, keyed=False):
+def block(cells, size=20.0, gap=0.1, clear=0.15, hole=4.4, keyed=False):
     """One block, centered on the origin, with its top faces toward +x, +y, -x and -y.
 
-    pin_width 0 leaves out the holes in the sides, and keyed adds the ones in the corners."""
+    hole 0 leaves out the holes in the sides, and keyed adds the ones in the corners."""
     half = size/np.sqrt(8)
     body = dodecahedron(half, 0.56*half, gap)
     above = Manifold.cube((9*half,)*3, True).translate((0, 0, 4.5*half))
@@ -118,9 +132,9 @@ def block(cells, size=20.0, gap=0.1, clear=0.15, pin_width=3.0, loose=LOOSE, key
         body += (peg(new, half) ^ above).rotate((0, 0, 90*i))
     for i, old in enumerate(cells):  # the block below is two halves down and two across, and this is its peg
         body -= peg(old, half, clear).rotate((0, 0, 180)).translate((2*half, 0, -2*half)).rotate((0, 0, 90*i))
-    if pin_width:  # two crossing holes through the blank sides, turned on edge so that the roofs are at 45 degrees
-        hole = Manifold.cube((3*size, pin_width + loose, pin_width + loose), True).rotate((45, 0, 0))
-        body -= hole.rotate((0, 0, 45)) + hole.rotate((0, 0, -45))
+    if hole:  # two crossing holes through the blank sides, the same both ways, so that the block can be turned
+        across = side_hole(3*size, hole)
+        body -= across.rotate((0, 0, 45)) + across.rotate((0, 0, -45))
     if keyed:
         holes = corner_pins(size, 0.0575*size, -3*half, 3*half).translate((2*half, 0, 0))
         for i in range(4):
@@ -153,30 +167,32 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--size-mm", type=float, default=20, help="width of a block, two cells (default 20)")
     ap.add_argument("--hole-mm", type=float,
-                    help="size of the square holes for rods and pegs, 0 for none (default 0.22 of the block)")
-    ap.add_argument("--peg-play-mm", type=float, default=0.1, help="space around a peg; less is tighter (default 0.1)")
+                    help="size of the holes for rods and pegs, 0 for none (default 0.22 of the block)")
+    ap.add_argument("--rod-room-mm", type=float, default=ROOM,
+                    help="space on each side of a rod; less is tighter (default %g)" % ROOM)
+    ap.add_argument("--peg-room-mm", type=float, default=0.05,
+                    help="space on each side of a peg; less is tighter (default 0.05)")
     ap.add_argument("--keys", action="store_true", help="add small holes in the corners, and make a key for them")
     ap.add_argument("--base", type=int, default=4, help="pits along each side of the base (default 4)")
     ap.add_argument("--out", type=Path, default=HERE/"stl")
     a = ap.parse_args()
     if a.hole_mm is None:
         a.hole_mm = round(0.22*a.size_mm, 1)
-    width = a.hole_mm - LOOSE if a.hole_mm else 0  # of a square bar that slides in the hole
     if not (10 <= a.size_mm <= 60 and 1 <= a.base <= 10):
         ap.error("--size-mm has to be 10 to 60 and --base 1 to 10")
-    if a.hole_mm and not 1.2 <= a.hole_mm <= 0.27*a.size_mm:
-        ap.error("--hole-mm has to be 0, or 1.2 to %.1f for this size" % (0.27*a.size_mm))
+    if a.hole_mm and not 2 <= a.hole_mm <= 0.27*a.size_mm:
+        ap.error("--hole-mm has to be 0, or 2 to %.1f for this size" % (0.27*a.size_mm))
     if a.keys and a.size_mm < 16:
         ap.error("--keys needs --size-mm 16 or more; the pins on the key are too thin below that")
-    if not -0.2 <= a.peg_play_mm <= 0.6:
-        ap.error("--peg-play-mm has to be -0.2 to 0.6")
+    if not (0 <= a.rod_room_mm <= 0.3 and -0.1 <= a.peg_room_mm <= 0.3):
+        ap.error("--rod-room-mm has to be 0 to 0.3 and --peg-room-mm -0.1 to 0.3")
     a.out.mkdir(parents=True, exist_ok=True)
     for k in KINDS:
-        solid = block([int(c) for c in k], a.size_mm, pin_width=width, keyed=a.keys)
+        solid = block([int(c) for c in k], a.size_mm, hole=a.hole_mm, keyed=a.keys)
         save_stl(a.out/("critters_block_%s.stl" % k), solid.rotate((0, 0, 45)))
-    if width:
-        save_stl(a.out/"critters_peg.stl", pin(a.size_mm, width, play=a.peg_play_mm))
-        save_stl(a.out/"critters_rod.stl", rod(a.base*a.size_mm - 1, width))
+    if a.hole_mm:
+        save_stl(a.out/"critters_peg.stl", pin(a.size_mm, a.hole_mm, a.peg_room_mm).rotate((180, 0, 0)))
+        save_stl(a.out/"critters_rod.stl", rod(a.base*a.size_mm - 1, a.hole_mm, a.rod_room_mm).rotate((180, 0, 0)))
     if a.keys:
         save_stl(a.out/"critters_key.stl", key(a.size_mm))
     save_stl(a.out/"critters_base.stl", base(a.base, a.size_mm))

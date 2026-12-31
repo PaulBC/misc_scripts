@@ -42,11 +42,11 @@ def run(steps=4, n=16, at=(5, 5), phase=0):
     return grids, layers
 
 
-def place(x, y, layer, cells, size, width, cache={}):
+def place(x, y, layer, cells, size, hole, cache={}):
     """Block whose lower left cell is (x, y), turned to match the cells."""
     if cells not in cache:
         turn = next(i for i in range(4) if "".join(map(str, cells[i:] + cells[:i])) in M.KINDS)
-        cache[cells] = M.block(cells[turn:] + cells[:turn], size, pin_width=width).rotate((0, 0, 45 + 90*turn))
+        cache[cells] = M.block(cells[turn:] + cells[:turn], size, hole=hole).rotate((0, 0, 45 + 90*turn))
     return cache[cells].translate(((x + 1)*size/2, (y + 1)*size/2, layer*size/np.sqrt(2)))
 
 
@@ -67,7 +67,6 @@ def main():
     a = ap.parse_args()
     size = a.size_mm
     hole = round(0.22*size, 1) if a.hole_mm is None else a.hole_mm
-    width = hole - M.LOOSE if hole else 0
     tall = size/np.sqrt(2)  # from one layer to the next
 
     after = [M.critters(c) for c in itertools.product((0, 1), repeat=4)]
@@ -76,7 +75,7 @@ def main():
     print("spaceship moves %s cells in %d steps" % (move, steps))
 
     _, layers = run(steps, 16, (5, 5), phase)
-    solids = [[(x, y, place(x, y, t, c, size, width)) for x, y, c in used if 2 <= x < 13 and 2 <= y < 13]
+    solids = [[(x, y, place(x, y, t, c, size, hole)) for x, y, c in used if 2 <= x < 13 and 2 <= y < 13]
               for t, used in enumerate(layers)]
     pairs, worst = 0, 0.0
     for t, layer in enumerate(solids):
@@ -88,8 +87,8 @@ def main():
     print("%d blocks, %d neighboring pairs, largest overlap %.4f mm3" % (sum(map(len, solids)), pairs, worst))
     assert worst < 1e-3
 
-    if width:  # a peg between every two neighbors
-        peg = M.pin(size, width).rotate((45, 0, 0))
+    if hole:  # a peg between every two neighbors
+        peg = M.pin(size, hole)
         hit, pegs = 0.0, 0
         for t, layer in enumerate(solids):
             here = {(x, y): s for x, y, s in layer}
@@ -106,19 +105,23 @@ def main():
         assert hit < 1e-3
 
         # in and around one block: rods both ways, or a rod one way and pegs the other, with a key either way
-        over = M.rod(3*size, width)
-        under = over.rotate((180, 0, 0))
+        under = M.rod(3*size, hole)
+        over = under.rotate((180, 0, 0))
         key = M.key(size).rotate((180, 0, 0)).translate((size/2, size/2, 0))
         pegs = [peg.rotate((0, 0, 90)).translate((0, side*size/2, 0)) for side in (-1, 1)]
         sets = [under, over.rotate((0, 0, 90)), key], [under, *pegs, key], [over, *pegs, key]
         hit = max((p ^ q).volume() for joiners in sets for p, q in itertools.combinations(joiners, 2))
         for kind in M.KINDS:
-            keyed = M.block([int(k) for k in kind], size, pin_width=width, keyed=True).rotate((0, 0, 45))
+            keyed = M.block([int(k) for k in kind], size, hole=hole, keyed=True).rotate((0, 0, 45))
             hit = max([hit] + [(j ^ keyed.rotate((0, 0, 90*turn))).volume()
                                for joiners in sets for j in joiners for turn in range(4)])
             for up in np.arange(0, size/2, 0.5):  # the key going in, and the next block over it
                 hit = max(hit, (key.translate((0, 0, up)) ^ keyed).volume())
             hit = max(hit, (key.translate((-size/2, -size/2, -tall)) ^ keyed).volume())
+        shell = M.block((0, 0, 0, 0), size, hole=hole).rotate((0, 0, 45))
+        rise = next(z for z in np.arange(0, size, 0.02) if (under.translate((0, 0, z)) ^ shell).volume() > 1e-3)
+        print("a lower rod can rise %.2f mm" % rise)
+        assert (under.translate((0, 0, rise)) ^ over.translate((0, 0, -rise)).rotate((0, 0, 90))).volume() < 1e-3
         print("rods both ways, pegs and key, largest overlap %.4f mm3" % hit)
         assert hit < 1e-3
 
@@ -131,8 +134,8 @@ def main():
     assert drop < 1e-3
 
     for bump, dent in itertools.product((0, 1), repeat=2):
-        low = place(0, 0, 0, (1 - bump,)*4, size, width)  # turns into four of the bump
-        overlap = (low ^ place(1, 1, 1, (dent,)*4, size, width)).volume()
+        low = place(0, 0, 0, (1 - bump,)*4, size, hole)  # turns into four of the bump
+        overlap = (low ^ place(1, 1, 1, (dent,)*4, size, hole)).volume()
         print("%s in the dent for a %s: %.2f mm3" % (*(("step", "dome")[k] for k in (bump, dent)), overlap))
         assert (overlap < 1e-3) == (bump == dent)
     print("OK")
