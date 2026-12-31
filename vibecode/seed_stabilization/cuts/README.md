@@ -29,6 +29,16 @@ Weak cells have been easy to support with a few new cells. Births are what makes
 
 Every patch was then finished as a still life. On the skew crystal the walk finds a slanted box, with edges that go 3 across for each row. The picture is [`examples/loops.png`](examples/loops.png).
 
+**Stripes** (`stripes.py`) are a useful extreme, suggested by Paul Callahan: rows of live cells with dead rows between them. A straight cut beside a stripe leaves every dead cell beyond it with exactly 3 neighbours. The walk finds a cut with no births anyway, by keeping only dashes of 1 or 2 cells from the next stripe:
+
+```
+..OO..O..O..OO..OO..
+....................
+OOOOOOOOOOOOOOOOOOOO
+```
+
+But every dash and every stripe end is weak: 18 weak cells for a patch of 9 x 10, and 26 for 9 x 20. So the most to hope for is **a birth-free loop within a fixed distance, with weak cells in proportion to its length**.
+
 **Limits.** The patches are small. The ordinary still lifes came from a SAT solver with random starting guesses, 64 x 64 with dead edges, and may not be typical. The search stops when it is within 1 of the cheapest, or runs out of time. Loops that pass close to themselves are found and avoided, but not in a way that is sure to give the cheapest.
 
 **Next:** patches of 10 to 80 cells from large periodic still lifes. Does an ordinary still life always have a birth-free loop within a fixed distance?

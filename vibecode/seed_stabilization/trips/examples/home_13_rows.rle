@@ -1,0 +1,11 @@
+#C Made by Claude
+#C A crystal of 7 skews. This home needs 13 rows to reach another within 21 columns, and 10 rows within 22.
+#C Red and white: the seed. Yellow and blue: the two homes, live and dead cells.
+#C The first home is at the left end of the seed. The rest is one way to finish it.
+x = 48, y = 21, rule = LifeHistory
+2A$A2.2A$.3A2.2A$5.2A2.2A$3.2A3.2A2.2A$.3A2.2A3.2A2.2A$A2.2D2C2D2C3D2C
+2D2C28D$A2.2C3D2C2D2C3D2C2D2C25D$.2AEB.2A3.2A2.2A3.2A.A2B$3.2B2A2.2A3.
+2A2.2A4.EB$3.2E3.2A2.2A3.2A2.2A.EB$3.EB.2A3.2A2.2A3.2A.A2B$3.2B2A2.2A
+3.2A2.2A4.2B$3.2B3.2A2.2A3.2A2.2A.2B$3.2B6.2A2.2A3.2A.A2B$3.2B9.2A2.2A
+3.A2B$3.2B12.2A2.2A.2B$3.2B15.2A2.2B$3.2B12.3A3.A2B$3.2B12.A2.A.2A2B$
+3.2B13.2A4.2B!

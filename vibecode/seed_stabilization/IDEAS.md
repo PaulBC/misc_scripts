@@ -63,7 +63,7 @@ A finite piece can also be cut out without patching. This still life of 10 cells
 
 The hope is that the second only happens with crystals. This is like the usual two cases for paths in a grid, where either a loop goes around or a path gets out. Making it precise needs a definition of "tight" for which exactly one of the two always holds.
 
-**Related work.** If a contour does no damage at all, what is inside is already a still life. Splitting a still life into parts that are stable by themselves is a known question. If it can be done, the pattern is a *pseudo* still life, and if not, a *strict* one ([LifeWiki](https://conwaylife.com/wiki/Pseudo-still-life)). Matthew Cook studied it in "Still life theory" (2000), and it can be decided in [polynomial time](https://en.wikipedia.org/wiki/Still_life_(cellular_automaton)). That work splits patterns between islands, without patching.
+**Related work.** If a contour does no damage at all, what is inside is already a still life. Splitting a still life into parts that are stable by themselves is a known question. If it can be done, the pattern is a *pseudo* still life, and if not, a *strict* one ([LifeWiki](https://conwaylife.com/wiki/Pseudo-still-life)). Matthew Cook studied it in "Still life theory" (2000), and it can be decided in [polynomial time](https://en.wikipedia.org/wiki/Still_life_(cellular_automaton)). It doesn't help here, as Callahan points out. It sorts whole islands of touching live cells, and most of our patterns are a single island that has to be cut through. The exception is the skew crystal, where the islands are single tetrominoes and the free cut runs between them.
 
 ## A wall is really a trench
 
