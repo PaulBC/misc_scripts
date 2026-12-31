@@ -20,8 +20,8 @@ Take a seed whose last live column is column 0, with blank columns to the right.
 
 For seeds of any length:
 
-- **Column 5 and beyond are never needed**, looking 9 rows deep.
-- **Column 4 is never needed below row 4**, looking 6, 7 or 8 rows deep.
+- **Column 5 and beyond are never needed**, looking up to 10 rows deep.
+- **Column 4 is never needed below row 4**, looking 6 to 10 rows deep.
 
 "Looking K rows deep" means that rows B to K - 1 are stable, and anything may follow row K.
 
@@ -96,7 +96,7 @@ FEW is part of ANY. Both are worked out one column at a time, and each step uses
 3. **If FEW and ANY are equal, the ending is settled.** Whatever is further left, they stay equal. So any filling can keep everything to the left of that point and be changed to the right of it so that nothing is live beyond column 4.
 4. **Otherwise** try all four digits to the left. Two endings with the same sets and the same last two digits behave alike, so only one is followed.
 
-There are finitely many sets, so this must end or repeat. **It ends: every ending is dropped or settled, and case 2 never happens.** With 9 rows, the longest ending needed has 27 columns.
+There are finitely many sets, so this must end or repeat. **It ends: every ending is dropped or settled, and case 2 never happens.** With 10 rows, the longest ending needed has 28 columns.
 
 The limit on column 4 is proved in the same way, with FEW also not allowing anything there below row 4.
 
@@ -111,7 +111,7 @@ The proof relies on the programs. Here is what there is to check them with.
 Points that deserve a careful look:
 
 - **Row A isn't checked.** A seed counts even if nothing could go above it. That only makes the claim stronger.
-- **Row K isn't checked** either. This is the gap between "9 rows deep" and a real stabilization.
+- **Row K isn't checked** either. This is the gap between "10 rows deep" and a real stabilization.
 - **"For ever" in ANY** means as many blank columns as you like, for K rows. It doesn't mean that the filling is finite.
 - `any_length.cpp` recognises repeated sets by a 128-bit fingerprint, so two different ones could in principle be confused. `check_small.py` compares the sets themselves.
 
@@ -124,6 +124,8 @@ g++ -std=c++17 -O3 -march=native -fopenmp -DK=8 any_length.cpp -o any_length
 ./any_length 4                                 4 columns are enough
 ./any_length 4 4 4                             nothing from column 4 on is needed below row 4
 ./any_length 4 4 1                             prints an ending that shows row 1 isn't enough
+
+-DK=10 takes about 2 minutes on 2 cores. -DK=11 hasn't been done. It needs a few GB, and probably half an hour or more.
 ```
 
 *Made by Claude.*

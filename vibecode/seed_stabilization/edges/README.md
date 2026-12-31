@@ -6,15 +6,15 @@
 
 The question is Paul Callahan's: a filling may have to use column 1, but it should not keep going.
 
-**It is proved for the first 9 rows, for seeds of any length.** Take any seed and any filling, however far to the right it spreads, that keeps rows B to 8 stable. Then it can be changed to one with nothing live beyond column 4 in rows 1 to 9. Only the last 27 columns of the seed's filling have to change, and what is further left stays as it is. **3 columns are not enough,** as `3302000221` shows.
+**It is proved for the first 10 rows, for seeds of any length.** Take any seed and any filling, however far to the right it spreads, that keeps rows B to 9 stable. Then it can be changed to one with nothing live beyond column 4 in rows 1 to 10. Only the last 28 columns of the seed's filling have to change, and what is further left stays as it is. **3 columns are not enough,** as `3302000221` shows.
 
-What is missing is the same for every depth at once. The changed filling keeps rows B to 8 stable, but it might get stuck further down.
+What is missing is the same for every depth at once. The changed filling keeps rows B to 9 stable, but it might get stuck further down.
 
 **[`FRINGE.md`](FRINGE.md) has the details:** how deep each column is needed, worst cases, what crystals do, and the proof step by step.
 
 **Compare Hickerson's constant-border conjecture** (see [prior work](../PRIOR_WORK.md)). It said that a border of constant width is enough to complete any patch of still life. Skew crystals disproved it, because they can force more and more rows. The edge lemma says that a border of constant width may still be enough *to the sides* of a seed, even if not below it.
 
-## The proof for 9 rows
+## The proof for 10 rows
 
 `any_length.cpp` reads a seed leftwards from its last column. For each ending it works out which fillings can be continued to the right at all, and which can be continued with nothing live beyond column 4. As soon as these are the same, that ending is settled, because whatever is further left makes no difference. If the second were ever empty when the first isn't, 4 columns would be ruled out.
 
@@ -29,6 +29,7 @@ What is missing is the same for every depth at once. The changed filling keeps r
 | 7 | 16 |
 | 8 | 27 |
 | 9 | 27 |
+| 10 | 28 |
 
 If these numbers stop growing, the lemma holds at every depth, because the same change would work however far down one looks. That isn't known.
 
