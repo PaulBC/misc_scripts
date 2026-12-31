@@ -72,12 +72,17 @@ def bar(outline, length):
     return Manifold.extrude(points, length).translate((0, 0, -length/2)).rotate((90, 0, 90))
 
 
-def side_hole(length, hole):
-    """Hole for two rods along x, one above the other. The waist between them is narrower than a rod, so each stays in
-    its own half, and every wall is at 45 degrees."""
+def side_hole(size, hole):
+    """Hole through a block along x for two rods, one above the other.
+
+    Near the outside, a blunt notch on each side makes a waist between them that is narrower than a rod, which lines the
+    rods up and keeps each in its own half. The middle is open. No wall is flatter than 45 degrees."""
     wide, up = diamonds(hole)
-    right = [(0, -up - wide), (wide, -up), (wide - up, 0), (wide, up), (0, up + wide)]
-    return bar(right + [(-y, z) for y, z in right[-2:0:-1]], length)
+    waist, blunt = wide - 0.83*up, 0.17*up
+    right = [(0, -up - wide), (wide, -up), (waist, -blunt), (waist, blunt), (wide, up), (0, up + wide)]
+    notched = right + [(-y, z) for y, z in right[-2:0:-1]]
+    plain = [(y, z) for y, z in notched if abs(z) > blunt]
+    return bar(notched, 3*size) + bar(plain, 0.6*size)
 
 
 def rod(length, hole, room=ROOM, apart=0.6):
@@ -133,7 +138,7 @@ def block(cells, size=20.0, gap=0.1, clear=0.15, hole=4.4, keyed=False):
     for i, old in enumerate(cells):  # the block below is two halves down and two across, and this is its peg
         body -= peg(old, half, clear).rotate((0, 0, 180)).translate((2*half, 0, -2*half)).rotate((0, 0, 90*i))
     if hole:  # two crossing holes through the blank sides, the same both ways, so that the block can be turned
-        across = side_hole(3*size, hole)
+        across = side_hole(size, hole)
         body -= across.rotate((0, 0, 45)) + across.rotate((0, 0, -45))
     if keyed:
         holes = corner_pins(size, 0.0575*size, -3*half, 3*half).translate((2*half, 0, 0))

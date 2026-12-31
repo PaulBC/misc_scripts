@@ -25,8 +25,8 @@ To build, set the first layer in the base with whatever blocks you like. For eac
 fits. Single blocks tip over, so join them as you go. There are three ways, and they can be mixed:
 
 - **Rods** go through a whole row from the side and hold it firmly. A hole has room for two, one above the other, so
-  rods can go both ways through a layer. A waist in the hole keeps each in its own half. Put all of one direction in
-  flat side up, in the lower halves, and the others flat side down, in the upper halves.
+  rods can go both ways through a layer. Small notches near the outside keep each in its own half. Put all of one
+  direction in flat side up, in the lower halves, and the others flat side down, in the upper halves.
 - **Pegs** are short pieces of rod that join two neighbors. Peg a cluster of 2x2 or more together and lower it straight
   in. They hold by fit alone.
 - **Keys** drop into the pocket where four corners meet, and the next block locks them in, like a burr puzzle. They need
