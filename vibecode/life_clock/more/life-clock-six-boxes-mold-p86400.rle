@@ -1,0 +1,30 @@
+#N 24-hour clock, 111 x 46
+#C The six-box clock with a smaller divide by 4, which has a mold (period 4) in place
+#C of one still catalyst. The digits read the same way. Three columns narrower than
+#C the 114 x 46 one, but each mold flickers all the time next to a digit box.
+#C Period 86400, one generation per second. Generation 0 is 11:50:49 AM.
+#C Minutes = 1 MIN + 5 MIN + 15 MIN. Hours = 1 HR + 3 HR, where 0 means 12.
+#C The hour box with the most dots is empty for AM and has a boat for PM.
+#C Generation = seconds since midnight, plus 43751 (mod 86400).
+#C Gun: Caleb R. Hilton.
+#C AM/PM: boat-bit.
+#C Divide by 3: tremi-Snark (Tanner Jacobi).
+#C Divide by 4: quadri-Snark (Tanner Jacobi) with a mold in place of one catalyst,
+#C as in a period-300 gun on Catagolue.
+#C Divide by 5: quinti-Snark (Tanner Jacobi).
+x = 111, y = 46, rule = B3/S23
+72b2o10b2o3b2o$73bo3b2o5bo3bobo$55b2o2bo12bo5bo2b2obo3bo$26b2o2bo23bo
+b4o12b2o4bobobob2ob2o$25bob4o23bo20b2obobo$25bo26b2ob7o8b5obobob2ob2o
+b2obo$23b2ob7o17bo2bobo6bo7bo7bo6b2ob2o$21bo2bobo6bo16b2o3bob2o2b2o9b
+ob2ob2o$21b2o3bob2o2b2o20b2ob2o12b3o$25b2ob2o40bo$70b2o2$56b2o$56b2o
+8b2o$37b2o27bo18bo5b2o$28b2o7bo26bobo17bo6b2o$28b2o5bobo26b2o18b3o$2o
+33b2o45bo$bo79bobo$o71b2o7bobo$2o35bo33bo2bo7bo6b2o14b2o$8bo28b3o31bo
+bobo13bobo12bo2bo$8b3o29bo31bob3o14bo13bobo$11bo27b2o13b2o18b3o14b2o
+9b3o2bob2o$10b2o13b2o28bo45bo6bobo$26bo25b3o46b5o$23b3o26bo51b2ob3o$
+23bo75b4obobo3bo$98bo3bo2bob4o$98b2o5bobo$50bobo28bo22b2obob2o$21bobo
+18b2o9bo27b3o7bobo13bob2o$13b2o9bo17b2o5bo2bo31bo7b2o13b2o$13b2o5bo2b
+o24bobobo30b2o7bo$19bobobo24bo2bo54bo$19bo2bo26b2o50b2o3bo$20b2o64b2o
+13b2o3bo2bo$85bo2bo18bo2bo$39b2ob2o42b2o17bobob2o$10b2ob2o20b2o3bob2o
+2b2o56bob2o$6b2o3bob2o2b2o16bo2bobo6bo56bo3b3o$6bo2bobo6bo18b2ob7o58b
+3o2bo$8b2ob7o21bo58b2o7bo$10bo28bob4o53bo$10bob4o24b2o2bo54b3o$11b2o
+2bo85bo!

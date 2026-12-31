@@ -1,26 +1,28 @@
-#N 24-hour clock, 106 x 46
-#C Period 86400, one generation per second. Generation 0 is 11:50:49 AM.
+#N 24-hour clock, 100 x 43
+#C Found by sliding the moving parts of an earlier layout closer together,
+#C with a SAT solver designing still lifes to hold each arrangement up.
+#C Replaces the 106 x 46 legible clock, now in more/.
+#C Period 86400, one generation per second. Generation 0 is 11:51:11 AM.
 #C Minutes = 1 MIN + 5 MIN + 15 MIN + 30 MIN. Hours = 1 HR + 3 HR + 6 HR, where 0 means 12.
 #C The hour box with the most dots is empty for AM and has a boat for PM.
-#C Generation = seconds since midnight, plus 43751 (mod 86400).
+#C Generation = seconds since midnight, plus 43729 (mod 86400).
 #C Gun: Caleb R. Hilton.
 #C AM/PM: boat-bit.
 #C Divide by 2: boat/blinker reaction (Paul Callahan, found with Claude) with a
 #C blocker (Robert Wainwright) as sparker, an idea from KtT.
 #C Divide by 3: tremi-Snark (Tanner Jacobi).
 #C Divide by 5: quinti-Snark (Tanner Jacobi).
-x = 106, y = 46, rule = B3/S23
-67b2o10b2o3b2o$16b4o48bo3b2o5bo3bobo$15bo7b2o42bo5bo2b2obo3bo$15bo3b
-2o2b2o26b2o2bo11b2o4bobobob2ob2o$16bo2b2o29bob4o14b2obobo$50bo14b5obo
-bob2ob2ob2obo$48b2ob7o7bo7bo6b2ob2o$12bo14bo18bo2bobo6bo8bob2ob2o$12b
-3o12bo18b2o3bob2o2b2o7b3o$15bo11bo22b2ob2o10bo$14b2o49b2o2$5b2o$4bobo
-45b2o$4bo47b2o8b2o16bo5b2o$b2obo57bo16bo6b2o$2bobob2o5b2o45bobo16b3o$
-2bobob2o5b2o45b2o15bo$b2obo71bobo$bo2b4o14b2o43b2o7bobo$2b2o3bo14bobo
-41bo2bo7bo6b2o14b2o$4b2o18bo41bobobo13bobo12bo2bo$4bo19b2o41bob3o14bo
-13bobo$6bo35b3o24b3o14b2o9b3o2bob2o$5b2o43b2o44bo6bobo$51bo44b5o$48b
-3o48b2ob3o$22bo13bo11bo45b4obobo3bo$22bo8b3ob2o2b2o52bo3bo2bob4o$ob2o
-18bo8b4o4b2o52b2o5bobo$2obo31b2o39bo22b2obob2o$27b2o47b3o7bobo13bob2o
-$27b2o50bo7b2o13b2o$27b2o49b2o7bo$27bo73bo$26bobo67b2o3bo$13bo12bob2o
-51b2o13b2o3bo2bo$13bo66bo2bo18bo2bo$13bo67b2o17bobob2o$27b2o70bob2o$
-7bobo17b2o70bo3b3o$6bo93b3o2bo$b2o2bo4bo82b2o7bo$b2obo2bob2o82bo$5b2o
-87b3o$96bo!
+x = 100, y = 43, rule = B3/S23
+76b2o3b2o$14bobo59bo3bobo$17bo42b2o3b2o6b2obo3bo$13bo4bo2b2o37bobo3bo
+5bobob2ob2o$13b2obo2bob2o39bo3bob2o2bo$17b2o31b2ob2o7b2ob2obobob2ob2o
+b2obo$49bob2obo15bo6b2ob2o$11bo37bo11bob2ob2ob2o$11b3o11bo19bob2ob7o
+4b2ob2o$14bo10bo19b2obobo6bo$13b2o10bo24bob2o2b2o$49b2ob2o$4b2o$3bobo
+$3bo79b2o$2obo47b2o30b2o$bobob2o5b2o37b2o8b2o12bo$bobob2o5b2o47bo12bo
+b2o16b2o$2obo55bobo12bo2bo15bo2bo$o2b4o14b2o36b2o3b2o9b3o16bobo$b2o3b
+o14bobo39bo2bo14b2o8b3o2bob2o$3b2o18bo39bobo15bobo6bo6bobo$3bo19b2o
+39bob2o15bo6b2ob2o$4b3o58b3o15b2o8b2ob3o$b3o2bo59b2o20b4ob3o3bo$bo2bo
+36b3o43bo3bo2bob4o$4b2o14bo28b2o36b2o7bo$20bo29bo19bo22b2obob2o$20bo
+15b2o9b3o20b3o23bo2bo$36b3o8bo25bo21b2obo$25b2o3b2o2bo2bobo32b2o22bo$
+24bobo3b2o2b2o2b2o56bo$23b3o8b2o54b2o2bobo$23b2o50b2o13b2o2bo2bo$12bo
+13b2o46bo2bo18bob2o$12bo12b3o47b2o17bobob2o$12bo80bob2o$93bo3b3o$25b
+2o67b3o2bo$5b4o16b2o60b2o7bo$2o7bo77bo$2o2b2o3bo78b3o$4b2o2bo81bo!

@@ -1,0 +1,21 @@
+#N Period-60 gun and quinti-Snark, joined two cells closer
+#C Period 300. Paul Callahan spotted this join in the minimal clock: two eaters back to
+#C back, one holding up the gun and one the divide by 5, with an empty row between.
+#C Here the two parts are two cells closer along the path of the glider, and the pair in
+#C the red frame does the job of both eaters. A SAT solver found the still lifes.
+#C At three cells closer, the solver found no still lifes that work.
+#C No clock here uses it yet: in the minimal clock the first divide by 2 is in the way.
+#C Red marks do not affect the pattern. Blue is every cell that is ever alive.
+#C Gun: Caleb R. Hilton. Divide by 5: quinti-Snark (Tanner Jacobi).
+x = 52, y = 39, rule = LifeHistory
+41.2A2.2A$30.2A9.A.A2.A$29.A2.A10.2A.A.2A$27.BA.A.A8.2BA2.A.A2.A$27.3A
+.A9.3BABA3.2A$27.3AB9.4BA2.A$28.3B2.B7.5B2A$32.3B6.3BA5.A$31.4B8.B7A$
+31.5B2.B$30.13B2.B3A$30.16BA2.A$4.2A22.5B2A13B2A$3.A2.A20.5BA2BA10BA$
+3.A.A20.6BABA11BAB4A$2A.AB.3A16.7B3A7B.2BA2.A2.A$A.A2.B3.A14.4B2.11B4.
+2A$3.2B5A13.B11D5B6.A.A$.3A.2A15.2BDB4.4BD5B5.A2.3A$A3.ABA.4A9.3BD5.2A
+2.DB.B7.2A4.A$4A.A2BA3.A7.4BD2.A3.A2.D.3B11.2A$3.A.AB4.2A6.4B.D2.4A3.D
+B2AB$2A.A.2A4.6B.4B2.D9.D.2A$2A.A.B7.8B3.D2.4A3.D$.B2AB5.6BABAB4.D.A3.
+A3.D4.2A$3.B5.7B2AB.B3.D.2A6.D4.A$2.2BA3.2B2A5BA6BD3B6.D.BA.A$2.2BA5B
+2A12B11D.B2A$.A2BA2B.15B2A2B7.3B$AB.A5.13BA2BA2B5.4B$2A.A.A4.7B2.4B2A
+3B4.4B$3.2A.A3.7B4.9B.4B$3A3.A6.3B6.12B$A2.3A5.5B7.10B$3.A7.2A10.9B$
+12.A9.9B$9.3A11.7B$9.A13.6B$25.2B!

@@ -2,13 +2,13 @@
 
 Clocks made from a single oscillator in Conway's Game of Life. Run one at one generation per second and it keeps time. The three main clocks have an AM/PM box and repeat after exactly 86,400 generations, which is 24 hours. The earlier ones repeat after twelve hours.
 
-![The legible clock at 11:50:49 AM, with the key to its digits](life-clock-legible-labeled.png)
+![The legible clock at 11:51:11 AM, with the key to its digits](life-clock-legible-labeled.png)
 
 There are three to start with:
 
-- **The legible clock** (`life-clock-legible-labeled.rle`, above) is 106 × 46. It runs left to right, hours then minutes, and has separate boxes for the quarter hours.
-- **The minimal clock** (`life-clock-minimal-labeled.rle`) is 55 × 80, or 4,400 cells, the smallest found so far whose digits can be read.
-- **The six-box clock** (`life-clock-six-boxes-labeled.rle`) is 114 × 46. It divides by 4 where the others divide by 2 twice, so there are six boxes to read instead of eight, and one of them gives the quarter hour. Left to right the digits go from biggest to smallest, like a written number, except that AM/PM sits up above the hours. The hour also changes sooner than on the legible clock: 113 seconds late at worst, against 157. The catch is that some of its shapes are harder to tell apart.
+- **The legible clock** (`life-clock-legible-labeled.rle`, above) is 100 × 43. It runs left to right, hours then minutes, and has separate boxes for the quarter hours.
+- **The minimal clock** (`life-clock-minimal-labeled.rle`) is 54 × 79, or 4,266 cells, the smallest found so far whose digits can be read. The legible clock is now close behind, at 4,300.
+- **The six-box clock** (`life-clock-six-boxes-labeled.rle`) is 114 × 46. It divides by 4 where the others divide by 2 twice, so there are six boxes to read instead of eight, and one of them gives the quarter hour. Left to right the digits go from biggest to smallest, like a written number, except that AM/PM sits up above the hours. The hour also changes sooner than on the legible clock: 113 seconds late at worst, against 197. The catch is that some of its shapes are harder to tell apart.
 
 Each also comes without labels, as `...-p86400.rle`. Everything made along the way is kept too, and [described below](#all-the-versions).
 
@@ -58,13 +58,13 @@ Find each shape in the key, then add. An hour of 0 means 12. The glider gun repe
 
 **The boxes with two values are the easy ones: a boat is 0, and a blinker means count it.** The AM/PM box is empty for AM and has a boat for PM. On the legible clock, the 15 and 30 minute boxes give the quarter hour on their own.
 
-In the picture, the hours are 6 + 3 + 2 = 11 and the minutes are 30 + 15 + 5 + 0 = 50, and the AM/PM box is empty, so it is 11:50 AM.
+In the picture, the hours are 6 + 3 + 2 = 11 and the minutes are 30 + 15 + 5 + 1 = 51, and the AM/PM box is empty, so it is 11:51 AM.
 
 A few things to know:
 
 - A box that is in the middle of a reaction already counts as its next number.
 - The key draws each blinker one way, but on the clock it flips back and forth.
-- **Carries are slow.** They travel as gliders, so the bigger digits change late. In the first few minutes of an hour, the hour may still be one behind; if you watch, you can see the carry on its way. The legible clock reads correctly at 84% of all seconds, and about 90% in the first half of each minute. Its half-hour box can be 84 seconds late, the hours up to four minutes, and AM/PM nearly five. The minimal clock is right 77% of the time. The compact clock, listed below, is bigger, but its minute digits change nearly together.
+- **Carries are slow.** They travel as gliders, so the bigger digits change late. In the first few minutes of an hour, the hour may still be one behind; if you watch, you can see the carry on its way. The legible clock reads correctly at 82% of all seconds. Its half-hour box can be 128 seconds late, the hours up to four and a half minutes, and AM/PM just over five. The minimal clock is right 79% of the time. The compact clock, listed below, is bigger, but its minute digits change nearly together.
 
 ## Time by generation
 
@@ -72,11 +72,11 @@ Every file with a starting time has it in its comments, as "Generation 0 is ..."
 
 | Clock | Starts at | Generation |
 | --- | --- | --- |
-| Legible | 11:50:49 AM | seconds since midnight, plus 43,751 |
-| Minimal | 11:57:41 AM | seconds since midnight, plus 43,339 |
+| Legible | 11:51:11 AM | seconds since midnight, plus 43,729 |
+| Minimal | 11:57:45 AM | seconds since midnight, plus 43,335 |
 | Six boxes | 11:50:49 AM | seconds since midnight, plus 43,751 |
 
-Subtract 86,400 if the result is that large. For 4:12:36 PM on the legible clock this gives 16 × 3600 + 12 × 60 + 36 + 43,751 = 102,107, and then 15,707.
+Subtract 86,400 if the result is that large. For 4:12:36 PM on the legible clock this gives 16 × 3600 + 12 × 60 + 36 + 43,729 = 102,085, and then 15,685.
 
 ## How it works
 
@@ -87,9 +87,19 @@ A period-60 glider gun fires one glider a minute into a chain of pulse dividers.
 
 So the dividers do two jobs. They divide the stream, and the debris each one leaves behind is the digit you read. The state is always there to see, not hidden in the timing of an oscillator.
 
-**AM and PM** come almost free. The last divider sends out one glider every twelve hours, and something has to absorb it. In the older clocks that is an eater. Here it is a boat-bit: a snake, where one glider leaves a boat and the next one removes it, so both are absorbed and the period doubles. On the minimal clock it takes no extra room at all. This was Paul's idea.
+**AM and PM** come almost free. The last divider sends out one glider every twelve hours, and something has to absorb it. In the older clocks that is an eater. Here it is a boat-bit: a snake, where one glider leaves a boat and the next one removes it, so both are absorbed and the period doubles. It takes little or no extra room. This was Paul's idea.
 
 The divide by 2 turned up while making these clocks. A glider turns a boat into a blinker, and the next one turns it back and sends a glider out. It was found beside a queen bee shuttle, while colliding pairs of shuttles to look for sparks, and [posted on the ConwayLife forums](https://conwaylife.com/forums/viewtopic.php?p=245217#p245217). KtT then used the same reaction with a blocker in place of the shuttle, in a [smaller period-128 gun](https://conwaylife.com/forums/viewtopic.php?t=1657&start=1550). That is the version these clocks use. It fits in 10 × 14.
+
+## Moving the parts closer
+
+The first legible and minimal clocks were laid out from stock parts, each with its usual eaters and other still lifes. The current ones started from those layouts. The search slid the moving parts a few cells at a time and ignored the old still lifes. For each arrangement, a SAT solver looked for new still lifes that hold everything up, in the smallest box it could manage.
+
+- With the moving parts left where they were, the solver showed that no smaller box is possible for either clock, or for the six-box clock.
+- Sliding them took the legible clock from 106 × 46 to 100 × 43, and the minimal clock from 55 × 80 to 54 × 79.
+- Sliding any one or two parts of either clock by up to two cells gave nothing smaller, but a different arrangement still could. For the minimal clock, that check did not allow two parts to share a still life.
+
+In the finished clocks, only one still life supports two parts: the one beside the AM/PM box on the legible clock.
 
 ## What counts as a clock
 
@@ -104,8 +114,8 @@ For the legible and minimal clocks, the first was checked at every second of the
 | --- | --- | --- |
 | Second (the gun) | exact | exact |
 | Minute | exact | exact |
-| Hour | exact, 127 seconds late | exact, 157 seconds late |
-| AM/PM | exact, 285 seconds late | exact, 311 seconds late |
+| Hour | exact, 171 seconds late | exact, 149 seconds late |
+| AM/PM | exact, 317 seconds late | exact, 311 seconds late |
 
 The delays can't be read away. When the hour turns, the carry is still among the minutes, so nothing in the hour region can know about it yet. The second hand is the gun's phase, which is fair, since its value really does change every generation. All of this uses whole regions, including gliders on their way. The boxes alone are enough when nothing is reacting.
 
@@ -119,9 +129,9 @@ The second condition is needed too. Oscillators with periods 64, 27 and 25 repea
 
 | File | Box | Notes |
 | --- | --- | --- |
-| `life-clock-legible-labeled.rle`, `life-clock-legible-p86400.rle` | 106 × 46 | The legible clock, 24 hours. Start here. |
+| `life-clock-legible-labeled.rle`, `life-clock-legible-p86400.rle` | 100 × 43 | The legible clock, 24 hours. Start here. |
 | `life-clock-six-boxes-labeled.rle`, `life-clock-six-boxes-p86400.rle` | 114 × 46 | The six-box clock, 24 hours. `search/layout.py --order 5,3,4,3,4 --ampm --longest 130 --seed 1` finds it in under a minute, and `search/examples/six-boxes.json` is the layout to label with `--mirror`. |
-| `life-clock-minimal-labeled.rle`, `life-clock-minimal-p86400.rle` | 55 × 80 | The minimal clock, 24 hours. |
+| `life-clock-minimal-labeled.rle`, `life-clock-minimal-p86400.rle` | 54 × 79 | The minimal clock, 24 hours. |
 | `life-clock-compact-labeled.rle`, `life-clock-compact-p43200.rle` | 90 × 70 | The previous best, dividing by 3, 4, 5, then 4, 3, with only still parts apart from the gun. The minute digits change within four seconds of the true minute, because the path lengths were chosen to line them up. Its picture is `life-clock-labeled.png`. |
 | `life-clock-smallest-p43200.rle` | 92 × 61 | The smallest found with only still parts apart from the gun. The digits don't change in step, so it is harder to read. |
 | `life-clock-hms-p5184000.rle` | 206 × 130 | Hours, minutes and seconds are all digits. 120 generations per second, period 5,184,000. Use `run-life-clock.lua`, since it is too fast for Golly's delay setting. |
@@ -131,10 +141,14 @@ The second condition is needed too. Oscillators with periods 64, 27 and 25 repea
 
 | File | Box | Notes |
 | --- | --- | --- |
-| `life-clock-legible-12h-labeled.rle`, `life-clock-legible-12h-p43200.rle` | 105 × 46 | The legible clock without AM/PM. |
-| `life-clock-minimal-12h-labeled.rle`, `life-clock-minimal-12h-p43200.rle` | 55 × 80 | The minimal clock without AM/PM. |
-| `life-clock-ring-labeled.rle`, `life-clock-ring-p86400.rle` | 72 × 78 | 24 hours, with AM/PM. The legible clock with one buckaroo added, which bends the chain into a ring: from the 5-minute box at the top right it runs clockwise through the minutes, the hours and AM/PM. It is nearly square, so it suits a square display, but it takes up more room than the legible clock and the hour changes later (198 seconds late at worst, against 157). |
-| `life-clock-divide-by-3-first-labeled.rle`, `life-clock-divide-by-3-first-p86400.rle` | 101 × 49 | 24 hours, with AM/PM. Divides by 3 and then 5, using a divide by 5 that turns the glider 90°. The hour changes sooner than on the legible clock (77 seconds late at worst, against 157), and the hours and minutes are neatly on separate sides. The minutes are harder to read, though: 0 to 2 in one box, then a multiple of 3 up to 12, then 15 and 30. |
+| `life-clock-legible-106x46-labeled.rle`, `life-clock-legible-106x46-p86400.rle` | 106 × 46 | The legible clock before its parts were moved closer together, 24 hours. All its still lifes are the usual ones. It is a little more punctual: right 84% of the time, with the hour 157 seconds late at worst. |
+| `life-clock-minimal-55x80-labeled.rle`, `life-clock-minimal-55x80-p86400.rle` | 55 × 80 | The minimal clock before its parts were moved closer together, 24 hours. |
+| `life-clock-minimal-flipped-labeled.rle`, `life-clock-minimal-flipped-p86400.rle` | 84 × 54 | Work in progress, 24 hours. The minimal clock's dividers with the divide by 5 mirrored, which lets it sit much closer to the gun. At 4,536 cells it is still bigger than the minimal clock, but it was still shrinking when the search stopped. The slack is mostly between the gun and the hours. |
+| `life-clock-six-boxes-mold-labeled.rle`, `life-clock-six-boxes-mold-p86400.rle` | 111 × 46 | The six-box clock with a smaller divide by 4, 24 hours. It is three columns narrower and the hour changes slightly sooner (109 seconds late at worst). In return, each divide by 4 has a mold that flickers all the time, right beside the digit box. |
+| `life-clock-legible-12h-labeled.rle`, `life-clock-legible-12h-p43200.rle` | 105 × 46 | The 106 × 46 legible clock without AM/PM. |
+| `life-clock-minimal-12h-labeled.rle`, `life-clock-minimal-12h-p43200.rle` | 55 × 80 | The 55 × 80 minimal clock without AM/PM. |
+| `life-clock-ring-labeled.rle`, `life-clock-ring-p86400.rle` | 72 × 78 | 24 hours, with AM/PM. The 106 × 46 legible clock with one buckaroo added, which bends the chain into a ring: from the 5-minute box at the top right it runs clockwise through the minutes, the hours and AM/PM. It is nearly square, so it suits a square display, but it takes up more room than the legible clock. The hour is 198 seconds late at worst, about the same. |
+| `life-clock-divide-by-3-first-labeled.rle`, `life-clock-divide-by-3-first-p86400.rle` | 101 × 49 | 24 hours, with AM/PM. Divides by 3 and then 5, using a divide by 5 that turns the glider 90°. The hour changes sooner than on the legible clock (77 seconds late at worst, against 197), and the hours and minutes are neatly on separate sides. The minutes are harder to read, though: 0 to 2 in one box, then a multiple of 3 up to 12, then 15 and 30. |
 | `life-clock-52x88-labeled.rle`, `life-clock-52x88-p43200.rle` | 52 × 88 | Dividers 3, 4, 5, then 4, 3. The first to use the smaller divide by 5, which has an oscillator in it. |
 | `life-clock-shuttle-p43200.rle` | 62 × 100 | Each divide by 4 is two queen bee shuttles with a boat or a blinker beside each. The most to watch. Not set to a time of day. |
 | `life-clock-filters-labeled.rle`, `life-clock-filters-p43200.rle` | 72 × 59 | The smallest of all, but not really readable. Two of its halvers are oscillators that delete every other glider, so part of the time is only in their phase. The unlabeled file is not set to a time of day. |
@@ -158,6 +172,8 @@ The second condition is needed too. Oscillators with periods 64, 27 and 25 repea
 | --- | --- |
 | `divide-by-2-blocker.rle` | The boat/blinker divide by 2 with a blocker, 10 × 14. |
 | `divide-by-4-blocker.rle` | Two of them in a row, 28 × 16. |
+| `divide-by-4-mold.rle` | A quadri-Snark with a mold in place of one catalyst, 25 × 19 instead of 25 × 22. Used in the 111 × 46 six-box clock. |
+| `gun-to-divide-by-5-join.rle` | The gun and the divide by 5, two cells closer than in the minimal clock. Where two eaters stood back to back, a pair of still lifes found by a solver holds up both parts. At three cells closer, the solver found nothing that works. No clock uses it yet, because the minimal clock's first divide by 2 is in the way. |
 | `divide-by-5-90-degrees.rle` | A divide by 5 that turns the glider 90°, 29 × 36, with a stream of gliders to run through it. It is the quinti-Snark's base and sparker with a period-25 oscillator in place of the two catalysts above them. The gliders must be at least 90 generations apart, so it can't come straight after the period-60 gun. |
 | `queen-bee-devices.rle` | Three period-30 devices: the divide by 2 as it was first found, beside a queen bee shuttle (10 × 26); two colliding shuttles that turn a glider 90°; and two that turn a glider into a lightweight spaceship. |
 | `divide-by-4-shuttles.rle` | The shuttle version of the divide by 2, twice, which makes a two-digit binary counter. |
@@ -171,7 +187,7 @@ Every clock was simulated for its full period and returns to its starting state 
     python layout.py --order 5,2,2,3,2,3,2 --ampm --seconds 300 --seed 2 --out my-clock
     python label.py my-clock.json --out my-clock
 
-`search/collisions/` has the searches that found the divide by 2.
+`search/collisions/` has the searches that found the divide by 2. The program that moved the parts closer, and its solver step, are not included.
 
 ## Credits
 
@@ -183,6 +199,8 @@ The components are mostly other people's discoveries, taken from [LifeWiki](http
 - Using a blocker as its sparker: KtT
 - Blocker: Robert Wainwright
 - Quinti-Snark (divide by 5, in the newer clocks): Tanner Jacobi
+- Quadri-Snark with a mold (in the 111 × 46 six-box clock): from a period-300 gun on [Catagolue](https://catagolue.hatsya.com/), sent by Paul Callahan. Who first put the mold there isn't known here.
+- The join between the gun and the divide by 5: spotted by Paul Callahan
 - 90° version of the quinti-Snark (in the divide-by-3-first clock): found with Claude from Paul Callahan's idea of replacing the two catalysts above the base, December 2026
 - 30P25, the period-25 oscillator in it: Charity Engine, May 2022 (from Golly's oscillator collection)
 - Rich's p16 (in the filters clock): Rich Holmes
