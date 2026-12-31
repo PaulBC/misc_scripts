@@ -38,9 +38,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--side-mm", type=float, default=UNIT)
     ap.add_argument("--depth-mm", type=float, default=0.6)
+    ap.add_argument("--slide", action="store_true")
     a = ap.parse_args()
     thick = MIDDLE + 2*a.depth_mm
-    tiles = {n: half_tile(n, a.side_mm, a.depth_mm) for n in SIDES}
+    tiles = {n: half_tile(n, a.side_mm, a.depth_mm, seam=0.15 if a.slide else None) for n in SIDES}
     loose = {n: len(t.decompose()) for n, t in tiles.items()}
     assert set(loose.values()) == {1}, loose
     side = a.side_mm
@@ -63,8 +64,7 @@ def main():
                     bad.append((hit, n, k, m, j, "over" if over else "same face"))
     print("closest to colliding when right: %.2f mm3 %s" % max(good)[:2])
     print("least collision when wrong: %.2f mm3, %s" % (min(bad)[0], min(bad)[1:]))
-    # the seam touches all along its length, so a little overlap there is intended
-    assert max(good)[0] < 0.04*side and min(bad)[0] > 2
+    assert max(good)[0] < 0.1 and min(bad)[0] > 2
     print("%d right ways to join close, %d wrong ones collide." % (len(good), len(bad)))
 
 

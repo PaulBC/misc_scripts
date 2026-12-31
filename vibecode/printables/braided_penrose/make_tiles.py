@@ -1,6 +1,6 @@
 """Flippable half-kites and half-darts for Penrose tilings, with braids sunk into both faces.
 
-    python make_tiles.py                      kite_half.stl, dart_half.stl and assembly_tool.stl, into stl/
+    python make_tiles.py                      kite_half.stl and dart_half.stl, into stl/
     python make_tiles.py --side-mm 20         bigger tiles
     python make_tiles.py --depth-mm 0.8       deeper braids
 
@@ -12,8 +12,9 @@ the golden ratio times that. The parts do not all scale the same way:
           more than the kite's, so it cannot be had by scaling a finished tile.
   snaps   keep their profile, so they catch and flex the same at every size. Only their length changes, on small
           tiles, to stay clear of the corners.
-  seam    keeps its profile too, and runs the length of the tile. It has a click-stop: the rail has a break in the
-          middle, and the channel has a low bump there. The rail rides over the bump and the break drops onto it.
+  seam    has two snaps with the same profile, where an outer side has one, so that neither fits the other. With --slide
+          it has a sliding rail instead, with a click-stop: the rail has a break in the middle that drops onto a low
+          bump in the channel.
 
 The snaps and the sliding seam are from Paul Callahan's checkered Penrose triangles
 (https://www.printables.com/model/1136508-checkered-penrose-tile-triangles), in middle/. The braids are from his
@@ -107,30 +108,51 @@ def snap_span(kind, side):
     return start + (room - length)/2, start + (room + length)/2
 
 
+def seam_spans(kind, side):
+    """Where the two snaps on a middle seam start and end.
+
+    Outer sides have one snap and seams have two, with solid wall between them where the one would need its slot. So a
+    seam only fits a seam."""
+    start, end = 4.0, frame(kind.split()[0], *SIDES[kind.split()[0]][2][1:], side)[3] - (4.0 if "kite" in kind else 1.7)
+    half = (end - start)/2
+    length = min(5.0, half - 0.8)
+    rest = half - 0.8 - length
+    return (start + rest/2, start + rest/2 + length), (end - rest/2 - length, end - rest/2)
+
+
 def smallest_side():
     """Side at which the short snap is down to 5 mm, with 2.2 mm of that left for its hook."""
     return UNIT - (SNAPS["short"][1] - SNAPS["short"][0] - 5)
 
 
-def middle(name, side=UNIT, kerf=0.15, seam=0.0):
-    """The layer with the snaps and the seam."""
+def middle(name, side=UNIT, kerf=0.15, seam=None):
+    """The layer with the snaps. seam is the space in a sliding seam, or None for a seam with snaps."""
     old = read_stl(HERE/"middle"/(name + "_half.stl"))
-    trims = [(seam if "seam" in kind else kerf)/2 for kind, _, _ in SIDES[name]]
+    trims = [(kerf if seam is None or "seam" not in kind else seam)/2 for kind, _, _ in SIDES[name]]
     body = Manifold.extrude(outline(name, side, trims), MIDDLE)
     tabs = []
-    for (kind, start, end), trim in zip(SIDES[name], trims):
-        a, along, into, length = frame(name, start, end, UNIT)
-        b, _, _, new_length = frame(name, start, end, side)
-        # places along the side on the old tile, and where they go; whatever lies between is stretched to fit
-        if "seam" in kind:
+    # What goes on each side: the side of the old tile to take it from, places along that side, and where they go.
+    # Whatever lies between two places is stretched to fit.
+    parts = []
+    for target, trim in zip(SIDES[name], trims):
+        kind = target[0]
+        if "seam" not in kind:
+            sources = [(target, SNAPS[kind], snap_span(kind, side))]
+        elif seam is None:
+            sources = [(SIDES[name][0], SNAPS["short"], span) for span in seam_spans(kind, side)]
+        else:
+            length, new_length = [frame(name, *target[1:], s)[3] for s in (UNIT, side)]
             u, v = STOPS[kind]
             shift = (u + v)/2*(new_length/length - 1)
             past = 2  # at the notch of the dart the channel runs out past the end of the seam
-            old_x = (0, CORNER, u, v, length - CORNER, length + past)
-            new_x = (0, CORNER, u + shift, v + shift, new_length - CORNER, new_length + past)
-        else:
-            (u, v), (p, q) = SNAPS[kind], snap_span(kind, side)
-            old_x, new_x = (u - END, u, v, v + END), (p - END, p, q, q + END)
+            parts.append((target, target, trim, (0, CORNER, u, v, length - CORNER, length + past),
+                          (0, CORNER, u + shift, v + shift, new_length - CORNER, new_length + past)))
+            continue
+        for source, (u, v), (p, q) in sources:
+            parts.append((source, target, trim, (u - END, u, v, v + END), (p - END, p, q, q + END)))
+    for (_, *source), (_, *target), trim, old_x, new_x in parts:
+        a, along, into, _ = frame(name, *source, UNIT)
+        b, along2, into2, _ = frame(name, *target, side)
 
         def local(solid):  # x along the side, y into the tile
             return solid.transform(np.array([[*along, 0, -along @ a], [*into, 0, -into @ a], [0, 0, 1, 0]]))
@@ -142,7 +164,8 @@ def middle(name, side=UNIT, kerf=0.15, seam=0.0):
                 p[:, 1] += trim
                 return p
             solid = solid.warp_batch(move)
-            return solid.transform(np.array([[along[0], into[0], 0, b[0]], [along[1], into[1], 0, b[1]], [0, 0, 1, 0]]))
+            return solid.transform(np.array([[along2[0], into2[0], 0, b[0]], [along2[1], into2[1], 0, b[1]],
+                                             [0, 0, 1, 0]]))
 
         def box(y0, y1, x0, x1):
             return Manifold.cube((x1 - x0, y1 - y0, MIDDLE)).translate((x0, y0, 0))
@@ -154,7 +177,7 @@ def middle(name, side=UNIT, kerf=0.15, seam=0.0):
             tab = solid ^ box(-REACH, 0.02, x0, x1)
             if not slot.is_empty():
                 body -= place(slot)
-                body -= place(slot).translate((*(-0.02*into), 0))  # so that no skin is left on the side
+                body -= place(slot).translate((*(-0.02*into2), 0))  # so that no skin is left on the side
             if not tab.is_empty():
                 tabs.append(place(tab))
     for tab in tabs:
@@ -163,7 +186,7 @@ def middle(name, side=UNIT, kerf=0.15, seam=0.0):
     return max(body.decompose(), key=lambda s: s.volume())
 
 
-def half_tile(name, side=UNIT, depth=0.6, kerf=0.2, snap_kerf=0.15, seam=0.0):
+def half_tile(name, side=UNIT, depth=0.6, kerf=0.2, snap_kerf=0.15, seam=None):
     """One tile as a manifold3d solid, face down on z = 0."""
     braids = json.loads((HERE/"braids.json").read_text())
     face = outline(name, side, (kerf/2,)*3)
@@ -202,19 +225,25 @@ def main():
     ap.add_argument("--kerf-mm", type=float, default=0.2, help="space between the braided faces (default 0.2)")
     ap.add_argument("--snap-kerf-mm", type=float, default=0.15,
                     help="space between the snap layers; less is tighter (default 0.15)")
-    ap.add_argument("--seam-kerf-mm", type=float, default=0,
-                    help="extra space in the sliding seam; more is looser, with a weaker click-stop (default 0)")
+    ap.add_argument("--slide", action="store_true", help="sliding middle seams, and a tool for pushing them together")
+    ap.add_argument("--slide-kerf-mm", type=float, default=0.15, help="space in a sliding seam (default 0.15)")
     ap.add_argument("--out", type=Path, default=HERE/"stl")
     a = ap.parse_args()
     if not smallest_side() <= a.side_mm <= 60:
         ap.error("--side-mm has to be %g to 60; below that there is no room for the snaps" % smallest_side())
-    if not (0 < a.depth_mm <= 2 and 0 <= a.kerf_mm <= 0.6 and 0 <= a.snap_kerf_mm <= 0.4 and 0 <= a.seam_kerf_mm <= 0.3):
-        ap.error("--depth-mm has to be up to 2, --kerf-mm up to 0.6, --snap-kerf-mm up to 0.4, --seam-kerf-mm up to 0.3")
+    for option, value, low, high in (("--depth-mm", a.depth_mm, 0.1, 2), ("--kerf-mm", a.kerf_mm, 0, 0.6), (
+            "--snap-kerf-mm", a.snap_kerf_mm, 0, 0.4), ("--slide-kerf-mm", a.slide_kerf_mm, 0, 0.3)):
+        if not low <= value <= high:
+            ap.error("%s has to be %g to %g" % (option, low, high))
+    if not a.slide and a.side_mm < 13.5:
+        ap.error("--side-mm has to be 13.5 or more, or 12 with --slide; the dart's seam has no room for two snaps")
     a.out.mkdir(parents=True, exist_ok=True)
+    seam = a.slide_kerf_mm if a.slide else None
     for name in SIDES:
         save_stl(a.out/(name + "_half.stl"),
-                 half_tile(name, a.side_mm, a.depth_mm, a.kerf_mm, a.snap_kerf_mm, a.seam_kerf_mm))
-    save_stl(a.out/"assembly_tool.stl", assembly_tool(a.side_mm, MIDDLE + 2*a.depth_mm))
+                 half_tile(name, a.side_mm, a.depth_mm, a.kerf_mm, a.snap_kerf_mm, seam))
+    if a.slide:
+        save_stl(a.out/"assembly_tool.stl", assembly_tool(a.side_mm, MIDDLE + 2*a.depth_mm))
     print("%g mm thick. Change color at %g mm and again at %g mm." % (
         MIDDLE + 2*a.depth_mm, a.depth_mm, a.depth_mm + MIDDLE))
 
