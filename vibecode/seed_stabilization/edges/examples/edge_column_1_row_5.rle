@@ -1,0 +1,6 @@
+#C Made by Claude
+#C Seed 3302031010230202: column 1 past the end is needed down to row 5
+x = 21, y = 11, rule = LifeHistory
+5.2A$.2A.A2.A5.2A$.2A.2A.A6.A$4.A2.A.2A2.A$.2C3D2CDC2DC4D$.2CDCDC4D2CD
+CDC$4B2E2B3E3B2EBEB.A$A.2A5BE2B2E3BE3A$2A.A3BE3B2E2B2EB$7.AE2.3B2E2BA$
+14.3BEA!

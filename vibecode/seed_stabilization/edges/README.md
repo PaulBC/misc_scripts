@@ -10,6 +10,8 @@ The question is Paul Callahan's: a filling may have to use column 1, but it shou
 
 What is missing is the same for every depth at once. The changed filling keeps rows B to 8 stable, but it might get stuck further down.
 
+**[`FRINGE.md`](FRINGE.md) has the details:** how deep each column is needed, worst cases, what crystals do, and the proof step by step.
+
 **Compare Hickerson's constant-border conjecture** (see [prior work](../PRIOR_WORK.md)). It said that a border of constant width is enough to complete any patch of still life. Skew crystals disproved it, because they can force more and more rows. The edge lemma says that a border of constant width may still be enough *to the sides* of a seed, even if not below it.
 
 ## The proof for 9 rows
