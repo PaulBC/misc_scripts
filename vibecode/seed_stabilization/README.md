@@ -62,6 +62,8 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 6. **Prove the edge lemma.** Show that a seed that can be finished never needs more than a fixed number of columns past its end, however deep it goes. See [`edges/`](edges/README.md).
 7. **Resets** haven't paid off yet. They may be useful in a proof, because they say how far apart two parts of a seed can affect each other.
 
+Ideas that haven't been followed up are in [`IDEAS.md`](IDEAS.md).
+
 ## Earlier work
 
 These other parts of the [`vibecode`](../README.md) folder came first and led here. Some of their results are used in this folder, but new work goes here. They are listed oldest first.
