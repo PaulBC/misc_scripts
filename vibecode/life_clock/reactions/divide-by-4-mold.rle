@@ -1,0 +1,10 @@
+#N Quadri-Snark with a mold, divide by 4
+#C Passes on every fourth glider, turned 90 degrees. The counting part is the quadri-Snark
+#C (Tanner Jacobi), with a mold (period 4) in place of one still catalyst: 25 x 19 at rest
+#C and 58 cells, against 25 x 22 and 70. Shown with the glider that is about to arrive.
+#C Taken from a period-300 gun on Catagolue. The mold must be in this phase when the glider
+#C arrives. Tested with gliders 60, 120, 180, 360 and 720 generations apart.
+x = 25, y = 19, rule = B3/S23
+12b2o$11b3o$10bob2o$9bobo$9bo2bo9bo$10b2o9bo$4b2o15b3o$3bobo$3bo$2obo$
+bobob2o$bobob2o$2obo7b2o$o2b4o3bo2bo7b2o$b2o3bo4b2o8bobo$3b2o18bo$3bo
+19b2o$5bo$4b2o!

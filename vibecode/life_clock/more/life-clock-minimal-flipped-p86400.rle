@@ -1,0 +1,30 @@
+#N 24-hour clock, 84 x 54
+#C Work in progress. The dividers are in the same order as in the minimal clock, but the
+#C divide by 5 is mirrored, so it sits much closer to the gun. It is still bigger
+#C than the minimal clock (54 x 79), and was still shrinking when the search stopped.
+#C The slack is mostly in the gap between the gun and the hour dividers.
+#C Period 86400, one generation per second. Generation 0 is 11:57:11 AM.
+#C Minutes = 1 MIN + 5 MIN + 10 MIN + 20 MIN. Hours = 1 HR + 2 HR + 6 HR, where 0 means 12.
+#C The hour box with the most dots is empty for AM and has a boat for PM.
+#C Generation = seconds since midnight, plus 43369 (mod 86400).
+#C Gun: Caleb R. Hilton.
+#C AM/PM: boat-bit.
+#C Divide by 2: boat/blinker reaction (Paul Callahan, found with Claude) with a
+#C blocker (Robert Wainwright) as sparker, an idea from KtT.
+#C Divide by 3: tremi-Snark (Tanner Jacobi).
+#C Divide by 5: quinti-Snark (Tanner Jacobi).
+x = 84, y = 54, rule = B3/S23
+20b2ob2o39b2o$19bobob2o38bobo$19bo41b3o$15bob2ob7o21b2o7b2obo3bo$15b
+2obobo6bo20bo7bobob2ob2o$2b2o16bob2o2b2o22bob2o2bo$3bo15b2ob2o25b2obo
+bob2ob2ob2obo$bo52bo6b2ob2o$b2o42b2obob2ob2o$45bob3o2$31b2o13b2o$22b
+2o7bo14bo$22b2o5bobo3b2o7bobo$29b2o4b2o7b2o$67b2o$67b2o$35b3o21bo$36b
+2o20bob2o16b2o$12bo20b2o23bo2bo15bo2bo$12bo20b3o12b2o9b3o16bobo$12bo
+6b2o13bobo10bo2bo14b2o8b3o2bob2o$20bo14b2o10bobo15bobo6bo6bobo$17b3o
+28bob2o15bo6b2ob2o$bo2b2o11bo12bo18b3o15b2o8b2ob3o$o3b2o2b2o20bo19b2o
+20b4ob3o3bo$o7b2o20bo40bo3bo2bob4o$b4o66b2o7bo$14b2o23b2o13bo22b2obob
+2o$15bo22b3o13b3o23bo2bo$13bo19b2o2bobo2bo2b2o10bo21b2obo$13b2o18bo3b
+2o2b2o2b2o9b2o22bo$11b2o3bo14bobo7b2o37bo$10bo2b4o14b2o41b2o2bobo$10b
+2obo45b2o13b2o2bo2bo$11bobob2o5b2o34bo2bo18bob2o$10bo2bob2o5b2o24b3o
+8b2o17bobob2o$10b2obo63bob2o$13bo63bo3b3o$13bobo62bobo2bo$14b2o55b2o
+6b2o$71bo$23b2o47b3o$24bo49bo$21b3o$21bo16bo$38bo$38bo2$32bobo$31bo$
+26b2o2bo4bo$26b2obo2bob2o$30b2o!
