@@ -1,6 +1,6 @@
 # Ideas to come back to
 
-Short notes, so that they aren't lost. Nothing here has been tested unless it says so.
+Short notes, so that they aren't lost. Nothing here has been tested unless it says so. The tests were small ones, and their programs aren't included.
 
 ## Births held back by one cell
 
@@ -29,6 +29,32 @@ Take a contour, keep everything inside it, and kill everything outside. Near the
 - **A death.** A live cell inside is left with fewer than two live neighbours.
 
 Dead cells with exactly 4 live neighbours are the most fragile, since losing any one of them causes a birth. So a good contour would avoid separating such a cell's neighbours three to one. Dead cells with 5 or more matter too, if the cut takes away enough of them to leave three.
+
+**Cut through live-centred neighbourhoods.** *Paul Callahan's hypothesis, tested on the skew crystal.* There, every 3 x 3 window has 4 live cells. If the middle one is live, it can lose a neighbour and survive. If the middle one is dead, losing exactly one neighbour is a birth. So the cut should take single neighbours only from live cells.
+
+It works. **The skew crystal can be cut with no patching at all**, by keeping everything on one side of a line that goes 3 columns across for each row down. The mirror image leans the other way. Here `x` is a removed cell:
+
+```
+...OO..OO...OO..OO...OO..OO
+.xx...OO..OO...OO..OO...OO.
+xx..xx...OO..OO...OO..OO...
+...xx..xx...OO..OO...OO..OO
+.xx...xx..xx...OO..OO...OO.
+xx..xx...xx..xx...OO..OO...
+```
+
+Along such a cut, every live cell that is kept loses 0 or 1 neighbours, and no dead cell loses exactly 1. Straight cuts in the other directions tried, including horizontal and vertical, always did some damage.
+
+**This matches the forcing.** An S block is 3 columns wide, and a finite crystal wears away by about one S block per row. The free cut is that slanted edge. It also shows why a horizontal cut is the wrong one for a crystal: patching a crystal with a box around it took a border of 3 for a patch 41 rows by 5 columns, but 13 for one 5 rows by 41 columns.
+
+A finite piece can also be cut out without patching. This still life of 10 cells is part of the crystal:
+
+```
+.OO.....
+.O..OO..
+...OO..O
+......OO
+```
 
 **A possible way to split the problem.** Around any patch, one of these should be true:
 
