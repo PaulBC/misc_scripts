@@ -16,7 +16,7 @@ Each also comes without labels, as `...-p86400.rle`. The torus clock comes only 
 
 To see any of them running without Golly, open [`../life-clock.html`](../life-clock.html), a web page that sets it to the current time and reads the time from the cells. The page allows for carries that are still on their way, so its reading is right every second of the day.
 
-The page can also show any of them as a red LED panel.
+The page draws them all as a red LED panel.
 
 ## Quick start in Golly
 
