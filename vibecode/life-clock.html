@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   :root { --bg: #f4f2ec; --ink: #1f1d1a; --mut: #6a665d; --card: #fff; --line: #d9d5ca; --accent: #a8401a;
-          --board: #0d0c0b; --cell: #8b857c; --glider: #63c7ff; --min: #ffc93c; --hr: #ffffff; --half: #ff9d7a; }
+          --board: #0a0606; }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #181715; --ink: #ebe7de; --mut: #9d978b; --card: #23211e; --line: #3b3833; --accent: #ef8a5c; }
   }
@@ -81,7 +81,6 @@
         <button id="step">Step</button>
         <span class="row" id="speeds" role="group" aria-label="Speed"></span>
         <label class="chk"><input type="checkbox" id="labels" checked> Labels</label>
-        <label class="chk" title="Show the board as a red LED panel"><input type="checkbox" id="led"> LED</label>
         <span class="stats" id="stats"></span>
       </div>
       <div class="row">
@@ -120,7 +119,7 @@
       </section>
       <details class="card">
         <summary>How it works</summary>
-        <p>The glider gun, in blue, repeats every 60 generations. At one generation per second it is the second hand, and it fires one glider a minute.</p>
+        <p>The glider gun, by the seconds label, repeats every 60 generations. At one generation per second it is the second hand, and it fires one glider a minute.</p>
         <p>The gliders go through a chain of counters. Each one passes on every second, third, fourth or fifth glider and is left in a different shape each time. Those shapes are the digits. <span id="order"></span></p>
         <p>The last glider comes out once every twelve hours. It leaves a boat beside a small snake, or takes it away, which gives AM (no boat) and PM (a boat). Altogether it takes 86,400 generations to repeat, which is a day.</p>
         <p>All but Six boxes have counters with just two shapes. There, one glider turns a boat into a blinker, and the next turns it back and sends a glider out. That reaction <a href="https://conwaylife.com/forums/viewtopic.php?p=245217#p245217">turned up while making these clocks</a>, but it needed a long oscillator, a queen bee shuttle, beside it.</p>
@@ -151,8 +150,8 @@
 (function () {
   'use strict';
   // The clocks. Patterns are [x, y, RLE], in cells from the top left corner.
-  // "fixed" is every part of the dividers, for coloring. Each counter's "body" is
-  // the cells that must be there for it to work, and each of its shapes is a digit.
+  // Each counter's "body" is the cells that must be there for it to work, and each
+  // of its shapes is a digit.
   // A blinker counts as one shape in two positions.
   const CLOCKS = {
     horseshoe: {
@@ -172,13 +171,6 @@
       gun: [15, 32, '2b2o3b2o10b2o$2bobo3bo5b2o3bo$4bo3bob2o2bo5bo$4b2ob2obobobo4b2o$8bobobobob2o$3bob2ob5obobob5o$' +
         '3b2ob7obobobo3bo$7b5o2b5obo$7b5o2b8o$8b5o2b5o2bo$7b6o2b5ob2o$6b7o4bo$4b9o$b2ob10o$13o$3ob9o$bob11o$4b12o$4b1' +
         '3o$4b12o3b2o$2b3ob9o3bo2bo$bob2ob7o3b2obobo$bo5b4o5b3obo$2o5b4o5b4o$6b4o7b3o$5b4o!'],
-      fixed: [0, 0, '43b2o2bo$42bob4o$42bo$38bob2ob7o$38b2obobo6bo$14b3o26bob2o2b2o$14b5o2bo20b2ob2o$13b10o$13b10o$' +
-        '14bo2b5o$19b3o$54b2o$54bo$52bobo$52b2o3$62b2o$61b5o$62b4o$62b4o$42b2o17b4o$43bo17b4o$40b3o17b4o$28b3o9bo19b4' +
-        'o$23bo2b5o29b5o$22b10o11b2o17b2o$22b10o9b5o$23b5o2bo10b4o$23b3o15b4o$42b4o$8b2o32b4o$8bo34b4o$10bo26b2o4b4o$' +
-        '9b2o25bobo3b5o$36bo6b2o$30bo2bo3bo3$36bobo$37b2o$64b2o$64bo$45b2o19bo$46bo18b2o$46bobo14bo3b2o$47b2o14b4o2bo' +
-        '$66bob2o$63b2obo$4b2o57b2obob2o$3bo2bo59bob2o$3bobo60bo$2ob2ob3o55bobo$obo2bo3bo54b2o$3b7o$b3ob2o48b2o$o3b3o' +
-        'b4o43bo$4ob4o3bo43b3o$3bob2o4b2o45bo$2obob2o22bo$2obobo21b3o$b4o21bo$3bo22b2o$2b3o$2b4o$b5o17b2o$2obo18bo2bo' +
-        '$2obobo17b2o$3b2obo$3o3bo$o2b3o$3bo7b2o$12bo$9b3o$9bo!'],
       counters: [
         { unit: 'min', times: 1, wait: 19, side: 'tl', body: [0, 49, '4b2o$3bo2bo$3bobo$2obo2b3o$obo6bo$5bo2b2o$b3o$o7b4o$4obo2bo3bo$3bo7b2o$2obo25bo$o2bo23b3o$3bo22bo$26b2o4$o2bo$2obobo$3b2obo$3o3bo$o2b3o$3bo7b2o$12bo$9b3o$9bo!'],
           shapes: [[[8, 64, '2o$2o!']], [[10, 63, '2o$2o!']], [[8, 63, 'bo$obo$obo$bo!']], [[8, 64, '2o3b2o$2o2bo2bo$4bo2bo$5b2o!']], [[8, 64, '2o$2o2b2o$4bobo$5b2o!']]] },
@@ -216,13 +208,6 @@
       gun: [2, 20, '14bo4bo$7bo$8bo3bo$10bobob2obo$6bo3bobobo$3b2obobob5ob2o$4bobobob7o2bo$2bob5o2b5o$b8o2b5o$3b5o' +
         '2b5o$2ob5o2b6o$5bo4b7o$10b9o$9b10ob2o$10b13o$10b9ob3o$9b11obo$7b12o$6b13o$2b2o3b12o$bo2bo3b9ob3o$bobob2o3b7o' +
         'b2obo$2bob3o5b4o5bo$3b4o5b4o5b2o$3b3o7b4o$14b4o!'],
-      fixed: [0, 4, '56bob2o$56b2obo3$16b2o23b3o$17bo23b5o2bo$16bo19b2o2b10o$16b2o18bo3b10o$14b2o3bo14bobo4bo2b5o$2' +
-        'b2o9bo2b4o14b2o10b3o$b5o7b2obo$2b4o10bob2o$2b4o10bob2o$b4o8b2obo$b4o9bobo$4o8bo3bobo2bo$4o8b4o2b3o$5o12bo$2b' +
-        '2o3b3ob2o2bo3bo6b2o$6bo11bo8bo$6bo2bo14b3o$24bo2$20b2o$2bo$bo33b3o$30bo2b5o25bo$obo26b10o24bo$2bo26b10o2b2o$' +
-        '2b2o26b5o2bo4bo$30b3o7bo19b2o$37bo2b2o18bo$37b3o3bo14bobo$31bob2o5b4o14b2o$31b2obo2b2obo$34bobobobob2o$31b3o' +
-        'b2o3bob2o$30bo3bo2bo2bo$30b7obobo$33b2ob2o2bobo$28b4ob3o4bob3o$27bo3b4ob4o5bo$27b2o4b2obo7b2o4b2o$10bo22b2ob' +
-        'ob2o11bo$10b3o21bobob2o8b3o$13bo21b4o9bo$12b2o22bo$35b3o15b3o$34b4o10bo2b5o$15b2o17b5o8b10o$14bo2bo18bob2o7b' +
-        '10o$15b2o17bobob2o8b5o2bo$33bob2o11b3o$33bo4b2o$34b3obo$27b2o7bobo$27bo9bo$28b3o$30bo!'],
       counters: [
         { unit: 'min', times: 1, wait: 16, side: 'tl', body: [10, 37, '24bo2$24bobo$21b3o2bo$20bo$20b2o2bo$26b2o$18b4o$17bo3bo2bob4o$17b2o7bo$o25bob2o$3o23bo2bo$3bo22bo$2b' +
           'o4$26bo2bo$24bobob2o$23bob2o$23bo4b2o$24b3o$17b2o7bo$17bo$18b3o$20bo!'],
@@ -260,13 +245,6 @@
       gun: [62, 0, '2b2o10b2o3b2o$3bo3b2o5bo3bobo$2bo5bo2b2obo3bo$2b2o4bobobob2ob2o$5b2obobobobo$5obobob5ob2obo$o3' +
         'bobobob7ob2o$2bob5o2b5o$b8o2b5o$o2b5o2b5o$2ob5o2b6o$5bo4b7o$10b9o$9b10ob2o$10b13o$10b9ob3o$9b11obo$7b12o$6b1' +
         '3o$2b2o3b12o$bo2bo3b9ob3o$bobob2o3b7ob2obo$2bob3o5b4o5bo$3b4o5b4o5b2o$3b3o7b4o$14b4o!'],
-      fixed: [0, 1, '14b3o$14b5o2bo38b2o3b2o$13b10o37bobo3bo$13b10o39bo3bo2bo$14bo2b5o28b2ob2o$19b3o27bob2obo$11bo3' +
-        '7bo11bobo$11b3o31bob2ob7o4b2o$14bo30b2obobo6bo$13b2o35bob2o2b2o$49b2ob2o$4b2o$3bobo$3bo$2obo$bobob2o54b2o$bo' +
-        'bob2o54bo32b2o$2obo55bobo31bo2bo$o2b4o14b2o36b2o33bobo$b2o3bo14bobo67b3ob2ob2o$3b2o18bo66bo3bo2bobo$3bo19b2o' +
-        '65b7o$4b3o86b2ob3o$b3o2bo81b4ob3o3bo$bo2bo82bo3b4ob4o$4b2o43b2o36b2o4b2obo$50bo19bo22b2obob2o$36b3o8b3o20b3o' +
-        '21bobob2o$31bo2b5o8bo25bo21b4o$25b2o3b10o32b2o22bo$23b5o2b10o55b3o$23b4o4b5o2bo55b4o$23b4o4b3o41b2o17b5o$24b' +
-        '4o46bo2bo18bob2o$24b4o47b2o17bobob2o$25b4o64bob2o$25b4o64bo3b3o$6b3o15b5o65b3o2bo$bo2b5o16b2o60b2o7bo$10o77b' +
-        'o$10o78b3o$b5o2bo81bo$b3o!'],
       counters: [
         { unit: 'min', times: 1, wait: 19, side: 'tr', body: [70, 17, '24b2o$23bo2bo$24bobo$21b3o2bob2o$20bo6bobo$20b2o2bo$26b3o$18b4o7bo$17bo3bo2bob4o$17b2o7bo$o25bob2o$3o23bo2bo$3bo22bo$2b2o4$26bo2bo$24bobob2o$23bob2o$23bo3b3o$24b3o2bo$17b2o7bo$17bo$18b3o$20bo!'],
           shapes: [[[85, 32, '5b2o$b2o2b2o$obo$2o!']], [[90, 32, '2o$2o!']], [[88, 31, '2o$2o!']], [[89, 31, 'bo$obo$obo$bo!']], [[84, 32, 'b2o3b2o$o2bo2b2o$o2bo$b2o!']]] },
@@ -303,13 +281,6 @@
       gun: [0, 0, '5b2o2b2o$5bo2bobo9b2o$ob2obob2o10bo2bo$2obobo2b3o8bobob2o$5b6o9bob3o$4bo2b5o9b4o$4b7o7bo2b3o$b' +
         'o5b4o6b3o$b8o8b4o$13bo2b5o$3b4o2b13o$2bo2b17o$2b22o$5b20o$26o$o2bo2b3ob16o$5b2o4b11o2b2o$3bobo6b8o5bo$b3o2bo' +
         '5b10o$o4b2o7bobo3b2o$2o11b3o4bo$13b4o4b3o$14b2o7bo!'],
-      fixed: [0, 4, '2o10$48b2o$47bo2bo$48bobo$45b3ob2ob2o$44bo3bo2bobo$44b7o$47b2ob3o$42b4ob3o3bo$41bo3b4ob4o$41b2' +
-        'o4b2obo$8b3o13bo8bobo11b2obob2o$8b5o2bo8b3o7b2o12bobob2o$7b10o10bo6bo14b4o$7b10o9b2o22bo$8bo2b5o33b3o$13b3o3' +
-        '2b4o$29b2o17b5o$28bo2bo18bob2o$29b2o17bobob2o$47bob2o$47bo4b2o$46b2o5bo$41b2o9bo$41bo10b2o$42b3o$44bo$37b3o$' +
-        '32bo2b5o$31b10o$31b10o$23bo8b5o2bo$3b2o16b3o8b3o$2b5o13bo21bo$3b4o13b2o18b3o$3b4o32bo$2b4o33b2o$2b4o$b4o43b2' +
-        'o$b4o43bobo$b5o44bo$3b2o5b2o38bob2o$9bobo35b2obo2bo$9bo37b2obobo$8b2o40bob2o$31b2o14b4o2bo$30bobo14bo3b2o$30' +
-        'bo18b2o$29b2o19bo$17b2ob2o27bo$13b2o2b2obo3b2o23b2o$13bo6bobo2bo$14b7ob2o$21bo$16b2obobo$16b2ob2o$27b2o$26b5' +
-        'o$27b4o$27b4o$26b4o$26b4o$25b4o$25b4o19b2o$25b5o16bo2bo$27b2o17b2o!'],
       counters: [
         { unit: 'min', times: 1, wait: 19, side: 'tr', body: [24, 14, '24b2o$23bo2bo$24bobo$21b3o2bob2o$20bo6bobo$20b2o2bo$26b3o$18b4o7bo$17bo3bo2bob4o$17b2o7bo$o25bob2o$3o23bo2bo$3bo22bo$2b2o4$26bo2bo$24bobob2o$23bob2o$23bo4b2o$29bo$17b2o$17bo$18b3o$20bo!'],
           shapes: [[[38, 29, 'b2o3b2o$o2bo2b2o$o2bo$b2o!']], [[39, 29, '5b2o$b2o2b2o$obo$2o!']], [[44, 29, '2o$2o!']], [[42, 28, '2o$2o!']], [[43, 28, 'bo$obo$obo$bo!']]] },
@@ -347,14 +318,6 @@
       gun: [73, 20, '14b4o$3b3o7b4o$3b4o5b4o5b2o$2bob3o5b4o5bo$bobob2o3b7ob2obo$bo2bo3b9ob3o$2b2o3b12o$6b13o$7b12o$' +
         '9b11obo$10b9ob3o$10b13o$9b10ob2o$10b9o$5bo4b7o$2ob5o2b6o$o2b5o2b5o$b8o2b5o$2bob5o2b5o$o3bobobob7ob2o$5obobob' +
         '5ob2obo$5b2obobobobo$2b2o4bobobob2ob2o$2bo5bo2b2obo3bo$3bo3b2o5bo3bobo$2b2o10b2o3b2o!'],
-      fixed: [0, 0, '29b2obo9b2o2bo57bo$29bob2o8bob4o55b3o$41bo59bo$39b2ob7o52b2o7bo$37bo2bobo6bo58b3o2bo$37b2o3bob' +
-        '2o2b2o57bo3b3o$41b2ob2o7b2o52bob2o$54bo34b2o17bobob2o$52bo35bo2bo18bob2o$52b5o32b2o17b5o$4b2o50bo51b4o$5bo44' +
-        'b4o55b3o$3bo19b2o25bo2bo32b2o22bo$3b2o18bo63bo21b4o$b2o3bo14bobo33b2o25b3o21bobob2o$o2b4o14b2o29b2obo2bo25bo' +
-        '22b2obob2o$2obo48b2ob2o44b2o4b2obo$bobob2o18bo75bo3b4ob4o$bobob2o18b3o74b4ob3o3bo$2obo24bo26bo51b2ob3o$3bo23' +
-        'b2o26b3o46b7o$3bobo35b2o15bo45bo3bo2bobo$4b2o36bo14b2o46b3ob2ob2o$11b2o26b3o66bobo$11bo27bo67bo2bo$8b2obo3b2' +
-        'o91b2o$6bo2bob2o2b2o$6b2obo27b2o$9bo5b2o20bobo$9b2o5bo22bo27b2o$14bo24b2o26bobo$14b2o53bo$69b2o3$27b2ob2o$23' +
-        'b2o3bob2o2b2o$23bo2bobo6bo21b2ob2o$25b2ob7o18b2o3bob2o2b2o$27bo25bo2bobo6bo$27bob4o22b2ob7o$28b2o2bo24bo$57b' +
-        'ob4o$58b2o2bo!'],
       counters: [
         { unit: 'min', times: 1, wait: 19, side: 'tl', body: [84, 0, '20bo$18b3o$17bo$17b2o7bo$24b3o2bo$23bo3b3o$23bob2o$24bobob2o$26bo2bo4$2b2o$3bo22bo$3o23bo2bo$o25bob2o$17b2o7bo$17bo3bo2bob4o$18b4o7bo$26b3o$20b2o2bo$20bo6bobo$21b3o2bob2o$24bobo$23bo2bo$24b2o!'],
           shapes: [[[104, 9, '2o$2o!']], [[102, 10, '2o$2o!']], [[103, 8, 'bo$obo$obo$bo!']], [[98, 7, 'b2o$o2bo$o2bo2b2o$b2o3b2o!']], [[99, 7, '2o$obo$b2o2b2o$5b2o!']]] },
@@ -486,7 +449,7 @@
   // live cell). A counter that leaves its resting shape has been hit by its
   // glider, so it already counts as its next digit.
   const PAD = 8, SETTLE = 12, STUCK = 170, DAY = 86400;        // cells, then generations
-  let CLOCK, AW, AH, counters = [], gun, kindOf, owner, salt, hashes, clockCells;
+  let CLOCK, AW, AH, counters = [], gun, owner, salt, hashes, clockCells;
   const area = (x, y) => (x >= -PAD && y >= -PAD && x < CLOCK.w + PAD && y < CLOCK.h + PAD) ? (y + PAD) * AW + x + PAD : -1;
   let seed = 20261227;
   const rnd = () => { seed = Math.imul(seed ^ (seed >>> 15), 2246822519) + 1640531527 | 0; return Math.imul(seed ^ (seed >>> 13), 3266489917) | 1; };
@@ -495,16 +458,13 @@
   function useClock(name) {
     CLOCK = CLOCKS[name]; CLOCK.name = name;
     AW = CLOCK.w + 2 * PAD; AH = CLOCK.h + 2 * PAD;
-    kindOf = new Int8Array(AW * AH);                 // 0 other, 1 fixed part, 2 + i shape of counter i
     owner = new Int8Array(AW * AH).fill(-1);         // the counter that watches this cell, or the gun
     salt = new Int32Array(AW * AH);
     const n = CLOCK.counters.length, watch = (cells, i) => { for (const [x, y] of cells) { const p = area(x, y); if (owner[p] < 0) { owner[p] = i; salt[p] = rnd(); } } };
     hashes = new Int32Array(n + 1);
-    for (const [x, y] of place(CLOCK.fixed)) kindOf[area(x, y)] = 1;
     counters = CLOCK.counters.map((c, i) => {
       const body = place(c.body), shapes = c.shapes.map(ways => ways.map(place)), all = shapes.flat(2);
       watch(body, i); watch(all, i);
-      for (const [x, y] of all) kindOf[area(x, y)] = 2 + i;
       const rest = shapes.map(ways => ways.map(s => body.concat(s).reduce((h, [x, y]) => h ^ salt[area(x, y)], 0)));
       const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
       const box = { x: Math.min(...xs) - 1, y: Math.min(...ys) - 1, x1: Math.max(...xs) + 2, y1: Math.max(...ys) + 2 };
@@ -639,8 +599,6 @@
   // ---------------------------------------------------------------- Board
   const board = $('board'), g = board.getContext('2d');
   const view = { x: 0, y: 0, z: 8 };       // centre, and pixels per cell
-  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const COLOR = { cell: css('--cell'), glider: css('--glider'), min: css('--min'), hr: css('--hr'), half: css('--half'), board: css('--board') };
   let dirty = true, bw = 0, bh = 0, fitted = true;
   const toCell = (px, py) => [Math.floor((px - bw / 2) / view.z + view.x), Math.floor((py - bh / 2) / view.z + view.y)];
 
@@ -660,7 +618,7 @@
     view.x += (px - bw / 2) * (1 / view.z - 1 / z); view.y += (py - bh / 2) * (1 / view.z - 1 / z);
     view.z = z; fitted = false; dirty = true;
   }
-  // The LED view: a red panel. One picture of an unlit dot is tiled across it, and
+  // The board is drawn as a red LED panel. One picture of an unlit dot is tiled across it, and
   // one of a lit dot, with its glow, is stamped on each live cell.
   const picture = (n, draw) => { const c = document.createElement('canvas'); c.width = c.height = n; draw(c.getContext('2d')); return c; };
   const DOT = 0.4;                                   // radius, as a part of a cell
@@ -671,64 +629,43 @@
     const face = q.createRadialGradient(64, 64, 0, 64, 64, 64 * DOT);
     face.addColorStop(0, '#ff8a66'); face.addColorStop(0.55, '#ff4226'); face.addColorStop(1, '#ee2410'); q.fillStyle = face; q.beginPath(); q.arc(64, 64, 64 * DOT, 0, 7); q.fill();
   });
-  const LED_BACK = '#0a0606';
+  const BACK = '#0a0606', LABEL = '#efe6dc';
 
   function paint() {
-    const r = Math.min(window.devicePixelRatio || 1, 2), z = view.z, labels = labelled(), led = $('led').checked;
+    const r = Math.min(window.devicePixelRatio || 1, 2), z = view.z, labels = labelled();
     g.setTransform(r, 0, 0, r, 0, 0);
-    g.fillStyle = led ? LED_BACK : COLOR.board; g.fillRect(0, 0, bw, bh);
+    g.fillStyle = BACK; g.fillRect(0, 0, bw, bh);
     const ox = bw / 2 - view.x * z, oy = bh / 2 - view.y * z;
     // a board that wraps is a panel with a rim; any other goes on for ever
     const [px, py, pw, ph] = CLOCK.wrap ? [ox, oy, CLOCK.w * z, CLOCK.h * z] : [0, 0, bw, bh];
-    if (led && z >= 3) {
+    if (z >= 3) {
       const dots = g.createPattern(unlit, 'repeat');
       dots.setTransform(new DOMMatrix([z / 64, 0, 0, z / 64, ox, oy]));
       g.fillStyle = dots; g.fillRect(px, py, pw, ph);
     }
-    if (CLOCK.wrap) { g.strokeStyle = led ? '#ffffff1c' : '#ffffff38'; g.lineWidth = 1; g.strokeRect(px - 1.5, py - 1.5, pw + 3, ph + 3); }
-    if (z >= 9 && !led) {
-      g.strokeStyle = '#ffffff12'; g.lineWidth = 1; g.beginPath();
-      const x1 = Math.min(bw, px + pw), y1 = Math.min(bh, py + ph), x0 = Math.max(0, px), y0 = Math.max(0, py);
-      for (let x = CLOCK.wrap ? px : ox - Math.floor(ox / z) * z; x <= x1; x += z) { g.moveTo(x, y0); g.lineTo(x, y1); }
-      for (let y = CLOCK.wrap ? py : oy - Math.floor(oy / z) * z; y <= y1; y += z) { g.moveTo(x0, y); g.lineTo(x1, y); }
-      g.stroke();
-    }
+    if (CLOCK.wrap) { g.strokeStyle = '#ffffff1c'; g.lineWidth = 1; g.strokeRect(px - 1.5, py - 1.5, pw + 3, ph + 3); }
     if (labels) {
       // Where there is room, each box also says what it is worth.
       const f = Math.max(10, Math.min(22, z * 2.4)), roomy = z >= 6, gap = Math.max(3, z * 0.5);
       g.font = '600 ' + f + 'px system-ui, sans-serif'; g.textBaseline = 'top'; g.lineWidth = Math.max(1.25, z * 0.18);
       for (const c of counters) {
         const d = digit(c), x = ox + c.box.x * z, y = oy + c.box.y * z, x1 = ox + c.box.x1 * z, y1 = oy + c.box.y1 * z;
-        g.strokeStyle = g.fillStyle = COLOR[c.unit];
-        g.globalAlpha = 0.65; g.strokeRect(x, y, x1 - x, y1 - y); g.globalAlpha = 1;
+        g.strokeStyle = g.fillStyle = LABEL;
+        g.globalAlpha = 0.5; g.strokeRect(x, y, x1 - x, y1 - y); g.globalAlpha = 1;
         const text = d === null ? '?' : c.unit === 'half' ? (d ? 'PM' : 'AM') : d + (roomy ? ' ' + c.unit : ''), side = c.side;
         g.textAlign = side === 'l' || side === 'tr' || side === 'br' ? 'right' : 'left';
         const tx = side === 'l' ? x - gap : side === 'r' ? x1 + gap : side[1] === 'r' ? x1 : x;
         const ty = side[0] === 't' ? y - gap - f * 0.9 : side[0] === 'b' ? y1 + gap : (y + y1 - f * 0.9) / 2;
         g.fillText(text, tx, ty);
       }
-      g.textAlign = 'left'; g.fillStyle = COLOR.glider;
+      g.textAlign = 'left';
       g.fillText((gun.second === null ? '?' : gun.second) + (roomy ? ' sec' : ''), ox + CLOCK.sec[0] * z, oy + CLOCK.sec[1] * z);
     }
-    if (led) {
-      g.fillStyle = '#ff4226';
-      for (let i = 0; i < life.n; i++) {
-        const x = ox + keyX(life.a[i]) * z, y = oy + keyY(life.a[i]) * z;
-        if (x < -2 * z || y < -2 * z || x > bw + z || y > bh + z) continue;
-        if (z >= 3) g.drawImage(lit, x - z / 2, y - z / 2, 2 * z, 2 * z); else g.fillRect(x, y, Math.max(z, 1), Math.max(z, 1));
-      }
-      return;
-    }
-    const size = z >= 4 ? z - Math.max(0.6, z * 0.1) : Math.max(z, 1), layers = { cell: [], glider: [], min: [], hr: [], half: [] };
+    g.fillStyle = '#ff4226';
     for (let i = 0; i < life.n; i++) {
-      const cx = keyX(life.a[i]), cy = keyY(life.a[i]), x = ox + cx * z, y = oy + cy * z;
-      if (x < -z || y < -z || x > bw || y > bh) continue;
-      const p = labels ? area(cx, cy) : -1, k = p < 0 ? 0 : kindOf[p];
-      layers[!labels ? 'min' : k === 0 ? 'glider' : k === 1 ? 'cell' : counters[k - 2].unit].push(x, y);
-    }
-    for (const name in layers) {
-      g.fillStyle = COLOR[name];
-      for (let i = 0; i < layers[name].length; i += 2) g.fillRect(layers[name][i], layers[name][i + 1], size, size);
+      const x = ox + keyX(life.a[i]) * z, y = oy + keyY(life.a[i]) * z;
+      if (x < -2 * z || y < -2 * z || x > bw + z || y > bh + z) continue;
+      if (z >= 3) g.drawImage(lit, x - z / 2, y - z / 2, 2 * z, 2 * z); else g.fillRect(x, y, Math.max(z, 1), Math.max(z, 1));
     }
   }
   new ResizeObserver(() => {
@@ -754,8 +691,8 @@
       const group = document.createElement('div'); group.className = 'key'; rows[c.i] = group;
       return c.shapesXY.map((s, v) => {
         const box = document.createElement('div'), pic = document.createElement('canvas');
-        pic.width = pic.height = 80; const q = pic.getContext('2d'); q.fillStyle = COLOR[c.unit];
-        for (const [x, y] of s) q.fillRect((x - (x0 + x1) / 2 + n / 2 - 0.5) * u, (y - (y0 + y1) / 2 + n / 2 - 0.5) * u, u * 0.9, u * 0.9);
+        pic.width = pic.height = 80; const q = pic.getContext('2d');
+        for (const [x, y] of s) q.drawImage(lit, (x - (x0 + x1) / 2 + n / 2 - 1) * u, (y - (y0 + y1) / 2 + n / 2 - 1) * u, 2 * u, 2 * u);
         box.append(pic, c.unit === 'half' ? (v ? 'PM' : 'AM') : String(v * c.times)); group.append(box);
         return box;
       });
@@ -897,14 +834,6 @@
   $('pan').onclick = () => useTool('pan'); $('draw').onclick = () => useTool('draw');
   $('zoomIn').onclick = () => zoom(1.4); $('zoomOut').onclick = () => zoom(1 / 1.4);
   $('now').onclick = now; $('labels').onchange = () => { dirty = true; };
-  // Going to the LED view hides the labels, and coming back restores them. They can still be switched on there.
-  let labelsWere = true;
-  const setLed = on => {
-    $('led').checked = on;
-    if (on) { labelsWere = $('labels').checked; $('labels').checked = false; } else $('labels').checked = labelsWere || $('labels').checked;
-    dirty = true;
-  };
-  $('led').onchange = () => setLed($('led').checked);
   $('clear').onclick = () => { remember(); setCells([], 0); readAfresh(); intact = false; playing = false; useTool('draw'); restart(); refresh(); };
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
@@ -974,9 +903,9 @@
   });
 
   $('which').onclick = e => { const b = e.target.closest('button'); if (b) choose(b.dataset.v); };
-  // The address can pick a clock, the LED view or both, as in #torus,led. Bowtie used to be called legible.
+  // The address can pick a clock, as in #torus. Bowtie used to be called legible.
   const asked = location.hash.slice(1).replace('legible', 'bowtie').split(',');
-  useClock(asked.find(a => CLOCKS[a]) || 'horseshoe'); setLed(asked.includes('led')); buildKey(); fit();
+  useClock(asked.find(a => CLOCKS[a]) || 'horseshoe'); buildKey(); fit();
   now();
   requestAnimationFrame(frame);
 }());
