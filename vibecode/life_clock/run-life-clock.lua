@@ -14,7 +14,7 @@ if not rate then
 end
 if info:find("[Nn]ot set to a") then g.exit("This clock isn't set to a time of day.") end
 
-local ampm = info:find("eriod 86400", 1, true)  -- a 24-hour clock, with an AM/PM box
+local ampm = info:find(string.format("eriod %d,", 86400 * rate), 1, true)  -- a 24-hour clock, with an AM/PM box
 local day = ampm and 86400 or 43200
 
 local offset = 0                              -- time at generation 0, in seconds after midnight or 12:00:00
