@@ -2,7 +2,8 @@
 
 Half-kites and half-darts with braids sunk into both faces, for printing in two colors. Neighbors always have opposite
 faces up, so every tile can be used either way. All sides snap together. The middle edge of a full kite or dart has its
-snap off to one end and a small key at the other, so the pieces only go together the right way.
+snap off to one end and a small key at the other, so the pieces only go together the right way. That snap also has a
+small lip, so a full kite or dart holds together by itself.
 
     python make_tiles.py                               kite and dart halves, 15 mm short side
     python make_tiles.py --side-mm 20 --depth-mm 0.8   bigger, with deeper braids
@@ -14,6 +15,7 @@ snap off to one end and a small key at the other, so the pieces only go together
 | `--depth-mm` | 0.6 | depth of the braids on each face |
 | `--kerf-mm` | 0.2 | space between the braided faces |
 | `--snap-kerf-mm` | 0.15 | space between the snap layers; less is tighter |
+| `--lip-mm` | 0.42 | lip on the middle snaps; less is easier to press in |
 | `--slide` | | halves that slide together along the middle instead of snapping |
 | `--slide-kerf-mm` | 0.15 | space in a sliding seam |
 
