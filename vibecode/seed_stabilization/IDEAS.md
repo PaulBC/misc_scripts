@@ -73,7 +73,7 @@ The hope is that the second only happens with crystals. This is like the usual t
 
 The [edge lemma](edges/FRINGE.md) doesn't directly say that a wall works. It is about an edge with nothing above the blank side. Under a wall, rows 1 to *k* carry on across the top, and there is another live side facing.
 
-It can still be used one level down. If rows *k* + 1 and *k* + 2 both have a gap of dead cells, those two rows act as a new seed, and nothing above them matters. Each side of the gap needs at most 4 columns, and 2 dead ones between them keep them apart. So **a gap of 10 columns, dead in two rows in a row, separates the two sides**, for the 9 rows starting at row *k* + 1.
+It can still be used one level down. If rows *k* + 1 and *k* + 2 both have a gap of dead cells, those two rows act as a new seed, and nothing above them matters. Each side of the gap needs at most 4 columns, and 2 dead ones between them keep them apart. So **a gap of 10 columns, dead in two rows in a row, separates the two sides**, for the 10 rows below row *k* + 2.
 
 A wall is only 2 columns wide and leaves no room for that. Something in between may be enough most of the time: 89% of the repeating seeds in [`edges/`](edges/README.md) needed no extra columns at all. How often gaps of each width can be found hasn't been measured.
 
