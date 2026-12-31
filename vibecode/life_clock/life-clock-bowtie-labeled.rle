@@ -1,7 +1,7 @@
 #N 24-hour clock, 100 x 43, labeled
 #C Found by sliding the moving parts of an earlier layout closer together,
 #C with a SAT solver designing still lifes to hold each arrangement up.
-#C Replaces the 106 x 46 legible clock, now in more/.
+#C Bowtie, called legible at first. Replaces the 106 x 46 version, now in more/.
 #C Period 86400, one generation per second. Generation 0 is 11:51:11 AM.
 #C Each red box holds one digit. Find its shape in the key below, then add.
 #C Hour boxes have dots above, minute boxes dots below; more dots means a bigger value.

@@ -1,7 +1,7 @@
 """Make a clock smaller by sliding its moving parts closer and working out new still lifes to hold them up.
 
     pip install python-sat
-    python squeeze.py examples/legible-106x46.json --seconds 1800 --seed 1 --out smaller
+    python squeeze.py examples/bowtie-106x46.json --seconds 1800 --seed 1 --out smaller
 
 It starts from the json of a finished 24-hour clock. Each time it finds a smaller one it writes smaller.rle and
 smaller.json (for label.py). It is random, so try several seeds, and start again from its own output.

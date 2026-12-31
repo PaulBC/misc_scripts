@@ -1,7 +1,7 @@
 #N Period-960 glider gun, 49 x 27
 #C From Catagolue, sent by Paul Callahan. Its discoverer is not listed there.
 #C A period-30 stream passes a period-64 oscillator. The two only line up every 960
-#C generations, so one glider in 32 gets through. Used in the 16-speed legible clock.
+#C generations, so one glider in 32 gets through. Used in the 16-speed clock.
 x = 51, y = 32, rule = LifeHistory
 4$36.3B2AB$29.B4.4B3A3B$28.2AB.3BAB2A7B$28.2A5BA2BA7B$29.6BAB2A7B$29.
 9B3A5B.2A$25.4B2.B4.3B2AB.2BA2.A$23.7B14.B3A$11.2A9.9B13.B$.2A6.2B2AB
