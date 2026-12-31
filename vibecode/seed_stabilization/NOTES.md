@@ -1,6 +1,6 @@
 # Where things stand
 
-**Read this first**, whether you are a person or an AI assistant picking this up. It says what is known, what was already tried, and what is easy to get wrong. The [README](README.md) describes the folders, the [Glossary](GLOSSARY.md) the terms, and [PRIOR_WORK](PRIOR_WORK.md) who did what. Last updated December 30, 2026.
+**Read this first**, whether you are a person or an AI assistant picking this up. It says what is known, what was already tried, and what is easy to get wrong. The [README](README.md) describes the folders, the [Glossary](GLOSSARY.md) the terms, and [PRIOR_WORK](PRIOR_WORK.md) who did what. Last updated December 31, 2026.
 
 ## The question
 
@@ -17,6 +17,8 @@ The belief behind most of this work: **only crystals need more than about 10 row
 5. **A wall doesn't guarantee that its two sides can be finished.** Putting it in changes the rows, and a side can become a dead end.
 6. **Coverage of random seeds is a solved problem.** The automata in `finish_dfa/` and `approx_dfa/` settle 99.99% of them at 40 columns. A new method is only interesting if it does something for the hard ones, or proves something.
 7. **Look before calling something new or untried.** Search this file, the thread, [`wall_census/`](../wall_census/README.md) and PRIOR_WORK. The same ideas have come back several times.
+8. **Check that a "record" can occur in a still life.** Test the row above the seed, and both sides of a home. An 11-row record from an overnight run turned out to be impossible.
+9. **A home is a wall with its cells written down.** Pictures of finished seeds only show that walls exist. What homes add is the claim that you can go on from every one of them.
 
 ## What is known
 
@@ -31,6 +33,8 @@ The belief behind most of this work: **only crystals need more than about 10 row
 | 4 columns are enough at every depth | Open | `edges/` |
 | A crystal piece with *s* S blocks is finished by row *s* + 3 | Seen in 1,260 samples | `forcing/` |
 | Seeds without a long crystal that need 8, 9 and 10 rows | Examples | `hard_seeds/` |
+| Every straight edge of an exactly-4 pattern whose S-Y chains have at most 1, 2 or 3 skews can be finished in 6, 7 or 8 rows | Proved by computer, any length, corners not covered | [`cuts/`](cuts/README.md) |
+| Walls can be at most 7 columns apart, with 12 rows, in random hard seeds of 40 columns with no long crystal | Seen in 784 samples. A seed built on purpose needs 21. | [`trips/`](trips/README.md) |
 | There is a limit on depth for seeds without a crystal | Open | |
 
 ## What was tried, and why it stopped
@@ -43,14 +47,26 @@ The belief behind most of this work: **only crystals need more than about 10 row
 | Walls close together | Can't be done inside a crystal. For everything else it looks true, but every attempt at a proof grew too big. |
 | A fixed list of homes | The list kept growing. Replaced by using all of them, in `trips/`. |
 | Listing the bad windows | New ones turn up at every width. |
+| Follow every suppressor in an exactly-4 pattern | Makes a slanted box around a crystal, but can grow for ever in other patterns. Most of that growth isn't forced. |
 | Always having a next home to go to | Proved for some seeds, in `home_rule/`. Covers far fewer than the automata. |
 
 ## Ideas still open
 
 - **Cut along a contour** instead of a row. The skew crystal can be cut for free along a slanted line. See [IDEAS](IDEAS.md).
+- **Walking around a patch** to find a good cut in the still life it came from. New on December 30, and the most promising so far. See [`cuts/`](cuts/README.md).
 - **The edge lemma at every depth.**
 - **Seams.** What can live in the strip between two crystals, and for how long? The seam in the 406-column seed isn't periodic. Callahan's point: a seam that could be repeated for ever, but not ended, would be a **counterexample to finitization**. None has been found.
 - **Hunting** for deep seeds without crystals, in `hunt/`, and for stuck homes, in `trips/`.
+
+## Seams between two crystals
+
+From a search around December 19 of every seam 1 to 13 columns wide between two plain skew crystals that lean towards each other. It was only in private notes until now.
+
+| Seam width | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 to 11 | 12 to 13 |
+|---|---|---|---|---|---|---|---|---|---|
+| First row that is impossible, at worst | 6 | 8 | 13 | 21 | 31 | 41 | 53 | 65 | 66 |
+
+Callahan's explanation for why it levels off: a wide seam has choices left, so it no longer has to break. Some seams can go on for ever by choice. One of 4 columns repeats every 27 rows. Whether such a seam can always be ended isn't known. Not covered: seams of 14 or more columns, and crystals with Y's.
 
 ## The thread, post by post
 
