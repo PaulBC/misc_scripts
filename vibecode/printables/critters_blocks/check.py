@@ -1,7 +1,7 @@
 """Check that the blocks fit together and follow the Critters rule. Needs numpy and manifold3d.
 
     python check.py
-    python check.py --size-mm 24 --peg-mm 4
+    python check.py --size-mm 10.6
 
 Runs a spaceship for its whole period, stacks the blocks it calls for, pegs every block to all its neighbors,
 and looks for anything that overlaps. Then it drops blocks straight down into place and tries each bump in each dent."""
@@ -63,9 +63,11 @@ def spaceship():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--size-mm", type=float, default=20)
-    ap.add_argument("--peg-mm", type=float, default=3)
+    ap.add_argument("--hole-mm", type=float, help="default 0.22 of the block")
     a = ap.parse_args()
-    size, width = a.size_mm, a.peg_mm
+    size = a.size_mm
+    hole = round(0.22*size, 1) if a.hole_mm is None else a.hole_mm
+    width = hole - M.LOOSE if hole else 0
     tall = size/np.sqrt(2)  # from one layer to the next
 
     after = [M.critters(c) for c in itertools.product((0, 1), repeat=4)]
@@ -103,18 +105,21 @@ def main():
         print("%d pegs, largest overlap %.4f mm3" % (pegs//2, hit))
         assert hit < 1e-3
 
-        # a rod one way, pegs the other way on both sides of it, and a key, all in and around one block
-        rod = M.rod(3*size, width).rotate((45, 0, 0))
-        joiners = [rod, M.key(size).rotate((180, 0, 0)).translate((size/2, size/2, 0))] + [
-            peg.rotate((0, 0, 90)).translate((0, side*size/2, 0)) for side in (-1, 1)]
-        hit = max((p ^ q).volume() for p, q in itertools.combinations(joiners, 2))
+        # in and around one block: rods both ways, or a rod one way and pegs the other, with a key either way
+        over = M.rod(3*size, width)
+        under = over.rotate((180, 0, 0))
+        key = M.key(size).rotate((180, 0, 0)).translate((size/2, size/2, 0))
+        pegs = [peg.rotate((0, 0, 90)).translate((0, side*size/2, 0)) for side in (-1, 1)]
+        sets = [under, over.rotate((0, 0, 90)), key], [under, *pegs, key], [over, *pegs, key]
+        hit = max((p ^ q).volume() for joiners in sets for p, q in itertools.combinations(joiners, 2))
         for kind in M.KINDS:
             keyed = M.block([int(k) for k in kind], size, pin_width=width, keyed=True).rotate((0, 0, 45))
-            hit = max([hit] + [(j ^ keyed.rotate((0, 0, 90*turn))).volume() for j in joiners for turn in range(4)])
+            hit = max([hit] + [(j ^ keyed.rotate((0, 0, 90*turn))).volume()
+                               for joiners in sets for j in joiners for turn in range(4)])
             for up in np.arange(0, size/2, 0.5):  # the key going in, and the next block over it
-                hit = max(hit, (joiners[1].translate((0, 0, up)) ^ keyed).volume())
-            hit = max(hit, (joiners[1].translate((-size/2, -size/2, -tall)) ^ keyed).volume())
-        print("rod, pegs and key together, largest overlap %.4f mm3" % hit)
+                hit = max(hit, (key.translate((0, 0, up)) ^ keyed).volume())
+            hit = max(hit, (key.translate((-size/2, -size/2, -tall)) ^ keyed).volume())
+        print("rods both ways, pegs and key, largest overlap %.4f mm3" % hit)
         assert hit < 1e-3
 
     drop = 0.0

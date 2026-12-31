@@ -24,20 +24,21 @@ makes patterns stand out, as in the picture.
 To build, set the first layer in the base with whatever blocks you like. For each pit after that, find the block that
 fits. Single blocks tip over, so join them as you go. There are three ways, and they can be mixed:
 
+- **Rods** go through a whole row from the side and hold it firmly. They are three-sided, so two can cross inside a
+  block, wide side to wide side. Put all of one direction in wide side up, then the others over them wide side down.
 - **Pegs** are short and join two neighbors. Peg a cluster of 2x2 or more together and lower it straight in. They hold
   by fit alone, so try a few with `--peg-play-mm` to suit your printer.
-- **Rods** go through a whole row from the side and hold it firmly. Two rods cannot cross inside a block, so turn them
-  the other way on the next layer, or use pegs across them.
 - **Keys** drop into the pocket where four corners meet, and the next block locks them in, like a burr puzzle. They need
   blocks made with `--keys`, 16 mm or bigger.
 
 The blocks print upright with no supports. A brim helps, since they stand on a small foot.
 
-    python make_blocks.py                              the files in stl/, 20 mm blocks, 3 mm pegs and rods
-    python make_blocks.py --size-mm 10.6 --peg-mm 1.2  smaller
-    python make_blocks.py --keys                       adds corner holes and a key
-    python check.py                                    stacks a spaceship and tests the fit
+    python make_blocks.py                 the files in stl/, 20 mm blocks
+    python make_blocks.py --size-mm 10.6  smaller
+    python make_blocks.py --keys          adds corner holes and a key
+    python check.py                       stacks a spaceship and tests the fit
 
-`--base` sets how many pits the base has along each side. `--peg-mm 0` leaves out the holes.
+`--base` sets how many pits the base has along each side. `--hole-mm` sets the size of the holes in the sides, and 0
+leaves them out.
 
 Needs numpy and manifold3d.
