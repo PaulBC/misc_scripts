@@ -4,11 +4,33 @@
 
 > **Edge lemma (conjecture).** Take a seed that is blank to the right of column 0. If it can be finished at all, it can be finished with nothing live beyond column 4.
 
-The question is Paul Callahan's: a filling may have to use column 1, but it should not keep going. **It isn't proved.** The 4 is the most that has turned up so far, not a number with a reason behind it.
+The question is Paul Callahan's: a filling may have to use column 1, but it should not keep going.
 
-It hasn't been needed for the automata, which follow the blank columns exactly for a fixed number of rows. An argument that works for every depth would need it, or something like it. For example, it is needed to say that a wide enough gap between two seeds always leaves room for a wall.
+**It is proved for the first 9 rows, for seeds of any length.** Take any seed and any filling, however far to the right it spreads, that keeps rows B to 8 stable. Then it can be changed to one with nothing live beyond column 4 in rows 1 to 9. Only the last 27 columns of the seed's filling have to change, and what is further left stays as it is. **3 columns are not enough,** as `3302000221` shows.
+
+What is missing is the same for every depth at once. The changed filling keeps rows B to 8 stable, but it might get stuck further down.
 
 **Compare Hickerson's constant-border conjecture** (see [prior work](../PRIOR_WORK.md)). It said that a border of constant width is enough to complete any patch of still life. Skew crystals disproved it, because they can force more and more rows. The edge lemma says that a border of constant width may still be enough *to the sides* of a seed, even if not below it.
+
+## The proof for 9 rows
+
+`any_length.cpp` reads a seed leftwards from its last column. For each ending it works out which fillings can be continued to the right at all, and which can be continued with nothing live beyond column 4. As soon as these are the same, that ending is settled, because whatever is further left makes no difference. If the second were ever empty when the first isn't, 4 columns would be ruled out.
+
+**Every ending gets settled, and none rules out 4 columns.**
+
+| Rows | Columns at the end of the seed before everything is settled |
+|---|---|
+| 3 | 2 |
+| 4 | 3 |
+| 5 | 13 |
+| 6 | 14 |
+| 7 | 16 |
+| 8 | 27 |
+| 9 | 27 |
+
+If these numbers stop growing, the lemma holds at every depth, because the same change would work however far down one looks. That isn't known.
+
+As a separate test, a SAT solver was given 2,325 fillings of 93 seeds that used more than 4 columns, 9 rows deep. Every one could be changed to use 4 or fewer, touching only the last 22 columns of the seed.
 
 ## How many columns are really needed?
 
@@ -28,8 +50,6 @@ Every window of 1 to 10 columns, not counting ones that end in a blank column:
 **These are exact at any depth, except for 14 windows.** The same number of columns is needed however deep a filling goes, and is enough within 6 rows (8 for three of the windows). The 14 are crystals, which can't be finished when they go on for ever. They need at least 0 to 3 columns, looking 9 rows down, and the table counts them that way.
 
 **Longer windows didn't need more.** About 170,000 possible windows of 6 to 27 columns were tried, most of them with endings chosen to be bad. 1,331 needed 4 columns and none needed 5. The 25 of those looked at all end in `210221`.
-
-So what matters seems to be the last few columns of the seed. That may be the way to a proof.
 
 **Finite seeds** agree. `extra_columns.py` checks them with a SAT solver, on both sides:
 
@@ -62,13 +82,16 @@ About three quarters of all pairs of columns need 5 or fewer. At every depth, an
 
 **There is a link to narrow pieces.** Under blank columns, a filling K rows deep is a piece K columns wide between two walls, turned on its side. The counts in `shut_off` are the same as the ones in [`wall_census/`](../../wall_census/README.md). A long crystal between two walls needs more rows the longer it is, so a very deep crystal standing on end would need more and more columns. So "any filling" probably can't be shut off within a fixed distance at every depth, and the lemma has to be about choosing a good one.
 
-## Why the proof is missing
+## Why there is no proof for every depth
 
-The obvious way is to show that any filling that spreads further can be swapped for one that doesn't, by changing only the columns near the edge. A search for that at 4 and 6 rows didn't come to an end. Some fillings can only be put right by going back a long way to the left. A crystal standing on end is one reason to expect that.
+The same search doesn't come to an end if the changed filling also has to be *finished* within 4 or 6 rows, instead of only being stable that far. So the change may need more rows than the original did.
 
 ## Run it
 
 ```
+g++ -std=c++17 -O3 -march=native -fopenmp -DK=8 any_length.cpp -o any_length
+./any_length 4                                 a few seconds
+
 g++ -std=c++17 -O3 -march=native -fopenmp repeat_left.cpp -o repeat_left
 ./repeat_left 8                                about 15 seconds; 9 takes a minute and 10 takes 4 more
 ./repeat_left 113210221 3302
