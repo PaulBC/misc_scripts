@@ -63,10 +63,10 @@ def spaceship():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--size-mm", type=float, default=20)
-    ap.add_argument("--hole-mm", type=float, help="default 0.22 of the block")
+    ap.add_argument("--hole-mm", type=float, help="default 0.28 of the block")
     a = ap.parse_args()
     size = a.size_mm
-    hole = round(0.22*size, 1) if a.hole_mm is None else a.hole_mm
+    hole = round(0.28*size, 1) if a.hole_mm is None else a.hole_mm
     tall = size/np.sqrt(2)  # from one layer to the next
 
     after = [M.critters(c) for c in itertools.product((0, 1), repeat=4)]
@@ -136,7 +136,7 @@ def main():
     for bump, dent in itertools.product((0, 1), repeat=2):
         low = place(0, 0, 0, (1 - bump,)*4, size, hole)  # turns into four of the bump
         overlap = (low ^ place(1, 1, 1, (dent,)*4, size, hole)).volume()
-        print("%s in the dent for a %s: %.2f mm3" % (*(("step", "dome")[k] for k in (bump, dent)), overlap))
+        print("%s in the dent for a %s: %.2f mm3" % (*(("step", "cone")[k] for k in (bump, dent)), overlap))
         assert (overlap < 1e-3) == (bump == dent)
     print("OK")
 
