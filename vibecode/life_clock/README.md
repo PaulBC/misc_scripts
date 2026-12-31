@@ -23,7 +23,7 @@ To see any of them running without Golly, open [`../life-clock.html`](../life-cl
 
 The delay is added to the time Golly spends computing and drawing, so the clock may slowly fall behind. Run `set-life-clock.lua` again to correct it, or use `run-life-clock.lua` instead of steps 2 to 4. That script sets the clock to the current time and keeps pace with the computer's clock until you press Escape. It needs Golly 3.3 or later.
 
-The scripts read a clock's speed and starting time from its comments, so they work with any file here that is set to a time of day.
+The scripts read a clock's speed and starting time from its comments, so they work with any file here that is set to a time of day, including the faster ones.
 
 ## Running the scripts
 
@@ -93,6 +93,8 @@ The divide by 2 turned up while making these clocks. A glider turns a boat into 
 
 ## Moving the parts closer
 
+The program for this is `search/squeeze.py`.
+
 The first legible and minimal clocks were laid out from stock parts, each with its usual eaters and other still lifes. The current ones started from those layouts. The search slid the moving parts a few cells at a time and ignored the old still lifes. For each arrangement, a SAT solver looked for new still lifes that hold everything up, in the smallest box it could manage.
 
 - With the moving parts left where they were, the solver showed that no smaller box is possible for either clock, or for the six-box clock.
@@ -100,6 +102,43 @@ The first legible and minimal clocks were laid out from stock parts, each with i
 - Sliding any one or two parts of either clock by up to two cells gave nothing smaller, but a different arrangement still could. For the minimal clock, that check did not allow two parts to share a still life.
 
 In the finished clocks, only one still life supports two parts: the one beside the AM/PM box on the legible clock.
+
+## Running it faster
+
+The hour changes late because its carry has to cross the clock as gliders. That takes a fixed number of generations, so running the clock faster makes it shorter in seconds. The gun still has to send one glider a minute, so a clock at 16 generations per second needs a period-960 gun.
+
+`more/life-clock-legible-16x-labeled.rle` does this. It has the legible clock's dividers and reads the same way, though some shapes in its key are different.
+
+| | Legible | Legible, 16 generations per second |
+| --- | --- | --- |
+| Box | 100 × 43 | 79 × 68 |
+| Reads correctly | 82% of the time | 96% |
+| Hour late, at worst | 197 seconds | 21 seconds |
+| AM/PM late, at worst | 318 seconds | 31 seconds |
+
+Its gun is 49 × 27. A period-30 stream passes a period-64 oscillator, and one glider in 32 gets through. That makes it small, but it also means the seconds are only in how the two parts line up, which can't be read by eye. The minutes, hours and AM/PM are debris as usual.
+
+There is another way to get there: put divide-by-2s after the period-60 gun. Each one doubles the speed, adds about nine columns to a strip 28 rows tall, and is a boat or a blinker, so the seconds could be read in binary. These are the smallest found in a few minutes of searching, each with an eater to stop its output. None of them is in a clock yet.
+
+| Generations per second | Period | Gun and divide-by-2s | Smallest gun we know of |
+| --- | --- | --- | --- |
+| 4 | 240 | 29 × 46 | 35 × 33 |
+| 8 | 480 | 60 × 28 | 1,680 cells |
+| 16 | 960 | 69 × 28 | 49 × 27 (`reactions/gun-p960.rle`) |
+| 32 | 1920 | 78 × 28 | 55 × 27 (`reactions/gun-p1920.rle`) |
+| 64 | 3840 | 87 × 28 | |
+
+The last column has two guns from Catagolue, sent by Paul Callahan. The ones for periods 240 and 480 are from a May 2019 copy of the [glider gun collection](https://conwaylife.com/wiki/Dieter_and_Peter%27s_glider_gun_collection) that Dietrich Leithner and Peter Rott started. There may be smaller ones by now.
+
+### Would faster signals help?
+
+Not at this size. In the legible clock, gliders spend only about 125 generations flying between dividers along the whole chain. Most of the delay is the dividers reacting.
+
+- **Lightweight spaceships** move at c/2, but only across or up and down. There they take 2 generations per cell, against 4 for a zigzagging glider. Along a diagonal it's a tie. The longest hop after the divide by 5 is about 17 cells, so the most to be saved is 34 generations, before counting a converter at each end. The [smallest stable glider-to-LWSS converter](https://conwaylife.com/wiki/G-to-LWSS_(2023)) is 39 × 30. The bottom device in `reactions/queen-bee-devices.rle` does the same job in 24 × 30.
+- **[Wires](https://conwaylife.com/wiki/Wire)** carry signals at 2c/3, but getting a signal back out takes far more machinery than a clock has.
+- **Lightspeed signals** along a chain of beehives exist too. The [original telegraph](https://conwaylife.com/wiki/Telegraph) is 9,108 × 3,469.
+
+Splitting a signal in two looks more useful than speeding it up. If the hours had their own divide by 60, set to run slightly ahead, the hour could change on time. Nobody has built that here.
 
 ## What counts as a clock
 
@@ -141,6 +180,7 @@ The second condition is needed too. Oscillators with periods 64, 27 and 25 repea
 
 | File | Box | Notes |
 | --- | --- | --- |
+| `life-clock-legible-16x-labeled.rle`, `life-clock-legible-16x-p1382400.rle` | 79 × 68 | The legible clock at 16 generations per second, 24 hours, period 1,382,400. See [Running it faster](#running-it-faster). In Golly, use `run-life-clock.lua`. Its picture is `life-clock-legible-16x-labeled.png`. |
 | `life-clock-legible-106x46-labeled.rle`, `life-clock-legible-106x46-p86400.rle` | 106 × 46 | The legible clock before its parts were moved closer together, 24 hours. All its still lifes are the usual ones. It is a little more punctual: right 84% of the time, with the hour 157 seconds late at worst. |
 | `life-clock-minimal-55x80-labeled.rle`, `life-clock-minimal-55x80-p86400.rle` | 55 × 80 | The minimal clock before its parts were moved closer together, 24 hours. |
 | `life-clock-minimal-flipped-labeled.rle`, `life-clock-minimal-flipped-p86400.rle` | 84 × 54 | Work in progress, 24 hours. The minimal clock's dividers with the divide by 5 mirrored, which lets it sit much closer to the gun. At 4,536 cells it is still bigger than the minimal clock, but it was still shrinking when the search stopped. The slack is mostly between the gun and the hours. |
@@ -175,6 +215,7 @@ The second condition is needed too. Oscillators with periods 64, 27 and 25 repea
 | `divide-by-4-mold.rle` | A quadri-Snark with a mold in place of one catalyst, 25 × 19 instead of 25 × 22. Used in the 111 × 46 six-box clock. |
 | `gun-to-divide-by-5-join.rle` | The gun and the divide by 5, two cells closer than in the minimal clock. Where two eaters stood back to back, a pair of still lifes found by a solver holds up both parts. At three cells closer, the solver found nothing that works. No clock uses it yet, because the minimal clock's first divide by 2 is in the way. |
 | `divide-by-5-90-degrees.rle` | A divide by 5 that turns the glider 90°, 29 × 36, with a stream of gliders to run through it. It is the quinti-Snark's base and sparker with a period-25 oscillator in place of the two catalysts above them. The gliders must be at least 90 generations apart, so it can't come straight after the period-60 gun. |
+| `gun-p960.rle`, `gun-p1920.rle` | Glider guns of period 960 (49 × 27) and 1920 (55 × 27), from Catagolue. |
 | `queen-bee-devices.rle` | Three period-30 devices: the divide by 2 as it was first found, beside a queen bee shuttle (10 × 26); two colliding shuttles that turn a glider 90°; and two that turn a glider into a lightweight spaceship. |
 | `divide-by-4-shuttles.rle` | The shuttle version of the divide by 2, twice, which makes a two-digit binary counter. |
 
@@ -187,7 +228,7 @@ Every clock was simulated for its full period and returns to its starting state 
     python layout.py --order 5,2,2,3,2,3,2 --ampm --seconds 300 --seed 2 --out my-clock
     python label.py my-clock.json --out my-clock
 
-`search/collisions/` has the searches that found the divide by 2. The program that moved the parts closer, and its solver step, are not included.
+`search/collisions/` has the searches that found the divide by 2. `search/squeeze.py` makes a finished clock smaller by moving its parts closer, and `search/layout960.py` lays out clocks that run at 16 generations per second.
 
 ## Credits
 
@@ -208,6 +249,8 @@ The components are mostly other people's discoveries, taken from [LifeWiki](http
 - Buckaroo, a shuttle that turns gliders (in the ring clock): Dave Buckingham
 - Adding a part just to change a glider's path: Paul Callahan's idea
 - Period-60 glider gun: Caleb R. Hilton
+- Period-960 and period-1920 glider guns: from [Catagolue](https://catagolue.hatsya.com/), sent by Paul Callahan, with no discoverer given
+- Running the clock faster to shorten the delays: Paul Callahan's idea
 - Tremi-Snark (divide by 3) and quadri-Snark (divide by 4): Tanner Jacobi
 - Stable divide-by-5: from the LifeWiki page on the [quinti-Snark](https://conwaylife.com/wiki/Quinti-Snark)
 - Semi-Snark (divide by 2, in the hours, minutes and seconds clock): Guam

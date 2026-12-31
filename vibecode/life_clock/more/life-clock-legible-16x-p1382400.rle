@@ -1,0 +1,27 @@
+#N 24-hour clock, 79 x 68
+#C Period 1382400, 16 generations per second. Generation 0 is 11:53:27 AM.
+#C Minutes = 1 MIN + 5 MIN + 15 MIN + 30 MIN. Hours = 1 HR + 3 HR + 6 HR, where 0 means 12.
+#C The hour box with the most dots is empty for AM and has a boat for PM.
+#C Generation = 16 times (seconds since midnight, plus 43593) (mod 1382400).
+#C Gun: period 960, from Catagolue, discoverer not listed. A period-30 stream passes a
+#C period-64 oscillator, and one glider in 32 gets through.
+#C AM/PM: boat-bit.
+#C Divide by 2: boat/blinker reaction (Paul Callahan, found with Claude) with a
+#C blocker (Robert Wainwright) as sparker, an idea from KtT.
+#C Divide by 3: tremi-Snark (Tanner Jacobi).
+#C Divide by 5: quinti-Snark (Tanner Jacobi).
+x = 79, y = 68, rule = B3/S23
+54b2o2bo$53bob4o$53bo$39bo11b2ob7o$39bobo7bo2bobo6bo$28b2o12b2o5b2o3b
+ob2o2b2o$28b2o12b2o9b2ob2o$42b2o$39bobo5b2o$39bo5bo2bo$28b2o15b3o7b2o
+$11b2o42b2o8b2o$b2o8b2o31bob2o17bo$2bo14b2o23b3ob2o15bobo$bo14b2ob2o
+20bo21b2o$b2o13bo3bo20b2o$3bo10bo3b3o$b3o9bo2b2o$o12b3o$2o2$28b2o23b
+2o$29bo24bo$26b3o22b3o$18b3o5bo24bo$4b2o21b2o$4b2o22bo$27bo$17b2o8b2o
+9bo$17b2o19bo$38bo2$32b2o$9b2o21b2o$5b2o2b2o2b2o$5b2o2bo2bobo$11b3o
+18b3o28b2o$11b2o20b2o29bo$30b2o13b3o16bobo$30b3o32b2o$16b3o12bobo36bo
+$32b2o17b2o16bobo$49bo2bo16bobo$29bo40bo$29b3o17bo2bo$32bo17bo2bo$31b
+2o18bobo$52bo2$7b3o41b2o$51b2o2$2b2o$2b2o37b2o18b2o12b2o$34b2o5bobo
+16bobo12bobo$34b2o7bo16bo16bo$3b2o38b2o12b2obo7b2o7b2o$bob2o51bobob2o
+6b2o$bo17bob2o33bo$bo17b2obo31bobob3o2bo8b2o$bo2bo48bobo2b4obo4b2obo
+2bo$2b2o27b2ob2o17bo6bo4bo6bobo$27b2o3bob2o2b2o14b3o2bob8ob3ob2o$27bo
+2bobo6bo17bobobo7bo3bo$29b2ob7o17bo2bobobobo4b2obo$31bo24b2o2b2ob2o5b
+2ob2o$31bob4o$32b2o2bo!
