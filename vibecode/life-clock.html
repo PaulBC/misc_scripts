@@ -81,6 +81,7 @@
         <button id="step">Step</button>
         <span class="row" id="speeds" role="group" aria-label="Speed"></span>
         <label class="chk"><input type="checkbox" id="labels" checked> Labels</label>
+        <label class="chk" title="Show the board as a red LED panel"><input type="checkbox" id="led"> LED</label>
         <span class="stats" id="stats"></span>
       </div>
       <div class="row">
@@ -106,6 +107,7 @@
         <h2 id="whichT">Clock</h2>
         <div class="row" id="which" role="group" aria-labelledby="whichT">
           <button data-v="horseshoe" title="Curled round the gun, with boxes for the quarter hours">Horseshoe</button>
+          <button data-v="torus" title="64 by 64 cells, with edges that wrap round">Torus</button>
           <button data-v="bowtie" title="Hours on the left, minutes on the right">Bowtie</button>
           <button data-v="minimal" title="The smallest one, 54 by 79 cells">Minimal</button>
           <button data-v="six" title="Fewer boxes to read: one gives the quarter hour">Six boxes</button>
@@ -123,12 +125,13 @@
         <p>The last glider comes out once every twelve hours. It leaves a boat beside a small snake, or takes it away, which gives AM (no boat) and PM (a boat). Altogether it takes 86,400 generations to repeat, which is a day.</p>
         <p>All but Six boxes have counters with just two shapes. There, one glider turns a boat into a blinker, and the next turns it back and sends a glider out. That reaction <a href="https://conwaylife.com/forums/viewtopic.php?p=245217#p245217">turned up while making these clocks</a>, but it needed a long oscillator, a queen bee shuttle, beside it.</p>
         <p>A few hours after it was posted, KtT <a href="https://conwaylife.com/forums/viewtopic.php?t=1657&amp;start=1550">used it to shrink a glider gun</a>, with a much smaller oscillator called a blocker in place of the shuttle. Those clocks use KtT's version. The smallest clock found with shuttles was 62 by 100 cells, and the minimal clock here is 54 by 79. There is more in the <a href="https://github.com/PaulBC/misc_scripts/blob/main/vibecode/life_clock/README.md#how-it-works">write-up</a>.</p>
+        <p id="torusNote" hidden>This board has no edges. A glider that leaves on one side comes back on the opposite side. That lets the clock fit in 64 by 64 cells, which is a common size for LED panels. Only gliders, small oscillators and still lifes cross over. The gun and the counters stay whole.</p>
         <p>A counter that has just been hit already counts as its next digit. Carries travel as gliders, so the bigger digits can change a few minutes late, and one box changes a little early. The page allows for that, so the time it shows is right even while a carry is on its way.</p>
       </details>
       <details class="card">
         <summary>Editing it</summary>
         <p>This is an ordinary Game of Life board. Choose <b>Draw</b> and change any cells you like, even while it runs. The time is always read from the cells, so if you break a counter, the clock is really broken, and a part that can't be read shows as a question mark. <b>Now</b> brings back a working clock.</p>
-        <p>You can also paste any other pattern as RLE, for the standard rule B3/S23. Keys: space to pause, period to step, Ctrl+Z to undo.</p>
+        <p>You can also paste any other pattern as RLE, for the standard rule B3/S23, or B3/S23:T64,64 for the torus. Keys: space to pause, period to step, Ctrl+Z to undo.</p>
         <p>The pattern and versions for Golly are in <a href="https://github.com/PaulBC/misc_scripts/tree/main/vibecode/life_clock">life_clock</a>. Its parts were found by Caleb R. Hilton (the gun), Tanner Jacobi (the counters that divide by 3, 4 and 5) and Robert Wainwright (the blocker).</p>
       </details>
     </div>
@@ -147,7 +150,7 @@
 <script>
 (function () {
   'use strict';
-  // The three clocks. Patterns are [x, y, RLE], in cells from the top left corner.
+  // The clocks. Patterns are [x, y, RLE], in cells from the top left corner.
   // "fixed" is every part of the dividers, for coloring. Each counter's "body" is
   // the cells that must be there for it to work, and each of its shapes is a digit.
   // A blinker counts as one shape in two positions.
@@ -193,6 +196,51 @@
           shapes: [[[24, 12, 'bo$obo$b2o!']], [[25, 12, 'o$o$o!'], [24, 13, '3o!']]] },
         { unit: 'half', times: 12, wait: 320, side: 'l', body: [8, 31, '2o$o2$bo!'],
           shapes: [[[0, 0, '!']], [[8, 27, 'bo$obo$2o!']]] }
+      ]
+    },
+    torus: {
+      wrap: true,                                     // what leaves one edge comes back on the other
+      order: 'Here they divide by 5, 3, 2 and 2 for the minutes, so two boxes give the quarter hour, and by 2, 3 and 2 for the hours.',
+      hint: 'In the pairs, a boat means 0 and a blinker means count it.',
+      sec: [1, 35],                                  // where the seconds are written
+      start: 11 * 3600 + 50 * 60 + 6, w: 64, h: 64,
+      rle: '4$56bob2o$56b2obo3$16b2o$17bo26b2o$16bo19b2o2b2o2b2o2b2o$16b2o18bo3b2o2bo2bobo$14b2o3bo14bobo9b3o$2b2o9bo2' +
+        'b4o14b2o10b2o$2bo2bo7b2obo$16bob2o5b2o$2bo2bo10bob2o5b2o24b3o$bo2bo8b2obo$bobo10bobo$2bo9bo3bobo2bo$12b5ob4o' +
+        '$2b2o5bo7bo$2b2o3b6ob2o3bo6b2o$6bo5bobob4o7bo$6bob2o2bobo9b3o$5b2obobob2o2bob2o4bo16bo18b3o$8bobo5b3o2bo19bo' +
+        '$4bobo2b2o9b2o19bo$2b5o$bo$2b2o29b2o28bo$obo26b2obo2bob2o24bo$2bo26bo4bo2b2o2b2o$2b2o29bo8bo$23b2o5bobo7bo19' +
+        'b2o$16bobo4b2o12bo2b2o18bo$15b3o19b3o3bo14bobo$14b4o13bob2o5b4o14b2o$13bobo15b2obo2b2obo6b2o$4b2o7bobo18bobo' +
+        'bobob2o3b2o$3bo2bo7bo6b2o8b3ob2o3bob2o$3bobo2bo12bobo6bo3bo2bo2bo$4bo18bo6b3ob3obobo$5b2obo14b2o11b2o2bobo$7' +
+        'bo20b4obo6bob3o$27bo3b4ob4o5bo$27b2o5bobo7b2o4b2o$10bo22b2obob2o11bo$10b3o23bo2bo8b3o$13bo22b3o9bo$12b2o22bo' +
+        '2$30b2o2b3o14b2o$15b2o13b2o3b2o10b2o4b4o$14bo2bo18bo2bo7b2o2b2ob3o$15b2o17bobob2o11bo$33bob2o$33bo4b2o$34b3o' +
+        'bo$27b2o7bobo4b3o$27bo9bo$28b3o$30bo!',
+      gun: [2, 20, '14bo4bo$7bo$8bo3bo$10bobob2obo$6bo3bobobo$3b2obobob5ob2o$4bobobob7o2bo$2bob5o2b5o$b8o2b5o$3b5o' +
+        '2b5o$2ob5o2b6o$5bo4b7o$10b9o$9b10ob2o$10b13o$10b9ob3o$9b11obo$7b12o$6b13o$2b2o3b12o$bo2bo3b9ob3o$bobob2o3b7o' +
+        'b2obo$2bob3o5b4o5bo$3b4o5b4o5b2o$3b3o7b4o$14b4o!'],
+      fixed: [0, 4, '56bob2o$56b2obo3$16b2o23b3o$17bo23b5o2bo$16bo19b2o2b10o$16b2o18bo3b10o$14b2o3bo14bobo4bo2b5o$2' +
+        'b2o9bo2b4o14b2o10b3o$b5o7b2obo$2b4o10bob2o$2b4o10bob2o$b4o8b2obo$b4o9bobo$4o8bo3bobo2bo$4o8b4o2b3o$5o12bo$2b' +
+        '2o3b3ob2o2bo3bo6b2o$6bo11bo8bo$6bo2bo14b3o$24bo2$20b2o$2bo$bo33b3o$30bo2b5o25bo$obo26b10o24bo$2bo26b10o2b2o$' +
+        '2b2o26b5o2bo4bo$30b3o7bo19b2o$37bo2b2o18bo$37b3o3bo14bobo$31bob2o5b4o14b2o$31b2obo2b2obo$34bobobobob2o$31b3o' +
+        'b2o3bob2o$30bo3bo2bo2bo$30b7obobo$33b2ob2o2bobo$28b4ob3o4bob3o$27bo3b4ob4o5bo$27b2o4b2obo7b2o4b2o$10bo22b2ob' +
+        'ob2o11bo$10b3o21bobob2o8b3o$13bo21b4o9bo$12b2o22bo$35b3o15b3o$34b4o10bo2b5o$15b2o17b5o8b10o$14bo2bo18bob2o7b' +
+        '10o$15b2o17bobob2o8b5o2bo$33bob2o11b3o$33bo4b2o$34b3obo$27b2o7bobo$27bo9bo$28b3o$30bo!'],
+      counters: [
+        { unit: 'min', times: 1, wait: 16, side: 'tl', body: [10, 37, '24bo2$24bobo$21b3o2bo$20bo$20b2o2bo$26b2o$18b4o$17bo3bo2bob4o$17b2o7bo$o25bob2o$3o23bo2bo$3bo22bo$2b' +
+          'o4$26bo2bo$24bobob2o$23bob2o$23bo4b2o$24b3o$17b2o7bo$17bo$18b3o$20bo!'],
+          shapes: [[[30, 52, '2o$2o!']], [[28, 51, '2o$2o!']], [[29, 51, 'bo$obo$obo$bo!']], [[24, 52, 'b2o3b2o$o2bo2b2o$o2bo$b2o!']], [[25, 52, '5b2o$b2o2b2o$obo$2o!']]] },
+        { unit: 'min', times: 5, wait: 47, side: 'bl', body: [37, 32, '4b2o$5bo$3bo19b2o$3b2o18bo$b2o3bo14bobo$3b4o14b2o$2obo$bobob2o$3bob2o$o2bo$3bo$3bobo$5bo2$13b2o$14bo$11b3o$11bo!'],
+          shapes: [[[47, 36, 'b2o$o2bo$b2o!']], [[47, 38, '2o$2o!']], [[49, 39, '2o$2o!']]] },
+        { unit: 'min', times: 15, wait: 28, side: 'l', body: [2, 13, '2o9$2o!'],
+          shapes: [[[60, 24, 'bo$obo$2o!']], [[60, 25, '3o!'], [61, 24, 'o$o$o!']]] },
+        { unit: 'min', times: 30, wait: 81, side: 'r', body: [40, 10, 'o8bo$o8bo!'],
+          shapes: [[[51, 15, 'bo$obo$b2o!']], [[52, 15, 'o$o$o!'], [51, 16, '3o!']]] },
+        { unit: 'hr', times: 1, wait: 140, side: 'bl', body: [29, 31, 'o8bo$o8bo!'],
+          shapes: [[[40, 25, 'b2o$obo$bo!']], [[41, 25, 'o$o$o!'], [40, 26, '3o!']]] },
+        { unit: 'hr', times: 2, wait: 218, side: 'tl', body: [13, 8, '4bo2$3bo19b2o$3b2o18bo$b2o3bo14bobo$o2b4o14b2o$2obo$3bob2o$3bob2o$2obo$3bo$3bobo$5bo2$13b2o$14bo$11b3o$11bo!'],
+          shapes: [[[23, 12, 'b2o$o2bo$b2o!']], [[23, 14, '2o$2o!']], [[25, 15, '2o$2o!']]] },
+        { unit: 'hr', times: 6, wait: 287, side: 'r', body: [47, 53, 'o8bo$o8bo!'],
+          shapes: [[[43, 58, 'bo$obo$2o!']], [[44, 58, 'o$o$o!'], [43, 59, '3o!']]] },
+        { unit: 'half', times: 12, wait: 342, side: 'l', body: [56, 4, 'ob2o$2obo!'],
+          shapes: [[[0, 0, '!']], [[52, 3, 'bo$obo$b2o!']]] }
       ]
     },
     bowtie: {
@@ -357,12 +405,39 @@
     }
   }
 
+  // On a board that wraps, first copy each edge just past the opposite edge, still
+  // in order, then make the next generation and keep what is on the board.
+  let ring = new Int32Array(4096);
+  function nextWrapped(a, n, out, w, h) {
+    if (ring.length < n * 4 + 64) ring = new Int32Array(n * 6 + 4096);
+    let m = 0;
+    const strip = (i, end, dy) => {                  // rows from a[i] to a[end - 1], moved down by dy
+      while (i < end) {
+        const row = a[i] >> 16, base = key(0, row + dy), from = i;
+        while (i < end && a[i] >> 16 === row) i++;
+        if (keyX(a[i - 1]) === w - 1) ring[m++] = base - 1;
+        for (let j = from; j < i; j++) ring[m++] = a[j] + dy * ROW;
+        if (keyX(a[from]) === 0) ring[m++] = base + w;
+      }
+    };
+    let top = 0, bottom = n;
+    while (top < n && keyY(a[top]) === 0) top++;
+    while (bottom > 0 && keyY(a[bottom - 1]) === h - 1) bottom--;
+    strip(bottom, n, -h); strip(0, n, 0); strip(0, top, h);
+    const all = nextGeneration(ring, m, out);
+    let kept = 0;
+    for (let i = 0; i < all; i++) { const x = keyX(out[i]), y = keyY(out[i]); if (x >= 0 && x < w && y >= 0 && y < h) out[kept++] = out[i]; }
+    return kept;
+  }
+  const mod = (v, n) => ((v % n) + n) % n;
+  const onBoardAt = (x, y) => CLOCK && CLOCK.wrap ? [mod(x, CLOCK.w), mod(y, CLOCK.h)] : [x, y];
+
   function parseRLE(text) {
     const cells = [];
     let x = 0, y = 0, n = '', rule = '';
     for (const line of text.split(/\r?\n/)) {
       if (/^\s*#/.test(line)) continue;
-      if (/^\s*x\s*=/.test(line)) { rule = (line.match(/rule\s*=\s*([^\s,]+)/i) || [])[1] || ''; continue; }
+      if (/^\s*x\s*=/.test(line)) { rule = (line.match(/rule\s*=\s*([^\s,]+(?:,\d+)?)/i) || [])[1] || ''; continue; }
       for (const ch of line) {
         if (ch >= '0' && ch <= '9') { n += ch; continue; }
         if (/\s/.test(ch)) continue;
@@ -385,8 +460,9 @@
     life.a.set(s); life.n = s.length; life.gen = gen;
   }
   function stepLife() {
-    if (life.b.length < life.n * 3 + 64) life.b = new Int32Array(life.n * 4 + 4096);
-    const m = nextGeneration(life.a, life.n, life.b);
+    const wrap = CLOCK && CLOCK.wrap;
+    if (life.b.length < life.n * (wrap ? 9 : 3) + 64) life.b = new Int32Array(life.n * (wrap ? 12 : 4) + 4096);
+    const m = wrap ? nextWrapped(life.a, life.n, life.b, CLOCK.w, CLOCK.h) : nextGeneration(life.a, life.n, life.b);
     const t = life.a; life.a = life.b; life.b = t;
     life.n = m; life.gen++;
     if (life.gen % 512 === 0) {                      // forget gliders that are very far away
@@ -570,7 +646,8 @@
 
   function fit() {
     let x0 = -1, y0 = -3, x1 = CLOCK.w + 1, y1 = CLOCK.h + 3;
-    if (!labelled() && life.n) {
+    if (CLOCK.wrap) { x0 = y0 = 1; x1 = CLOCK.w - 1; y1 = CLOCK.h - 1; }      // all of it, with a thin margin
+    else if (!labelled() && life.n) {
       x0 = y0 = Infinity; x1 = y1 = -Infinity;
       for (let i = 0; i < life.n; i++) { const x = keyX(life.a[i]), y = keyY(life.a[i]); x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
     }
@@ -583,15 +660,37 @@
     view.x += (px - bw / 2) * (1 / view.z - 1 / z); view.y += (py - bh / 2) * (1 / view.z - 1 / z);
     view.z = z; fitted = false; dirty = true;
   }
+  // The LED view: a red panel. One picture of an unlit dot is tiled across it, and
+  // one of a lit dot, with its glow, is stamped on each live cell.
+  const picture = (n, draw) => { const c = document.createElement('canvas'); c.width = c.height = n; draw(c.getContext('2d')); return c; };
+  const DOT = 0.4;                                   // radius, as a part of a cell
+  const unlit = picture(64, q => { q.fillStyle = '#211312'; q.beginPath(); q.arc(32, 32, 64 * DOT, 0, 7); q.fill(); });
+  const lit = picture(128, q => {                    // two cells across, to leave room for the glow
+    const glow = q.createRadialGradient(64, 64, 64 * DOT, 64, 64, 64);
+    glow.addColorStop(0, '#ff2a1466'); glow.addColorStop(1, '#ff2a1400'); q.fillStyle = glow; q.fillRect(0, 0, 128, 128);
+    const face = q.createRadialGradient(64, 64, 0, 64, 64, 64 * DOT);
+    face.addColorStop(0, '#ff8a66'); face.addColorStop(0.55, '#ff4226'); face.addColorStop(1, '#ee2410'); q.fillStyle = face; q.beginPath(); q.arc(64, 64, 64 * DOT, 0, 7); q.fill();
+  });
+  const LED_BACK = '#0a0606';
+
   function paint() {
-    const r = Math.min(window.devicePixelRatio || 1, 2), z = view.z, labels = labelled();
+    const r = Math.min(window.devicePixelRatio || 1, 2), z = view.z, labels = labelled(), led = $('led').checked;
     g.setTransform(r, 0, 0, r, 0, 0);
-    g.fillStyle = COLOR.board; g.fillRect(0, 0, bw, bh);
+    g.fillStyle = led ? LED_BACK : COLOR.board; g.fillRect(0, 0, bw, bh);
     const ox = bw / 2 - view.x * z, oy = bh / 2 - view.y * z;
-    if (z >= 9) {
+    // a board that wraps is a panel with a rim; any other goes on for ever
+    const [px, py, pw, ph] = CLOCK.wrap ? [ox, oy, CLOCK.w * z, CLOCK.h * z] : [0, 0, bw, bh];
+    if (led && z >= 3) {
+      const dots = g.createPattern(unlit, 'repeat');
+      dots.setTransform(new DOMMatrix([z / 64, 0, 0, z / 64, ox, oy]));
+      g.fillStyle = dots; g.fillRect(px, py, pw, ph);
+    }
+    if (CLOCK.wrap) { g.strokeStyle = led ? '#ffffff1c' : '#ffffff38'; g.lineWidth = 1; g.strokeRect(px - 1.5, py - 1.5, pw + 3, ph + 3); }
+    if (z >= 9 && !led) {
       g.strokeStyle = '#ffffff12'; g.lineWidth = 1; g.beginPath();
-      for (let x = ox - Math.floor(ox / z) * z; x < bw; x += z) { g.moveTo(x, 0); g.lineTo(x, bh); }
-      for (let y = oy - Math.floor(oy / z) * z; y < bh; y += z) { g.moveTo(0, y); g.lineTo(bw, y); }
+      const x1 = Math.min(bw, px + pw), y1 = Math.min(bh, py + ph), x0 = Math.max(0, px), y0 = Math.max(0, py);
+      for (let x = CLOCK.wrap ? px : ox - Math.floor(ox / z) * z; x <= x1; x += z) { g.moveTo(x, y0); g.lineTo(x, y1); }
+      for (let y = CLOCK.wrap ? py : oy - Math.floor(oy / z) * z; y <= y1; y += z) { g.moveTo(x0, y); g.lineTo(x1, y); }
       g.stroke();
     }
     if (labels) {
@@ -610,6 +709,15 @@
       }
       g.textAlign = 'left'; g.fillStyle = COLOR.glider;
       g.fillText((gun.second === null ? '?' : gun.second) + (roomy ? ' sec' : ''), ox + CLOCK.sec[0] * z, oy + CLOCK.sec[1] * z);
+    }
+    if (led) {
+      g.fillStyle = '#ff4226';
+      for (let i = 0; i < life.n; i++) {
+        const x = ox + keyX(life.a[i]) * z, y = oy + keyY(life.a[i]) * z;
+        if (x < -2 * z || y < -2 * z || x > bw + z || y > bh + z) continue;
+        if (z >= 3) g.drawImage(lit, x - z / 2, y - z / 2, 2 * z, 2 * z); else g.fillRect(x, y, Math.max(z, 1), Math.max(z, 1));
+      }
+      return;
     }
     const size = z >= 4 ? z - Math.max(0.6, z * 0.1) : Math.max(z, 1), layers = { cell: [], glider: [], min: [], hr: [], half: [] };
     for (let i = 0; i < life.n; i++) {
@@ -637,7 +745,7 @@
   function buildKey() {
     $('keyHr').replaceChildren(); $('keyMin').replaceChildren();
     document.querySelectorAll('#which button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === CLOCK.name));
-    $('order').textContent = CLOCK.order; $('hint').textContent = CLOCK.hint;
+    $('order').textContent = CLOCK.order; $('hint').textContent = CLOCK.hint; $('torusNote').hidden = !CLOCK.wrap;
     // Largest first, with the two-digit counters in pairs.
     const rows = {};
     keyBoxes = counters.map(c => {
@@ -708,12 +816,20 @@
     const hit = counters.map(c => cells.some(([x, y]) => { const p = area(x, y); return p >= 0 && owner[p] === c.i; }));
     readAfresh(hit);
   }
-  function load(cells) {
+  function load(cells, torus) {                      // torus: the name of the clock whose board wraps this way
     const before = snapshot();
+    if (torus) {
+      if (torus !== CLOCK.name) { useClock(torus); buildKey(); undoList.length = 0; } else undoList.push(before);
+      setCells(cells.map(([x, y]) => key(...onBoardAt(x, y))), 0);
+      readAfresh(); intact = false;
+      if (!isClock()) playing = false;
+      restart(); fit(); refresh();
+      return;
+    }
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const [x, y] of cells) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    const w = x1 - x0 + 1, h = y1 - y0 + 1, name = Object.keys(CLOCKS).find(k => CLOCKS[k].w === w && CLOCKS[k].h === h), clocky = !!name;
-    if (clocky && name !== CLOCK.name) { useClock(name); buildKey(); undoList.length = 0; }
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, name = Object.keys(CLOCKS).find(k => !CLOCKS[k].wrap && CLOCKS[k].w === w && CLOCKS[k].h === h) || (CLOCK.wrap ? 'horseshoe' : ''), clocky = !!name && CLOCKS[name].w === w && CLOCKS[name].h === h;
+    if (name && name !== CLOCK.name) { useClock(name); buildKey(); undoList.length = 0; }
     const dx = clocky ? -x0 : Math.round((CLOCK.w - w) / 2) - x0, dy = clocky ? -y0 : Math.round((CLOCK.h - h) / 2) - y0;
     if (before.name === CLOCK.name) undoList.push(before);
     setCells(cells.map(([x, y]) => key(x + dx, y + dy)), 0);
@@ -733,8 +849,9 @@
       if (t <= dx) { e += dx; y0 += sy; }
     }
     const set = new Set(life.a.subarray(0, life.n));
-    for (const [x, y] of line) alive ? set.add(key(x, y)) : set.delete(key(x, y));
-    setCells(set, life.gen); touched(line); dirty = true;
+    const spots = line.map(([x, y]) => onBoardAt(x, y));
+    for (const [x, y] of spots) alive ? set.add(key(x, y)) : set.delete(key(x, y));
+    setCells(set, life.gen); touched(spots); dirty = true;
   }
 
   const fingers = new Map();
@@ -749,7 +866,7 @@
       if (drawing) { const fresh = performance.now() - drawing.t < 250; endStroke(); if (fresh) undo(); }
       const [a, b] = [...fingers.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
     } else if (fingers.size === 1 && tool === 'draw' && e.button === 0) {
-      const [x, y] = toCell(...p), alive = !hasCell(key(x, y));
+      const [x, y] = toCell(...p), alive = !hasCell(key(...onBoardAt(x, y)));
       remember(); drawing = { x, y, alive, t: performance.now() }; paintLine(x, y, x, y, alive);
     } else board.classList.add('moving');
   });
@@ -780,6 +897,14 @@
   $('pan').onclick = () => useTool('pan'); $('draw').onclick = () => useTool('draw');
   $('zoomIn').onclick = () => zoom(1.4); $('zoomOut').onclick = () => zoom(1 / 1.4);
   $('now').onclick = now; $('labels').onchange = () => { dirty = true; };
+  // Going to the LED view hides the labels, and coming back restores them. They can still be switched on there.
+  let labelsWere = true;
+  const setLed = on => {
+    $('led').checked = on;
+    if (on) { labelsWere = $('labels').checked; $('labels').checked = false; } else $('labels').checked = labelsWere || $('labels').checked;
+    dirty = true;
+  };
+  $('led').onchange = () => setLed($('led').checked);
   $('clear').onclick = () => { remember(); setCells([], 0); readAfresh(); intact = false; playing = false; useTool('draw'); restart(); refresh(); };
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
@@ -803,13 +928,16 @@
       if (!cells.length) throw new Error('There are no live cells in that.');
       if (cells.some(([x, y]) => x > 20000 || y > 20000)) throw new Error('That pattern is too large for this page.');
       if (rule && !/^(b3\/?s23|23\/3|life|lifehistory)(:.*)?$/i.test(rule)) throw new Error('That pattern uses the rule ' + rule + '. This page only runs B3/S23.');
-      load(cells); $('dPaste').close();
+      const size = (rule.match(/:(.*)$/) || [])[1] || '', torus = size && Object.keys(CLOCKS).find(k => CLOCKS[k].wrap && size.toUpperCase() === 'T' + CLOCKS[k].w + ',' + CLOCKS[k].h);
+      if (size && !torus) throw new Error('That pattern needs a board of a particular size. The only one here is T64,64.');
+      load(cells, torus); $('dPaste').close();
     } catch (x) { $('pErr').textContent = x.message; }
   };
   function toRLE() {
     if (!life.n) return 'x = 0, y = 0, rule = B3/S23\n!\n';
-    let x0 = Infinity, x1 = -Infinity; const y0 = keyY(life.a[0]), y1 = keyY(life.a[life.n - 1]);
-    for (let i = 0; i < life.n; i++) { const x = keyX(life.a[i]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+    let x0 = Infinity, x1 = -Infinity, y0 = keyY(life.a[0]), y1 = keyY(life.a[life.n - 1]);
+    if (CLOCK.wrap) { x0 = y0 = 0; x1 = CLOCK.w - 1; y1 = CLOCK.h - 1; }          // where it sits on the board matters
+    else for (let i = 0; i < life.n; i++) { const x = keyX(life.a[i]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
     const runs = [], put = (n, c) => { if (n) runs.push((n > 1 ? n : '') + c); };
     let y = y0, x = x0;
     for (let i = 0; i < life.n;) {
@@ -822,7 +950,7 @@
     runs.push('!');
     let out = '', line = '';
     for (const r of runs) { if (line.length + r.length > 69) { out += line + '\n'; line = ''; } line += r; }
-    return `x = ${x1 - x0 + 1}, y = ${y1 - y0 + 1}, rule = B3/S23\n${out}${line}\n`;
+    return `x = ${x1 - x0 + 1}, y = ${y1 - y0 + 1}, rule = B3/S23${CLOCK.wrap ? ':T' + CLOCK.w + ',' + CLOCK.h : ''}\n${out}${line}\n`;
   }
   $('copy').onclick = async () => {
     const text = toRLE(); let ok = true;
@@ -846,8 +974,9 @@
   });
 
   $('which').onclick = e => { const b = e.target.closest('button'); if (b) choose(b.dataset.v); };
-  const asked = location.hash.slice(1).replace('legible', 'bowtie');     // its old name
-  useClock(CLOCKS[asked] ? asked : 'horseshoe'); buildKey(); fit();
+  // The address can pick a clock, the LED view or both, as in #torus,led. Bowtie used to be called legible.
+  const asked = location.hash.slice(1).replace('legible', 'bowtie').split(',');
+  useClock(asked.find(a => CLOCKS[a]) || 'horseshoe'); setLed(asked.includes('led')); buildKey(); fit();
   now();
   requestAnimationFrame(frame);
 }());
