@@ -1,19 +1,22 @@
 # Life clock
 
-Clocks made from a single oscillator in Conway's Game of Life. Run one at one generation per second and it keeps time. The four main clocks have an AM/PM box and repeat after exactly 86,400 generations, which is 24 hours. The earlier ones repeat after twelve hours.
+Clocks made from a single oscillator in Conway's Game of Life. Run one at one generation per second and it keeps time. The five main clocks have an AM/PM box and repeat after exactly 86,400 generations, which is 24 hours. The earlier ones repeat after twelve hours.
 
 ![The horseshoe clock at 11:50:11 AM, with the key to its digits](life-clock-horseshoe-labeled.png)
 
-There are four to start with:
+There are five to start with:
 
 - **The horseshoe** (`life-clock-horseshoe-labeled.rle`, above) is 70 × 75. The digits curl round the glider gun: up the right side through the minutes, then across the top through the hours to AM/PM. Like a clock face, it counts single minutes, then fives, then quarter hours.
+- **The torus clock** (`life-clock-torus-p86400.rle`) fits a 64 × 64 board whose edges wrap round, so it would fill a 64 × 64 LED panel exactly. See [On a torus](#on-a-torus).
 - **The bowtie** (`life-clock-bowtie-labeled.rle`) is 100 × 43. It reads the same way, though its shapes are different. The hours are on the left and the minutes on the right, with a narrow waist between them. It used to be called the legible clock.
 - **The minimal clock** (`life-clock-minimal-labeled.rle`) is 54 × 79, or 4,266 cells, the smallest found so far whose digits can be read. The bowtie is close behind, at 4,300.
 - **The six-box clock** (`life-clock-six-boxes-labeled.rle`) is 114 × 46. It divides by 4 where the others divide by 2 twice, so there are six boxes to read instead of eight, and one of them gives the quarter hour. Left to right the digits go from biggest to smallest, like a written number, except that AM/PM sits up above the hours. The hour also changes sooner: 113 seconds late at worst, against 143 on the horseshoe and 197 on the bowtie. The catch is that some of its shapes are harder to tell apart.
 
-Each also comes without labels, as `...-p86400.rle`. Everything made along the way is kept too, and [described below](#all-the-versions).
+Each also comes without labels, as `...-p86400.rle`. The torus clock comes only that way, with a labeled picture. Everything made along the way is kept too, and [described below](#all-the-versions).
 
 To see any of them running without Golly, open [`../life-clock.html`](../life-clock.html), a web page that sets it to the current time and reads the time from the cells. The page allows for carries that are still on their way, so its reading is right every second of the day.
+
+The page can also show any of them as a red LED panel.
 
 ## Quick start in Golly
 
@@ -69,11 +72,12 @@ A few things to know:
 
 ## Time by generation
 
-Every file with a starting time has it in its comments, as "Generation 0 is ...". For the four main clocks:
+Every file with a starting time has it in its comments, as "Generation 0 is ...". For the main clocks:
 
 | Clock | Starts at | Generation |
 | --- | --- | --- |
 | Horseshoe | 11:50:11 AM | seconds since midnight, plus 43,789 |
+| Torus | 11:50:06 AM | seconds since midnight, plus 43,794 |
 | Bowtie | 11:51:11 AM | seconds since midnight, plus 43,729 |
 | Minimal | 11:57:45 AM | seconds since midnight, plus 43,335 |
 | Six boxes | 11:50:49 AM | seconds since midnight, plus 43,751 |
@@ -118,6 +122,22 @@ A small bounding box doesn't make a good shape. The bowtie has two lobes with a 
 | Part of the hull ever used | 37% | 38% |
 
 So it is much rounder, but not really any fuller. The 0 to 4 minute box is still away from the other minutes, because the divide by 5 sits next to the gun. Several searches from different starting layouts ended up with this same arrangement. The program with this scoring is not included.
+
+## On a torus
+
+![The torus clock as it would look on a 64 by 64 LED panel](life-clock-torus-led.png)
+
+LED panels often come as 64 × 64, and none of the clocks above fit one. This one does, because the board wraps round: whatever leaves one edge comes back on the opposite edge. Its rule is `B3/S23:T64,64`, plain Life on a 64 × 64 torus. Golly and LifeViewer both know that notation.
+
+Gliders, sparkers and still lifes may cross the edges. The gun, the digits and the AM/PM box may not, so everything you read is in one piece. The minutes divide by 5, 3, 2 and 2, as on the horseshoe, and the hours by 2, 3 and 2:
+
+![The torus clock at 11:50:06 AM, with its digits boxed and a key](life-clock-torus-labeled.png)
+
+The hours are 6 + 4 + 1 = 11 and the minutes are 30 + 15 + 5 + 0 = 50. In the boxes with two values a boat is 0 and a blinker means count it, as before.
+
+It reads correctly 82% of the time, against 85% for the horseshoe. The half-hour box can be 66 seconds late, the hours up to 272 seconds, and AM/PM 327 seconds.
+
+The rule matters. On an ordinary unbounded board, the gliders that should wrap round fly away and the clock breaks. The program that found this layout is not included.
 
 ## Running it faster
 
@@ -185,6 +205,7 @@ The second condition is needed too. Oscillators with periods 64, 27 and 25 repea
 | File | Box | Notes |
 | --- | --- | --- |
 | `life-clock-horseshoe-labeled.rle`, `life-clock-horseshoe-p86400.rle` | 70 × 75 | The horseshoe, 24 hours. Start here. |
+| `life-clock-torus-p86400.rle` | 64 × 64 | The torus clock, 24 hours, on a board that wraps round. Pictures: `life-clock-torus-labeled.png` and `life-clock-torus-led.png`. |
 | `life-clock-bowtie-labeled.rle`, `life-clock-bowtie-p86400.rle` | 100 × 43 | The bowtie, 24 hours. Its picture is `life-clock-bowtie-labeled.png`. |
 | `life-clock-six-boxes-labeled.rle`, `life-clock-six-boxes-p86400.rle` | 114 × 46 | The six-box clock, 24 hours. `search/layout.py --order 5,3,4,3,4 --ampm --longest 130 --seed 1` finds it in under a minute, and `search/examples/six-boxes.json` is the layout to label with `--mirror`. |
 | `life-clock-minimal-labeled.rle`, `life-clock-minimal-p86400.rle` | 54 × 79 | The minimal clock, 24 hours. |
@@ -236,7 +257,7 @@ The second condition is needed too. Oscillators with periods 64, 27 and 25 repea
 | `queen-bee-devices.rle` | Three period-30 devices: the divide by 2 as it was first found, beside a queen bee shuttle (10 × 26); two colliding shuttles that turn a glider 90°; and two that turn a glider into a lightweight spaceship. |
 | `divide-by-4-shuttles.rle` | The shuttle version of the divide by 2, twice, which makes a two-digit binary counter. |
 
-Every clock was simulated for its full period and returns to its starting state exactly. All those that run at one generation per second were also run through `search/check.c`, which shares no code with the search. The Golly scripts were tested against a stand-in for Golly's scripting commands.
+Every clock was simulated for its full period and returns to its starting state exactly. All those that run at one generation per second were also run through `search/check.c`, which shares no code with the search. The torus clock is the exception, since that program has no torus. It was run for a day in Golly's own engine instead, using the command-line version, `bgolly`. The Golly scripts were tested against a stand-in for Golly's scripting commands.
 
 ## The search software
 
@@ -258,6 +279,7 @@ The components are mostly other people's discoveries, taken from [LifeWiki](http
 - Blocker: Robert Wainwright
 - Quinti-Snark (divide by 5, in the newer clocks): Tanner Jacobi
 - Quadri-Snark with a mold (in the 111 × 46 six-box clock): from a period-300 gun on [Catagolue](https://catagolue.hatsya.com/), sent by Paul Callahan. Who first put the mold there isn't known here.
+- Fitting the clock to a 64 × 64 LED panel, and letting sparkers cross the edges: Paul Callahan's idea
 - The join between the gun and the divide by 5: spotted by Paul Callahan
 - 90° version of the quinti-Snark (in the divide-by-3-first clock): found with Claude from Paul Callahan's idea of replacing the two catalysts above the base, December 2026
 - 30P25, the period-25 oscillator in it: Charity Engine, May 2022 (from Golly's oscillator collection)
