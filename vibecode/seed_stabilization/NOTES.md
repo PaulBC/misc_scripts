@@ -35,14 +35,16 @@ The belief behind most of this work: **only crystals need more than about 10 row
 | Seeds without a long crystal that need 8, 9 and 10 rows | Examples | `hard_seeds/` |
 | Every straight edge of an exactly-4 pattern whose S-Y chains have at most 1, 2 or 3 skews can be finished in 6, 7 or 8 rows | Proved by computer, any length, corners not covered | [`cuts/`](cuts/README.md) |
 | Walls can be at most 7 columns apart, with 12 rows, in random hard seeds of 40 columns with no long crystal | Seen in 784 samples. A seed built on purpose needs 21. | [`trips/`](trips/README.md) |
+| Random hard seeds without a long crystal never need more than 4 columns in a row deeper than 4 rows, if 12 rows are allowed | Seen in 260 samples, usually 2 columns | [`solver/`](solver/README.md) |
 | There is a limit on depth for seeds without a crystal | Open | |
 
 ## What was tried, and why it stopped
 
 | Idea | What happened |
 |---|---|
-| Follow every set of fillings (subset construction) | Exact up to 4 rows, 21 million states. Explodes after that. |
+| Follow every set of fillings (subset construction) | Exact up to 4 rows, 21 million states. Explodes after that. Making only the states that are needed works well: see [`solver/`](solver/README.md). |
 | 3 rows, then a tail that repeats every 6 | Callahan's conjecture of December 14. The strong form is **false**: he posted counterexamples on December 22, crystals with a seam. |
+| Limit the average depth, how fast it changes, or how wide a deep spot may be | Fewer slices, but more states, and fewer seeds settled. With fewer ways to go on, the past matters for longer. |
 | Next row with the fewest live cells | Makes gaps, and usually works. No proof. |
 | Walls close together | Can't be done inside a crystal. For everything else it looks true, but every attempt at a proof grew too big. |
 | A fixed list of homes | The list kept growing. Replaced by using all of them, in `trips/`. |

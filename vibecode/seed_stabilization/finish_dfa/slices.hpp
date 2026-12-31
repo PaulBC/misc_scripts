@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <type_traits>
 #include <vector>
 using namespace std;
 typedef uint64_t u64; typedef uint32_t u32;
@@ -18,7 +19,8 @@ typedef uint64_t u64; typedef uint32_t u32;
 const int CC = 1 << K;                 // filling columns
 const u32 NSL = (u32)CC * CC;          // possible slices per class
 static vector<u32> head[64];           // successors of slice u for letters t are succ[t][head[t][u] .. head[t][u+1])
-static vector<uint8_t> succ[64];
+typedef conditional<(K > 8), uint16_t, uint8_t>::type Column;   // a filling column has K bits
+static vector<Column> succ[64];
 static vector<uint8_t> usable[16];     // slices that some seed can continue forever in both directions
 
 static void build_slices() {

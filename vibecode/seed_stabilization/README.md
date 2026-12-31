@@ -8,6 +8,7 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 |---|---|
 | [`six_rows/`](six_rows/README.md) | **A simple set of seeds that always stabilize in 6 rows, at any length.** Avoiding 336 small windows is enough. Checked for all lengths. |
 | [`homes/`](homes/README.md) | **Slices where the past can be forgotten: the original version, with a fixed list.** With 141 of them and crystals left out, no seed of up to 24 columns gets stuck. Not known for longer seeds. Extended in `trips/`. |
+| [`solver/`](solver/README.md) | **Finishes any seed that needs up to about 10 rows, without a SAT solver.** Exact, for any length, and draws the shallowest way. Start here to try a seed of your own. |
 | [`finish_dfa/`](finish_dfa/README.md) | **The exact automaton for "4 rows are enough".** It has 21,367,148 states, and it decides seeds of any length. |
 | [`approx_dfa/`](approx_dfa/README.md) | **Automata for 6 and 7 rows that settle nearly every random seed.** One-sided: a yes means it can be done, a no only means "not settled". The best has 791,827 states and accepts 99.99% of random 40-column seeds. |
 | [`hard_seeds/`](hard_seeds/README.md) | **What makes a seed need many rows.** Fair samples of hard seeds, a tool that shows what a seed forces, and counterexamples to two simple conjectures. |
