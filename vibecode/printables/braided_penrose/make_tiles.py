@@ -2,7 +2,7 @@
 
     python make_tiles.py                      kite_half.stl and dart_half.stl, into stl/
     python make_tiles.py --side-mm 20         bigger tiles
-    python make_tiles.py --depth-mm 0.8       deeper braids
+    python make_tiles.py --depth-mm 0.6       shallower braids
 
 Needs numpy and manifold3d. The side is the short side of either triangle, before the kerf comes off. The long side is
 the golden ratio times that. The parts do not all scale the same way:
@@ -216,7 +216,7 @@ def middle(name, side=UNIT, kerf=0.15, seam=None, lip_size=LIP):
     return max(body.decompose(), key=lambda s: s.volume())
 
 
-def half_tile(name, side=UNIT, depth=0.6, kerf=0.2, snap_kerf=0.15, seam=None, lip_size=LIP):
+def half_tile(name, side=UNIT, depth=0.8, kerf=0.2, snap_kerf=0.15, seam=None, lip_size=LIP):
     """One tile as a manifold3d solid, face down on z = 0."""
     braids = json.loads((HERE/"braids.json").read_text())
     face = outline(name, side, (kerf/2,)*3)
@@ -227,7 +227,7 @@ def half_tile(name, side=UNIT, depth=0.6, kerf=0.2, snap_kerf=0.15, seam=None, l
     return out
 
 
-def assembly_tool(side=UNIT, thick=4.2, notch=4.2):
+def assembly_tool(side=UNIT, thick=4.6, notch=4.2):
     """Frame for pushing two halves past the click-stop, after Paul Callahan's. It fits kites and darts.
 
     The tip stands in a 72 degree notch, which keeps it from breaking, and the posts hold the two side corners. The
@@ -251,7 +251,7 @@ def assembly_tool(side=UNIT, thick=4.2, notch=4.2):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--side-mm", type=float, default=UNIT, help="short side of the triangles (default 15)")
-    ap.add_argument("--depth-mm", type=float, default=0.6, help="depth of the braids on each face (default 0.6)")
+    ap.add_argument("--depth-mm", type=float, default=0.8, help="depth of the braids on each face (default 0.8)")
     ap.add_argument("--kerf-mm", type=float, default=0.2, help="space between the braided faces (default 0.2)")
     ap.add_argument("--snap-kerf-mm", type=float, default=0.15,
                     help="space between the snap layers; less is tighter (default 0.15)")

@@ -1,7 +1,7 @@
 """Check that the half tiles join only the right way. Needs numpy and manifold3d.
 
     python check.py
-    python check.py --side-mm 20 --depth-mm 0.8
+    python check.py --side-mm 20 --depth-mm 0.6
 
 Every side is put against every side of the same length, with the neighbor turned over and not. Only two sides of the
 same kind, with one tile turned over, may close; everything else has to collide."""
@@ -37,7 +37,7 @@ def place(solid, name, kind, over, thick, side, above, apart=0.0):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--side-mm", type=float, default=UNIT)
-    ap.add_argument("--depth-mm", type=float, default=0.6)
+    ap.add_argument("--depth-mm", type=float, default=0.8)
     ap.add_argument("--slide", action="store_true")
     a = ap.parse_args()
     thick = MIDDLE + 2*a.depth_mm

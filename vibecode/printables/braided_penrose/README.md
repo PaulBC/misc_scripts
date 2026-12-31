@@ -6,13 +6,13 @@ snap off to one end and a small key at the other, so the pieces only go together
 small lip, so a full kite or dart holds together by itself.
 
     python make_tiles.py                               kite and dart halves, 15 mm short side
-    python make_tiles.py --side-mm 20 --depth-mm 0.8   bigger, with deeper braids
-    python check.py --side-mm 20 --depth-mm 0.8        tries every pair of sides, right and wrong
+    python make_tiles.py --side-mm 20 --depth-mm 0.6   bigger, with shallower braids
+    python check.py --side-mm 20 --depth-mm 0.6        tries every pair of sides, right and wrong
 
 | Option | Default | |
 |---|---|---|
 | `--side-mm` | 15 | short side of either triangle, before the kerf (13.5 to 60, or from 12 with `--slide`) |
-| `--depth-mm` | 0.6 | depth of the braids on each face |
+| `--depth-mm` | 0.8 | depth of the braids on each face; a multiple of the layer height is best |
 | `--kerf-mm` | 0.2 | space between the braided faces |
 | `--snap-kerf-mm` | 0.15 | space between the snap layers; less is tighter |
 | `--lip-mm` | 0.42 | lip on the middle snaps; less is easier to press in |
@@ -25,7 +25,7 @@ need a nozzle finer than 0.4 mm.
 
 With `--slide`, a rail runs along the middle edge, with a break that drops onto a low bump in the channel to hold it.
 Slide two halves together until they resist, stand them tip down in the assembly tool that comes with them, and push the
-higher one down until they are level.
+higher one down until they are level. Slide these halves apart. Pulling them can break the rail.
 
 For two colors, change filament at the two heights the script prints.
 
