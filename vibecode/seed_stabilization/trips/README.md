@@ -50,10 +50,11 @@ Two walls close together leave a narrow piece between them. Some pieces are **de
 | 9 | 3 |
 | 10 to 12 | 4 |
 | 13 to 15 | 5 |
+| 16 | 6 |
 
-At 15 columns there are 712,783,350 dead ends. 99.2% of them can't take even one more row, and only 64 can take 4.
+At 16 columns, run by Paul Callahan, there are 2,949,079,686 dead ends. 99.3% of them can't take even one more row, and only 12 can take 5.
 
-This matters because a piece that can go on for ever can also be finished: that is checked up to 19 columns in [`width_limits/`](../width_limits/README.md). So for pieces of up to 15 columns, looking 5 rows further down is enough to know that they can be finished.
+This matters because a piece that can go on for ever can also be finished: that is checked up to 19 columns in [`width_limits/`](../width_limits/README.md). So for pieces of up to 16 columns, looking 6 rows further down is enough to know that they can be finished.
 
 ## An attempt at a proof that didn't work
 
@@ -93,10 +94,10 @@ gcc -O3 -march=native -fopenmp dead_ends.c -o dead_ends
 ./dead_ends 15
 ```
 
-Width 15 takes about 7 minutes on 2 cores and 1 GB of memory. **Width 16 hasn't been done.** It needs 4 GB, and about 4 times as long.
+Width 15 takes about 7 minutes on 2 cores and 1 GB of memory. Width 16 took 15 minutes on a laptop, and 4 GB. 17 would need 16 GB.
 
 ## How it was checked
 
-`escape.py` works from the rule of Life and shares no code with `trips.cpp`. The number of pieces that last for ever matches [`wall_census/`](../../wall_census/README.md) for every width from 10 to 15.
+`escape.py` works from the rule of Life and shares no code with `trips.cpp`. The number of pieces that last for ever matches [`wall_census/`](../../wall_census/README.md) for every width from 10 to 16.
 
 *Made by Claude.*
