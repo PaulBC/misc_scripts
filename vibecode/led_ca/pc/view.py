@@ -4,7 +4,7 @@
 Put the program to run after it, and then open http://localhost:8064
 
     python3 pc/view.py                      the firmware, in Espressif's emulator
-    python3 pc/view.py rev6                 the same, decoded from the signal on the M-1's wires
+    python3 pc/view.py wires                the same, decoded from the signal on the M-1's wires
     python3 pc/view.py ./panel --lines      the PC version (add a show, such as weave)
 
 Anything else the program prints goes to this window. Ctrl-C stops both.
@@ -18,7 +18,7 @@ import threading
 import time
 
 PORT = 8064
-FIRMWARE = {"": "emulator", "rev6": "emulator_rev6"}
+FIRMWARE = {"": "emulator", "wires": "emulator_wires"}
 
 PAGE = rb"""<!DOCTYPE html>
 <html lang="en">

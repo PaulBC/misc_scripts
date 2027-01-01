@@ -48,13 +48,13 @@ g++ -O2 -std=c++17 -o test pc/test.cpp
 pio run -e emulator                # build for Espressif's emulator
 python3 pc/view.py                 # run it there, and see it at http://localhost:8064
 
-pio run -e emulator_rev6           # the same, with the real panel library and a pretend panel
-python3 pc/view.py rev6
+pio run -e emulator_wires          # test the signal on the wires, with the real panel library
+python3 pc/view.py wires
 
 pio run -e m1_rev6 -t upload       # build and load onto an M-1 (or m1_rev4, which has other pins)
 ```
 
-The emulator has no such panel, so the first build writes each picture to the console, and `pc/view.py` shows them in a browser. The second sends them through the panel library to the chip's display hardware, as on an M-1. `src/pretend_panel.h` follows that signal to the pins it goes out on, and works out which lights would be lit, in what color and how brightly. It knows the M-1's wiring and how such panels work, and nothing about the program. It can't show electrical trouble.
+The emulator has no such panel, so the first build writes each picture to the console, and `pc/view.py` shows them in a browser. The second is an end-to-end test. The real panel library turns each picture into the signal for the wires, in memory, and sets up the chip's display hardware to send it. The emulator doesn't pass that signal on, so `src/pretend_panel.h` reads it from the same memory, looks up which pin each part goes to, and works out which lights would be lit, in what color and how brightly. It knows the M-1's wiring and how such panels work, and nothing about the program. It can't show electrical trouble, and its clock may run slow.
 
 Your Wi-Fi goes in `src/private.h`, which git ignores, and everything else you might change is in `src/settings.h`.
 

@@ -73,18 +73,20 @@ The first build takes a few minutes, since it downloads a compiler. The second c
 
 The panel is dark while the program gets the time and catches up, and then the clock appears. In the shell you'll see what the chip has to say. Ctrl-C there stops it.
 
-### Add a pretend panel
+If you see that, the program works. What's left is hardware.
 
-So far the program has handed its picture straight to the browser. The real one goes through a panel library, which turns the picture into signals on 14 wires, and the panel turns them back into light. You can run that part too:
+### Optional: test the signal on the wires
+
+You don't need this to see the clock working. It's for when you've changed the wiring, the colors or the panel library, or you're curious.
+
+So far the program has handed its picture straight to the browser. On the real thing, a panel library turns the picture into signals for 14 wires, and the panel turns them back into light. This runs the real library, and a pretend panel that decodes what it produces:
 
 ```sh
-pio run -e emulator_rev6
-python3 pc/view.py rev6
+pio run -e emulator_wires
+python3 pc/view.py wires
 ```
 
-It looks the same in the browser, which is the point. But now each light is as bright as the signal makes it, worked out the way a panel does it from the M-1's own wiring. If a wire were swapped or a row were wrong, you would see it. The shell also says whether every wire has a signal, and how many times a second the lights are refreshed.
-
-If you see that, what's left is hardware.
+It should look the same in the browser. If two wires were swapped or a row were wrong, you would see it. The shell says whether every wire has a signal, and how many times a second the lights would be refreshed. It's a lot of work for the emulator, so **the clock may run slow**, and the shell says by how much. The real chip has hardware for this part.
 
 ## 3. Buy the panel
 
