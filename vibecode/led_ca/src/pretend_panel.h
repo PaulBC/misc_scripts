@@ -16,6 +16,7 @@
 #include <soc/gpio_sig_map.h>
 #include <soc/lcd_cam_reg.h>
 #include <soc/soc.h>
+#include <sys/time.h>
 #include "cells.h"
 
 // The panel's side: 64 columns, and 32 rows lit in turn, each with its partner 32 rows below.
@@ -153,8 +154,12 @@ class PanelCable {
 class PanelWatcher {
  public:
   void look() {
+    tellTime();
     PanelCable::Ring ring;
     if (!PanelCable::live(ring)) return;
+    // Decoding is a lot of work for the emulator, so do it when there is a new picture, and
+    // otherwise every five seconds, in case the old one was altered.
+    if (ring.first == decoded && millis() - decodedAt < 5000) return;
     const int missing = cable.connect();
     if (missing != reported) {
       for (int w = 0; w < PanelCable::WIRES; w++)
@@ -164,6 +169,8 @@ class PanelWatcher {
     }
     if (missing >> PanelCable::CLK & 1) return;
     if (!cable.send(ring, panel)) return;         // it will look again in a moment
+    decoded = ring.first;
+    decodedAt = millis();
     const uint32_t perSecond = PanelCable::clocksPerSecond() / panel.clocks();
     if (perSecond != rate) Serial.printf("Pretend panel: refreshed %u times a second\n", (unsigned)(rate = perSecond));
 
@@ -189,7 +196,18 @@ class PanelWatcher {
   PanelCable cable;
   PretendPanel panel;
   int reported = -1;
-  uint32_t rate = 0, shown = 0;
+  uint32_t rate = 0, shown = 0, decodedAt = 0, toldAt = 0;
+  const dma_descriptor_t* decoded = nullptr;
+
+  // What time the chip thinks it is, for pc/view.py to check, since the emulator can run slow
+  void tellTime() {
+    timeval t;
+    gettimeofday(&t, nullptr);
+    if (t.tv_sec < 1767225600 || millis() - toldAt < 5000) return;
+    toldAt = millis();
+    Serial.printf("TIME %lld\n", t.tv_sec * 1000LL + t.tv_usec / 1000);
+  }
+
   char text[6 + 6 * W * H + 2];
 };
 
@@ -197,6 +215,6 @@ inline void watchPretendPanel() {
   Serial.updateBaudRate(2000000);
   xTaskCreatePinnedToCore([](void*) {
     static PanelWatcher watcher;
-    for (;;) { watcher.look(); vTaskDelay(pdMS_TO_TICKS(50)); }
+    for (;;) { watcher.look(); vTaskDelay(pdMS_TO_TICKS(20)); }
   }, "pretend panel", 4096, nullptr, 1, nullptr, 0);
 }

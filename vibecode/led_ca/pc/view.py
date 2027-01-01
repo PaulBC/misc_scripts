@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 
 PORT = 8064
 FIRMWARE = {"": "emulator", "rev6": "emulator_rev6"}
@@ -110,6 +111,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
         pass
 
 
+def compare(chip, last):
+    """Say so when the chip's clock has moved against this computer's. Returns what was last said."""
+    off = chip / 1000 - time.time()
+    if last is not None and abs(off - last) < 2:
+        return last
+    how = "right" if abs(off) < 1 else f"{abs(off):.1f} seconds {'ahead' if off > 0 else 'behind'}"
+    print(f"{time.strftime('%H:%M:%S')}  The chip's clock is {how}, by this computer's.", flush=True)
+    return off
+
+
 def main():
     command = sys.argv[1:] or [""]
     if command[0] in ("-h", "--help"):
@@ -132,9 +143,13 @@ def main():
         sys.exit(f"I can't find {command[0]}.")
     threading.Thread(target=server.serve_forever, daemon=True).start()
     print(f"Open http://localhost:{PORT} in a browser. Ctrl-C here stops it.", flush=True)
+    off = None
     try:
         for raw in program.stdout:
             text = raw.decode(errors="replace").rstrip("\r\n")
+            if re.fullmatch(r"TIME \d{13}", text):
+                off = compare(int(text[5:]), off)
+                continue
             found = re.search(r"(PANEL \d+ [0-9a-f]{1024}|LIGHT [.0-9a-f]{4096,})$", text)
             if found:
                 with news:
