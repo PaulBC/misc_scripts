@@ -64,16 +64,21 @@ int main() {
   first = clock.cells();
   const auto begin = std::chrono::steady_clock::now();
   int early = 0, most = 0;
-  bool hours = true;
+  bool marks = true;
+  static LifeClock other;
   for (int t = 1; t <= DAY; t++) {
-    if (clock.generation % 3600 == 0) { readRLE(CLOCK_HOURS[clock.generation / 3600], c); hours &= c == clock.cells(); }
+    if (clock.generation % MARK == 0) {
+      other.restart();
+      other.skip((CLOCK_START + clock.generation) % DAY);
+      marks &= other.cells() == clock.cells() && other.generation == clock.generation;
+    }
     clock.tick();
     most = std::max(most, clock.cells().n);
     if (t < DAY && clock.cells() == first) early++;
   }
   const double us = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - begin).count() / DAY;
   check("the clock is back where it started after exactly one day", clock.cells() == first && !early && clock.generation == 0);
-  check("the saved hours are all where the clock really is then", hours);
+  check("the 144 marks are all where the clock really is then", marks);
   printf("      at most %d live cells, %.1f microseconds a generation on this computer\n", most, us);
 
   // Keeping time

@@ -1,10 +1,17 @@
 // The Life clock: which generation shows which time, and how to get there.
 #pragma once
 #include "cells.h"
-#include "hours.h"
+#include "marks.h"
 #include "pattern.h"
 
 constexpr int DAY = 86400;                        // the pattern's period, in generations and in seconds
+
+constexpr int MARK = 600;                         // how far apart the ones in marks.h are
+
+// The cells that are in one and not in the other
+inline void difference(const Cells& a, const Cells& b, Cells& out) {
+  out.n = std::set_symmetric_difference(a.at, a.at + a.n, b.at, b.at + b.n, out.at) - out.at;
+}
 
 class LifeClock {
  public:
@@ -21,12 +28,18 @@ class LifeClock {
     const int d = (generationAt(secondOfDay) + DAY - generation) % DAY;
     return d > DAY - 120 && !first ? 0 : d;
   }
-  // Before a long run: start from the last hour mark before this time, if that's nearer
+  // Before a long run: start from the last mark before this time, if that's nearer
   void skip(int secondOfDay) {
     const int there = generationAt(secondOfDay);
-    if (behind(secondOfDay, true) <= there % 3600) return;
-    readRLE(CLOCK_HOURS[there / 3600], *now);
-    generation = there / 3600 * 3600;
+    if (behind(secondOfDay, true) <= there % MARK) return;
+    now->n = 0;
+    for (generation = 0; generation <= there; generation += MARK) {
+      static Cells change;
+      readRLE(CLOCK_MARKS[generation / MARK], change);
+      difference(*now, change, *next);
+      std::swap(now, next);
+    }
+    generation -= MARK;
   }
   void tick() {
     step(*now, *next, rule);
