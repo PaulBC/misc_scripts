@@ -130,7 +130,7 @@ On Windows, Ubuntu can't see the USB port without extra setup, so build it there
 3. Choose that file from `C:\Users\Public`, set the flash address to `0x0`, and program it.
 4. Delete the copy. **It has your Wi-Fi password in it**, so don't share it, either.
 
-**Start it.** Unplug the panel and plug it in again. It stays dark while it finds the time and catches up, which probably takes up to a minute. Then the pattern appears, and that's your clock.
+**Start it.** Unplug the panel and plug it in again. It stays dark while it finds the time and catches up, which should only take a few seconds once it's on Wi-Fi. Then the pattern appears, and that's your clock.
 
 **Set it up.** On a phone or computer on the same Wi-Fi, open **http://led-ca.local**. Pick your time zone and the brightness there. If that address doesn't work, look in your router's list of devices for its number, and open that. Anyone on your Wi-Fi can use this page, so never open it to the internet.
 

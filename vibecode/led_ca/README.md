@@ -88,6 +88,7 @@ Inside, the board is a list of live cells in row-major order, and a two-state ru
 | `src/rules.h` | Reads rules and patterns from text, and runs the ones with more than two states. |
 | `src/shows.h` | The shows, and how each one starts. |
 | `src/clock.h` | Which generation of the clock shows which time. |
+| `src/hours.h` | Where the clock is at each of 24 hours, so that it never has to run more than one to catch up. |
 | `src/pattern.h` | The clock and the weave, as RLE. |
 | `src/main.cpp` | The program for the chip: Wi-Fi, the time, the panel. |
 | `src/pretend_panel.h` | A panel for the emulator, which decodes the signal on the M-1's wires. |

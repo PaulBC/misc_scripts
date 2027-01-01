@@ -28,8 +28,11 @@ class ClockShow : public Show {
     if (!now || now == last) return false;
     tm t;
     localtime_r(&now, &t);
-    const int n = clock.behind(t.tm_hour * 3600 + t.tm_min * 60 + t.tm_sec, !started);
+    const int second = t.tm_hour * 3600 + t.tm_min * 60 + t.tm_sec;
+    int n = clock.behind(second, !started);
     if (n > 10) {                                 // a long run. Do some of it, in the dark.
+      clock.skip(second);
+      n = clock.behind(second, true);
       for (int i = 0; i < 200 && i < n; i++) clock.tick();
       return !dark && (dark = true);
     }

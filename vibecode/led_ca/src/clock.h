@@ -1,6 +1,7 @@
 // The Life clock: which generation shows which time, and how to get there.
 #pragma once
 #include "cells.h"
+#include "hours.h"
 #include "pattern.h"
 
 constexpr int DAY = 86400;                        // the pattern's period, in generations and in seconds
@@ -19,6 +20,13 @@ class LifeClock {
   int behind(int secondOfDay, bool first = false) const {
     const int d = (generationAt(secondOfDay) + DAY - generation) % DAY;
     return d > DAY - 120 && !first ? 0 : d;
+  }
+  // Before a long run: start from the last hour mark before this time, if that's nearer
+  void skip(int secondOfDay) {
+    const int there = generationAt(secondOfDay);
+    if (behind(secondOfDay, true) <= there % 3600) return;
+    readRLE(CLOCK_HOURS[there / 3600], *now);
+    generation = there / 3600 * 3600;
   }
   void tick() {
     step(*now, *next, rule);
