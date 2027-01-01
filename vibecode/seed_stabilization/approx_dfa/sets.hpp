@@ -1,4 +1,4 @@
-// Sets of slices with the redundant ones dropped, as used by grow.cpp.  Within a set, slice u is dropped if some slice v in it can do everything u can,
+// Sets of slices with the redundant ones dropped, as used by learn.cpp and ../solver.  Within a set, slice u is dropped if some slice v in it can do everything u can,
 // now and later ("v covers u").  Dropping u never changes which seeds can be finished.
 #pragma once
 #include "../finish_dfa/dfa.hpp"
