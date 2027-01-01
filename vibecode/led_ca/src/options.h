@@ -2,6 +2,7 @@
 // the chip's flash memory, so that it's still there after a power cut.
 #pragma once
 #include <LittleFS.h>
+#include <esp_log.h>
 #include <string>
 #include "settings.h"
 
@@ -27,7 +28,12 @@ inline int number(const char* name) { return atoi(option(name).c_str()); }
 static bool remembering = false;
 
 inline void loadOptions() {
-  remembering = LittleFS.begin(true);             // true: set it up the first time
+  // The first time, there is only blank memory, which the library reports in red as corrupted
+  esp_log_level_set("esp_littlefs", ESP_LOG_NONE);
+  const bool found = LittleFS.begin(false);
+  remembering = found || LittleFS.begin(true);    // true: set it up
+  Serial.println(found ? "Found the saved settings." : remembering ? "No saved settings yet, so these are the ones it came with."
+                                                                  : "Settings can't be saved on this chip, so a restart will lose them.");
   if (!remembering) return;
   for (Option& o : options) {
     const String path = String("/") + o.name;

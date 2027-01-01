@@ -59,7 +59,7 @@ pio run -e m1_rev6 -t upload       # build and load onto an M-1 (or m1_rev4, whi
 
 The emulator has no such panel, so the first build writes each picture to the console, and `pc/view.py` shows them in a browser. The second is an end-to-end test. The real panel library turns each picture into the signal for the wires, in memory, and sets up the chip's display hardware to send it. The emulator doesn't pass that signal on, so `src/pretend_panel.h` reads it from the same memory, looks up which pin each part goes to, and works out which lights would be lit, in what color and how brightly. It knows the M-1's wiring and how such panels work, and nothing about the program. It can't show electrical trouble, and its clock may run slow.
 
-Your Wi-Fi goes in `src/private.h`, which git ignores, and the rest of what you might change is on the web page. In the emulator that is at http://localhost:8065.
+Your Wi-Fi goes in `src/private.h`, which git ignores, and the rest of what you might change is on the web page. In the emulator that is at http://localhost:8065, and it forgets your choices each time it stops.
 
 ## Your own rules and patterns
 
