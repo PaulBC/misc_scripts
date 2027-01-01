@@ -40,7 +40,7 @@ Each side can finish in 4 rows, but not both at once. `either_or.rle` shows both
 
 395 seeds of this kind came up in earlier searches. For 352 of them, one choice was enough to force a live cell within 3 rows of the bottom, and two were enough for 23 more. For the other 20, one choice forced a live cell within 4 rows. These came from searches that favored certain kinds of seed, so the counts are not fair shares.
 
-**Crystals are not the only way to need 8 rows.** The 31-column seed in `no_crystal_8_rows.rle` needs 8, though it has no two S blocks side by side and no crystal run of 8 or more columns, in the seed or in the rows it forces. In a sample of 368 seeds that need more than 7 rows, all 368 had a crystal, so this kind is rare.
+**Crystals are not the only way to need 8 rows.** The 31-column seed in `no_crystal_8_rows.rle` needs 8, though it has no two S blocks side by side and no crystal run of 8 or more columns, in the seed or in the rows it forces. A 27-column one in `no_crystal_8_rows_27.rle` is the narrowest we know of. Paul Callahan's run of [`hunt/`](../hunt/README.md) found it on January 1, 2027. In a sample of 368 seeds that need more than 7 rows, all 368 had a crystal, so this kind is rare.
 
 **A few windows don't describe the hard seeds.** Banning two S blocks side by side, in every alignment, costs 3% of 20-column seeds and catches 322 of the 410 shortest pieces that need more than 6 rows. The other 88 are still there, and after banning those too, new ones kept turning up at every width from 21 to 25.
 
@@ -91,7 +91,7 @@ The sampling uses the 4-row automaton to pass about 99% of the seeds at once. An
 | `exceptions.txt` | The 36 seeds that need 7 or 8 rows but force much less. |
 | `other_pieces_20.rle` | 70 of the 410 as finite still lifes: 64 with no long crystal run by an earlier count that missed upside-down crystals, and 6 that need 8 rows. |
 | `seam_406_impossible.txt`, `seam_404_columns.rle` | The deep seam above. The text file has one digit per column: 1 if only A is live, 2 if only B is, 3 if both are. |
-| `counterexample_24.rle`, `either_or.rle`, `no_crystal_8_rows.rle` | The counterexamples above. |
+| `counterexample_24.rle`, `either_or.rle`, `no_crystal_8_rows.rle`, `no_crystal_8_rows_27.rle` | The counterexamples above. |
 
 In the RLE files, yellow cells are forced.
 

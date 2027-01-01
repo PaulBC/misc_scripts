@@ -74,7 +74,7 @@ Red and white are the seed, yellow are the live cells it forces, and green are t
 
 Send the files in `results/`. They are small text files, named with a random code for the machine and the width. To add other people's, put their files in `results/` and run `combine.py` again.
 
-**Please stay with 60 columns**, so that everyone's results can be added together. The narrowest known seeds without a crystal have 31 columns for 8 rows and 44 for 9, so 60 leaves room for both.
+**Please stay with 60 columns**, so that everyone's results can be added together. The narrowest known seeds without a crystal have 27 columns for 8 rows and 44 for 9, so 60 leaves room for both.
 
 ## Speed
 
