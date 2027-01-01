@@ -6,7 +6,7 @@ This program looks for seeds that need 8 or more rows and have no crystal. [Next
 
 - the whole `seed_stabilization` folder
 - `g++` with OpenMP, and `xz`
-- a bit over 2 GB of free memory
+- about 3.5 GB of free memory
 - Python with python-sat (`pip install python-sat`), only to look at the results or draw them
 
 ## Start it
@@ -19,7 +19,7 @@ This program looks for seeds that need 8 or more rows and have no crystal. [Next
 
 If it says permission denied, use `sh run.sh`.
 
-It takes a few seconds to get ready, then prints a line every minute and each find as it comes. **An hour or more without a find is normal on a slow machine.**
+It takes a few seconds to get ready, then prints a line every minute and each find as it comes. On 2 cores, expect a few finds a minute.
 
 ## Building it
 
@@ -78,6 +78,6 @@ Send the files in `results/`. They are small text files, named with a random cod
 
 ## Speed
 
-Two cores of an ordinary server draw about 19,000 seeds a second at 60 columns. In short tests they came across a find every few minutes. About 1 in 10 was free of crystals, going by a single one.
+Two cores of an ordinary server draw about 19,000 seeds a second at 60 columns. In short tests they came across a find every 10 to 15 seconds: 26 in under 5 minutes. With the 6-row table used before January 2027 it was 3, because that one refused many more easy seeds. Results from both can be put together. About 1 in 10 was free of crystals, going by a single one.
 
 *Made by Claude.*
