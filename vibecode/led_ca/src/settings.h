@@ -1,4 +1,5 @@
-// Everything you might want to change.
+// How it starts out. Most of this can be changed later from the panel's own web page, and then
+// what you chose there is what counts.
 #pragma once
 
 // What to run: "clock", "weave", "square", or a rule such as "B3/S23". See shows.h.
@@ -25,7 +26,11 @@
 #define NIGHT_STARTS 22                           // hours, 0 to 23
 #define NIGHT_ENDS 7
 
-// The color of a live cell: red, green, blue
-#define RED 255
-#define GREEN 0
-#define BLUE 0
+// The colors of cells in states 1 to 4. The clock, and most things, only use the first.
+#define COLOR1 "#ff0000"
+#define COLOR2 "#00ff00"
+#define COLOR3 "#ffa000"
+#define COLOR4 "#0060ff"
+
+// The web page is at http://led-ca.local, or whatever you call it here
+#define PAGE_NAME "led-ca"

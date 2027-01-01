@@ -73,6 +73,8 @@ The first build takes a few minutes, since it downloads a compiler. The second c
 
 The panel is dark while the program gets the time and catches up, and then the clock appears. In the shell you'll see what the chip has to say. Ctrl-C there stops it.
 
+The panel also has a web page of its own, for changing what it shows. Here it's at **http://localhost:8065**. Try the buttons, and watch the other page.
+
 If you see that, the program works. What's left is hardware.
 
 ### Optional: test the signal on the wires
@@ -109,7 +111,7 @@ The controllers sold now are **Rev6**, and the revision is printed on the board.
 
 It has to be a 2.4 GHz network, because this chip can't use 5 GHz. Most home routers have both.
 
-Then open `src/settings.h` and set your time zone. You can also change the brightness and the hours when it dims for the night.
+The time zone, brightness and colors can wait, since you can set them from a web page once it's running.
 
 **Put it in loading mode.** Unplug it. Hold down the boot button, the left one, while you plug it into your computer, and then let go.
 
@@ -130,14 +132,16 @@ On Windows, Ubuntu can't see the USB port without extra setup, so build it there
 
 **Start it.** Unplug the panel and plug it in again. It stays dark while it finds the time and catches up, which probably takes up to a minute. Then the pattern appears, and that's your clock.
 
+**Set it up.** On a phone or computer on the same Wi-Fi, open **http://led-ca.local**. Pick your time zone and the brightness there. If that address doesn't work, look in your router's list of devices for its number, and open that. Anyone on your Wi-Fi can use this page, so never open it to the internet.
+
 ### If something is wrong
 
 | What you see | What to try |
 |---|---|
-| Dark for more than two minutes | Check the Wi-Fi name and password, and that the network is 2.4 GHz. To see whether the panel works at all, set `SHOW` to `"weave"` in `src/settings.h` and load it again. That one doesn't need the time. |
+| Dark for more than two minutes | Check the Wi-Fi name and password, and that the network is 2.4 GHz. To see whether the panel works at all, choose the Critters weave on the web page. If you can't reach that, set `SHOW` to `"weave"` in `src/settings.h` and load it again. That one doesn't need the time. |
 | Half the panel, or a scramble | Check the revision on the board, and that you built for that one. |
 | Stray lines | Press the controller firmly onto the panel again. |
-| The wrong hour | Check the time zone in `src/settings.h`. |
+| The wrong hour | Check the time zone on the web page. |
 | You want the original software back | Apollo's [instructions](https://wiki.apolloautomation.com/products/m1/troubleshooting/m1-reflash/) put it back from a web browser. |
 
 ## 5. Hang it
@@ -147,14 +151,14 @@ The panel alone looks like electronics. What's in front of it is what makes it l
 - **Frame.** Use a deep shadow box, with room behind for the controller and a way out for the cord. If you have a 3D printer, Apollo has [frames to print](https://www.printables.com/model/1361828-apollo-automation-m-1-led-matrix-wall-panels-hub75).
 - **Front.** Try tracing paper, frosted acrylic and smoked acrylic, a few millimeters in front of the lights. That spreads each one into a soft dot.
 - **Mat.** Black matboard around the panel hides its edges.
-- **Brightness.** These panels are made to be bright. Turn it down in `src/settings.h` until it looks like an object and not a screen.
+- **Brightness.** These panels are made to be bright. Turn it down on the web page until it looks like an object and not a screen.
 - **Air.** Leave openings in the back, and keep the power supply outside the frame.
 
 Print [the key](key.png) as a small card and put it behind the frame. Don't tell anyone it's a clock. When somebody asks, hand them the card.
 
 ## It isn't only a clock
 
-Change `SHOW` in `src/settings.h` to run something else, such as Critters or any other Life-like rule, and load it again. The [README](README.md) has the list, and how to add your own.
+Its web page can also run Critters, four-color Life, WireWorld, or any rule and pattern you paste in from Golly. There's a button to go back to the clock. The [README](README.md#your-own-rules-and-patterns) says which rules it knows.
 
 ---
 

@@ -101,7 +101,8 @@ int main() {
   }
   check("the Critters weave repeats after 1,768,304 generations", period == 1768304);
   auto number = []() -> uint32_t { static std::mt19937 r(5); return r(); };
-  Show* life = makeShow("B3/S23", number, 1000);
+  std::string wrong;
+  Show* life = makeShow("B3/S23", "", "", number, 1000, wrong);
   int pictures = 0, starts = 0, before = 0;
   for (uint32_t ms = 0; ms < 600000; ms++) if (life->update(ms, 0, nullptr)) {
     const int n = life->cells().n;
@@ -111,7 +112,29 @@ int main() {
   }
   check("a soup runs at its speed without knowing the time", pictures > 599000);
   check("and starts over when it has settled", starts > 20);
-  check("a name that isn't a show is refused", !makeShow("penrose", number));
+  check("a name that isn't a show is refused", !makeShow("penrose", "", "", number, 0, wrong) && !wrong.empty());
+
+  // Rules and patterns from text
+  static Board p, q;
+  AnyRule rule;
+  auto cells = [&](const char* rle) { return readPattern(rle, rule, p).empty(); };
+  auto ends = [&](const char* rle, int generations) {       // does p turn into this?
+    static Board want;
+    for (int t = 0; t < generations; t++) { rule.step(p, q, t); std::swap(p, q); }
+    return readPattern(rle, rule, want).empty() && p == want;
+  };
+  check("B3/S2-i34q is not Life", readRule("B3/S2-i34q", rule).empty() && rule.two.live[7 << 3 | 0] != lifeLike("B3/S23").live[7 << 3 | 0]);
+  check("B3/S23 written other ways is the same", readRule(" b3s23 ", rule).empty() && !memcmp(rule.two.live, lifeLike("B3/S23").live, 512) &&
+        readRule("23/3", rule).empty() && !memcmp(rule.two.live, lifeLike("B3/S23").live, 512) && readRule("B3/S23:T64,64", rule).empty());
+  check("a blinker of two colors: each end takes the color most of its parents have", cells("x = 3, y = 3\n$ABA!") && ends("x = 3, y = 3\n.A$.B$.A!", 1));
+  check("three parents of different colors make the fourth", cells("x = 3, y = 3\n$ABC!") && ends("x = 3, y = 3\n.D$.B$.D!", 1));
+  check("Brian's Brain: a cell dies in two steps", readRule("B2/S/C3", rule).empty() && cells("A!") && ends("B!", 1));
+  const std::string wires = "@RULE W\n@TABLE\nn_states:4\nneighborhood:Moore\nsymmetries:permute\nvar a={0,1,2,3}\nvar b=a\n";
+  check("a broken .rule file is refused", !readRule(wires, rule).empty());
+  for (const char* bad : {"", "hello", "B3/S29", "B3/S2-", "B03/S23", "M1,2,3", "MAPabc", "B2/S/C9", "B3/S23:P10,10", "@TREE\nnum_states=2\n", "@TABLE\nn_states:9\n"})
+    check((std::string("refused: ") + std::string(bad).substr(0, 20)).c_str(), !readRule(bad, rule).empty());
+  readRule("B3/S23", rule);
+  for (const char* bad : {"", "65o!", "64$o!", "3?o!", "E!"}) check((std::string("refused as a pattern: ") + bad).c_str(), !readPattern(bad, rule, p).empty());
   printf("%s\n", failed ? "Something is wrong." : "All good.");
   return failed != 0;
 }

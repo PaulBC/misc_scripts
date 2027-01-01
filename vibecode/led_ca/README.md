@@ -8,6 +8,9 @@ Runs cellular automata on a real 64 × 64 LED panel whose edges wrap round. It s
 | `weave` | Critters: two rows crossing two columns, from the [Critters Explorer](../critters-explorer.html). It repeats after 1,768,304 generations, about 31 hours. |
 | `square` | Critters: a random 16 × 16 square let loose. |
 | `B3/S23`, or any B/S rule without B0 | A random start. Once it only repeats itself, it starts again. |
+| `custom` | Your own rule and pattern, from the web page. |
+
+It has a **web page** of its own, at `http://led-ca.local` for anybody on the same Wi-Fi. There you can pick a show, paste in a rule and a pattern, and change the colors, brightness, speed and time zone. It remembers them after a power cut. There is no password, so don't open it to the internet.
 
 It is written for the **Apollo Automation M-1**, a 64 × 64 panel with an ESP32-S3 controller. Most of it can be tried on a PC first.
 
@@ -56,34 +59,40 @@ pio run -e m1_rev6 -t upload       # build and load onto an M-1 (or m1_rev4, whi
 
 The emulator has no such panel, so the first build writes each picture to the console, and `pc/view.py` shows them in a browser. The second is an end-to-end test. The real panel library turns each picture into the signal for the wires, in memory, and sets up the chip's display hardware to send it. The emulator doesn't pass that signal on, so `src/pretend_panel.h` reads it from the same memory, looks up which pin each part goes to, and works out which lights would be lit, in what color and how brightly. It knows the M-1's wiring and how such panels work, and nothing about the program. It can't show electrical trouble, and its clock may run slow.
 
-Your Wi-Fi goes in `src/private.h`, which git ignores, and everything else you might change is in `src/settings.h`.
+Your Wi-Fi goes in `src/private.h`, which git ignores, and the rest of what you might change is on the web page. In the emulator that is at http://localhost:8065.
 
-## New rules and shows
+## Your own rules and patterns
 
-The board is a list of live cells in row-major order, and a rule is a table.
+The rule and the pattern are separate. A pattern is RLE, up to 64 × 64, or the word `random`. If you leave the rule blank, it uses the one named in the RLE. A cell is dark or one of four colors, which are states 1 to 4. These all work as rules:
 
-- **Rules with eight neighbors** (`Rule` in `src/cells.h`): 512 entries, one for each way a 3 × 3 square can look. `lifeLike("B36/S23")` fills one in from the usual notation. Any other rule is a loop, or a list, that fills in the same table.
-- **Rules on 2 × 2 blocks** (`BlockRule`): 16 entries for even generations and 16 for odd ones. Critters is there, with every other generation inverted so the background stays dark.
+| Rule | What it is |
+|---|---|
+| `B3/S23`, `B3/S2-i34q`, `MAP…` | Two states, including Hensel's letters and any table of 512 |
+| `B2/S/C3`, `345/2/4` | Generations, up to 5 states |
+| `M15,14,13,3,11,5,6,1,7,9,10,2,12,4,8,0` | 2 × 2 blocks. This one is Critters. |
+| A whole Golly `.rule` file | `@TABLE` or `@TREE`, up to 5 states and 16,000 characters, with the Moore or von Neumann neighborhood |
 
-Entry 0 has to be 0 in both, so that empty space stays empty and the list stays short.
+A two-state rule can have a pattern in four colors. What lives is the same, and a new cell takes the color most of its parents have. If that's a tie, it takes the one color they lack. With `B3/S23` that is QuadLife.
 
-A show is a rule, a way to start and a speed. Most take one line in `makeShow`, at the end of `src/shows.h`:
+A rule that lights up empty space isn't allowed, except for block rules that flash the whole background, as Critters does. For those, every other generation is shown inverted.
 
-```cpp
-if (!strcmp(name, "weave")) return new BlockShow(critters(), startWeave, random, speed(16), false);
-```
+To try your own on a PC: `./panel --rule FILE --pattern FILE`.
+
+Inside, the board is a list of live cells in row-major order, and a two-state rule is a table. To add a show to the list, give it a line in `makeShow`, at the end of `src/shows.h`.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `src/cells.h` | The cell list, the two kinds of rule, and the RLE reader. It knows nothing about clocks or panels. |
+| `src/rules.h` | Reads rules and patterns from text, and runs the ones with more than two states. |
 | `src/shows.h` | The shows, and how each one starts. |
 | `src/clock.h` | Which generation of the clock shows which time. |
 | `src/pattern.h` | The clock and the weave, as RLE. |
 | `src/main.cpp` | The program for the chip: Wi-Fi, the time, the panel. |
 | `src/pretend_panel.h` | A panel for the emulator, which decodes the signal on the M-1's wires. |
-| `src/settings.h` | The show, time zone, brightness, night hours, color. |
+| `src/settings.h` | How it starts out: the show, time zone, brightness, night hours, colors. |
+| `src/options.h`, `src/web.h`, `src/page.h` | What can be changed later, the web server, and its page. |
 | `src/text.h` | The board as text, for a terminal or for `pc/view.py`. |
 | `pc/panel.cpp`, `pc/test.cpp` | The panel in a terminal, and the checks. |
 | `pc/view.py` | Shows either program in a browser. |

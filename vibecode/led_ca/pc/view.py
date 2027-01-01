@@ -18,6 +18,7 @@ import threading
 import time
 
 PORT = 8064
+PAGE_PORT = 8065                                     # the panel's own web page, when the firmware is running
 FIRMWARE = {"": "emulator", "wires": "emulator_wires"}
 
 PAGE = rb"""<!DOCTYPE html>
@@ -55,12 +56,10 @@ function sprite(r, g, b) {                           // each is a share of the p
   return sprites.get(key);
 }
 let line = '';
-function dots(draw) {                                // the two kinds of line that the programs write
-  const [kind, a, b] = line.split(' ');
-  if (kind === 'PANEL') { for (let i = 0; i < N * N; i++) if (parseInt(b[i >> 2], 16) & 8 >> i % 4) draw(i, a / 255, 0, 0); }
-  if (kind === 'LIGHT') for (let i = 0, p = 0; i < N * N; i++) {
-    if (a[p] === '.') { p++; continue; }
-    draw(i, ...[0, 2, 4].map(k => (parseInt(a.substr(p + k, 2), 16) / 255) ** 2));
+function dots(draw) {                                // a period is dark, and anything else is rrggbb
+  for (let i = 0, p = 0; i < N * N && p < line.length; i++) {
+    if (line[p] === '.') { p++; continue; }
+    draw(i, ...[0, 2, 4].map(k => (parseInt(line.substr(p + k, 2), 16) / 255) ** 2));
     p += 6;
   }
 }
@@ -130,7 +129,8 @@ def main():
         firmware = f".pio/build/{build}/firmware.factory.bin"
         if not os.path.exists(firmware):
             sys.exit(f"That firmware isn't here yet. From the led_ca folder, run: pio run -e {build}")
-        command = ["esp-emu", "--chip", "esp32s3", "--firmware", firmware]
+        command = ["esp-emu", "--chip", "esp32s3", "--firmware", firmware,
+                   "--net", f"user,hostfwd=tcp:127.0.0.1:{PAGE_PORT}-:80"]
     try:
         # only this computer can see the page
         server = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
@@ -143,6 +143,8 @@ def main():
         sys.exit(f"I can't find {command[0]}.")
     threading.Thread(target=server.serve_forever, daemon=True).start()
     print(f"Open http://localhost:{PORT} in a browser. Ctrl-C here stops it.", flush=True)
+    if command[0] == "esp-emu":
+        print(f"The panel's own page, to change what it shows, is http://localhost:{PAGE_PORT} once it has started.", flush=True)
     off = None
     try:
         for raw in program.stdout:
@@ -150,7 +152,7 @@ def main():
             if re.fullmatch(r"TIME \d{13}", text):
                 off = compare(int(text[5:]), off)
                 continue
-            found = re.search(r"(PANEL \d+ [0-9a-f]{1024}|LIGHT [.0-9a-f]{4096,})$", text)
+            found = re.search(r"LIGHT ([.0-9a-f]{4096,})$", text)
             if found:
                 with news:
                     latest[:] = latest[0] + 1, found[1]

@@ -1,13 +1,14 @@
 // What the panel can run. Each one is a Show, and makeShow finds it by name.
 //
-// To add one, usually all it takes is a line in makeShow: a rule, which is a table
-// (see cells.h), a way to start, and how many generations a second.
+// Apart from the clock, a show is a rule, a pattern to start from and a speed, and the first
+// two are text (see rules.h). To add one, give it a line in the list at the end.
 #pragma once
 #include <string.h>
 #include <time.h>
 #include "cells.h"
 #include "clock.h"
 #include "pattern.h"
+#include "rules.h"
 
 class Show {
  public:
@@ -17,6 +18,7 @@ class Show {
   // happen. Returns true if there is a new picture.
   virtual bool update(uint32_t ms, time_t now, void (*rest)()) = 0;
   virtual const Cells& cells() const = 0;
+  virtual const uint8_t* colors() const { return nullptr; }          // 1 to 4 for each cell, or null if they're all 1
 };
 
 // ---- The Life clock, one generation a second, kept in step with the time ----
@@ -44,32 +46,37 @@ class ClockShow : public Show {
   bool showing = false;
 };
 
-// ---- Ways to start ----
-using Start = void (*)(Cells&, uint32_t (*random)());
-
-inline void startSoup(Cells& c, uint32_t (*random)()) {
-  c.n = 0;
-  for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (random() % 100 < 30) c.add(x, y);
-}
-inline void startSquare(Cells& c, uint32_t (*random)()) {
-  c.n = 0;
-  for (int y = H / 2 - 8; y < H / 2 + 8; y++) for (int x = W / 2 - 8; x < W / 2 + 8; x++) if (random() >> 7 & 1) c.add(x, y);
-}
-inline void startWeave(Cells& c, uint32_t (*)()) { readRLE(WEAVE_RLE, c); }
-
 // ---- Any rule, from any start, at a steady speed ----
 class AutomatonShow : public Show {
  public:
-  // again: once it only repeats itself, or after `longest` generations, start over
-  AutomatonShow(Start start, uint32_t (*random)(), float perSecond, bool again)
-      : start(start), random(random), wait(1000 / perSecond), again(again) { begin(); }
+  AutomatonShow(uint32_t (*random)()) : random(random) {}
+
+  // The pattern is RLE, or "square", or "random", or "random 4" for that many colors. A random one
+  // starts again once it only repeats itself. Returns what is wrong, or nothing.
+  std::string load(const std::string& ruleText, const std::string& pattern, float perSecond) {
+    const std::string inside = ruleInside(pattern);
+    std::string wrong = readRule(ruleText.find_first_not_of(" \t\r\n") == std::string::npos ? inside : ruleText, rule);
+    if (!wrong.empty()) return wrong;
+    wait = 1000 / (perSecond > 0 ? perSecond : rule.kind == AnyRule::BLOCKS ? 16 : 10);
+    std::string word = reading::squeeze(pattern);
+    square = word == "square";
+    again = word.empty() || !word.compare(0, 6, "random");
+    if (again || square) {
+      const int digit = word.empty() ? 0 : word.back() - '0';
+      colors_ = rule.kind == AnyRule::MANY ? rule.states - 1 : rule.kind == AnyRule::TWO && digit >= 1 && digit < STATES ? digit : 1;
+      scatter();
+    } else {
+      wrong = readPattern(pattern, rule, *now);
+    }
+    return wrong;
+  }
 
   bool update(uint32_t ms, time_t, void (*)()) override {
     if (!running) { running = true; due = ms; return true; }
     if (int32_t(ms - due) < wait) return false;
     due = int32_t(ms - due) > 1000 ? ms : due + uint32_t(wait);      // don't rush to make up a long pause
-    if (settled && ++held * wait > 5000) { begin(); return true; }
-    advance(*now, *next, generation++);
+    if (settled && ++held * wait > 5000) { scatter(); return true; }
+    rule.step(*now, *next, generation++);
     std::swap(now, next);
     if (again && !settled) {
       // Compare with one earlier board, and replace that one less and less often
@@ -78,50 +85,46 @@ class AutomatonShow : public Show {
     }
     return true;
   }
-  const Cells& cells() const override { return *now; }
-
- protected:
-  virtual void advance(const Cells& a, Cells& b, uint32_t generation) = 0;
+  const Cells& cells() const override { return now->cells; }
+  const uint8_t* colors() const override { return now->color; }
 
  private:
-  void begin() { start(*now, random); marked.n = -1; generation = held = 0; settled = false; }
+  void scatter() {
+    const int edge = square ? W / 2 - 8 : 0, percent = square ? 50 : 30;
+    now->clear();
+    for (int y = edge; y < H - edge; y++) for (int x = edge; x < W - edge; x++)
+      if (random() % 100 < uint32_t(percent)) now->add(x, y, 1 + random() % colors_);
+    marked.cells.n = -1;
+    generation = held = 0;
+    settled = false;
+  }
   static constexpr uint32_t longest = 50000;
-  Start start;
   uint32_t (*random)();
-  float wait;
-  bool again, settled = false, running = false;
+  AnyRule rule;
+  float wait = 100;
+  int colors_ = 1;
+  bool again = false, square = false, settled = false, running = false;
   uint32_t due = 0, generation = 0, held = 0;
-  Cells one, two, marked;
-  Cells *now = &one, *next = &two;
-};
-
-class NeighborShow : public AutomatonShow {
- public:
-  NeighborShow(const Rule& rule, Start start, uint32_t (*random)(), float perSecond, bool again)
-      : AutomatonShow(start, random, perSecond, again), rule(rule) {}
-  void advance(const Cells& a, Cells& b, uint32_t) override { step(a, b, rule); }
- private:
-  Rule rule;
-};
-
-class BlockShow : public AutomatonShow {
- public:
-  BlockShow(const BlockRule& rule, Start start, uint32_t (*random)(), float perSecond, bool again)
-      : AutomatonShow(start, random, perSecond, again), rule(rule) {}
-  void advance(const Cells& a, Cells& b, uint32_t generation) override { step(a, b, rule, generation); }
- private:
-  BlockRule rule;
+  Board one, two, marked;
+  Board *now = &one, *next = &two;
 };
 
 // ---- The list ----
-#define SHOW_NAMES "clock, weave, square, or a rule such as B3/S23"
+#define CRITTERS "M15,14,13,3,11,5,6,1,7,9,10,2,12,4,8,0"
+#define SHOW_NAMES "clock, weave, square, custom, or a rule such as B3/S23"
 
-// perSecond is 0 for each one's own speed. Returns nullptr if there is no such show.
-inline Show* makeShow(const char* name, uint32_t (*random)(), float perSecond = 0) {
-  auto speed = [&](float own) { return perSecond > 0 ? perSecond : own; };
-  if (!strcmp(name, "clock")) return new ClockShow;
-  if (!strcmp(name, "weave")) return new BlockShow(critters(), startWeave, random, speed(16), false);
-  if (!strcmp(name, "square")) return new BlockShow(critters(), startSquare, random, speed(16), false);
-  if (*name == 'B' || *name == 'b') return new NeighborShow(lifeLike(name), startSoup, random, speed(10), true);
+// perSecond is 0 for each one's own speed. rule and pattern are only for "custom". If something is
+// wrong, this returns nullptr and says what it is.
+inline Show* makeShow(const std::string& name, const std::string& rule, const std::string& pattern,
+                      uint32_t (*random)(), float perSecond, std::string& wrong) {
+  wrong.clear();
+  if (name == "clock") return new ClockShow;
+  auto* show = new AutomatonShow(random);
+  if (name == "weave") wrong = show->load(CRITTERS, WEAVE_RLE, perSecond);
+  else if (name == "square") wrong = show->load(CRITTERS, "square", perSecond);
+  else if (name == "custom") wrong = show->load(rule, pattern, perSecond);
+  else wrong = show->load(name, "random", perSecond);
+  if (wrong.empty()) return show;
+  delete show;
   return nullptr;
 }

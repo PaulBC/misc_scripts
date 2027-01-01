@@ -1,17 +1,21 @@
 // Cellular automata on a 64 by 64 LED panel. This is the part for the chip: the panel,
-// Wi-Fi and the time. What it shows is chosen in settings.h and made in shows.h.
+// Wi-Fi and the time. What it shows is made in shows.h, and chosen in settings.h or on the
+// web page in web.h.
 #include <Arduino.h>
 #include <WiFi.h>
 #include <time.h>
-#include "settings.h"
+#include "options.h"
 #include "shows.h"
+#include "web.h"
+
+static uint32_t palette[4];                       // 0xRRGGBB for cells in states 1 to 4
 
 #ifdef NO_PANEL                                   // write each picture to the console for pc/view.py
 #include "text.h"
 static int level = 0;
 static void panelBegin() { Serial.updateBaudRate(2000000); }
 static void panelBrightness(int b) { level = b; }
-static void panelShow(const Cells& c) { writeLine(c, level, [](const char* s) { Serial.print(s); }); }
+static void panelShow(const Cells& c, const uint8_t* colors) { writeLine(c, colors, palette, level, [](const char* s) { Serial.print(s); }); }
 
 #else
 #include <ESP32-HUB75-MatrixPanel-I2S-DMA.h>
@@ -41,45 +45,92 @@ static void panelBegin() {
 #endif
 }
 static void panelBrightness(int b) { panel->setBrightness8(b); }
-static void panelShow(const Cells& c) {
+static void panelShow(const Cells& c, const uint8_t* colors) {
   panel->clearScreen();
-  for (int k = 0; k < c.n; k++) panel->drawPixelRGB888(c.at[k] % W, c.at[k] / W, RED, GREEN, BLUE);
+  for (int k = 0; k < c.n; k++) {
+    const uint32_t p = palette[colors ? colors[k] - 1 : 0];
+    panel->drawPixelRGB888(c.at[k] % W, c.at[k] / W, p >> 16, p >> 8, p);
+  }
   panel->flipDMABuffer();
 }
 #endif
 
 static Show* show;
+static Web web;
+static bool redraw = false;                       // the picture is the same, but not how it should look
+
+// Do what the options say. Returns what is wrong with them, or nothing.
+static std::string useOptions() {
+  for (const char* name : {"day", "night"}) if (number(name) < 0 || number(name) > 255) return "Brightness goes from 0 to 255.";
+  for (const char* name : {"nightstarts", "nightends"}) if (number(name) < 0 || number(name) > 23) return "The night's hours go from 0 to 23.";
+  const float speed = atof(option("speed").c_str());
+  if (!(speed >= 0 && speed <= 60)) return "The speed goes from 0 to 60.";
+  if (option("zone").empty()) return "There is no time zone.";
+  uint32_t colors[4];
+  for (int i = 0; i < 4; i++) {
+    const std::string& c = option(i == 0 ? "color1" : i == 1 ? "color2" : i == 2 ? "color3" : "color4");
+    if (c.size() != 7 || c[0] != '#' || c.find_first_not_of("0123456789abcdefABCDEF", 1) != std::string::npos) return "A color is # and then six hex digits.";
+    colors[i] = strtoul(c.c_str() + 1, nullptr, 16);
+  }
+
+  static std::string running;                     // which show this is, so as not to start the same one again
+  std::string wanted = option("show") + "\n" + option("speed");
+  if (option("show") == "custom") wanted += "\n" + option("rule") + "\n" + option("pattern");
+  if (!show || wanted != running) {
+    // There may not be room for two. But the clock is small, and slow to start again.
+    if (show && running.compare(0, 6, "clock\n")) { delete show; show = nullptr; running.clear(); }
+    std::string wrong;
+    Show* next = makeShow(option("show"), option("rule"), option("pattern"), [] { return esp_random(); }, speed, wrong);
+    if (!next) return wrong;
+    delete show;
+    show = next;
+    running = wanted;
+    redraw = false;
+  } else redraw = true;
+  memcpy(palette, colors, sizeof palette);
+  setenv("TZ", option("zone").c_str(), 1);
+  tzset();
+  return "";
+}
 
 void setup() {
   Serial.begin(115200);
   panelBegin();
-  show = makeShow(SHOW, [] { return esp_random(); }, SPEED);
-  if (!show) {
-    Serial.println("There is no show called " SHOW ". The choices are " SHOW_NAMES ".");
-    show = makeShow("clock", nullptr);
+  loadOptions();
+  const std::string wrong = useOptions();
+  if (!wrong.empty()) {
+    Serial.printf("%s So this is the clock.\n", wrong.c_str());
+    for (Option& o : options) if (!strcmp(o.name, "show")) o.value = "clock";
+    useOptions();
   }
+  if (!show) show = new ClockShow;
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_NAME, WIFI_PASSWORD);
   // this also asks again every hour or so, and keeps the chip's own clock right
-  configTzTime(TIME_ZONE, "pool.ntp.org", "time.google.com");
+  configTzTime(option("zone").c_str(), "pool.ntp.org", "time.google.com");
+  web.begin(useOptions);
 }
 
 static bool isNight(time_t now) {
   if (!now) return false;
   tm t;
   localtime_r(&now, &t);
-  return NIGHT_STARTS > NIGHT_ENDS ? t.tm_hour >= NIGHT_STARTS || t.tm_hour < NIGHT_ENDS
-                                   : t.tm_hour >= NIGHT_STARTS && t.tm_hour < NIGHT_ENDS;
+  const int starts = number("nightstarts"), ends = number("nightends");
+  return starts > ends ? t.tm_hour >= starts || t.tm_hour < ends : t.tm_hour >= starts && t.tm_hour < ends;
 }
 
 void loop() {
+  web.run();
   time_t now = time(nullptr);
   if (now < 1767225600) now = 0;                  // before 2026 means it hasn't heard yet
+  static Show* shown = nullptr;
   // Wi-Fi gets a turn during a long run
-  if (!show->update(millis(), now, [] { delay(1); })) { delay(2); return; }
+  if (show->update(millis(), now, [] { delay(1); })) shown = show;
+  else if (!redraw || shown != show) { delay(2); return; }
+  redraw = false;
   static int brightness = -1;
-  const int b = isNight(now) ? NIGHT_BRIGHTNESS : DAY_BRIGHTNESS;
+  const int b = number(isNight(now) ? "night" : "day");
   if (b != brightness) panelBrightness(brightness = b);
-  panelShow(show->cells());
+  panelShow(show->cells(), show->colors());
 }
