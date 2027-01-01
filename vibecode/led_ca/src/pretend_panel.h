@@ -93,37 +93,45 @@ class PanelCable {
     return missing;
   }
 
-  // The list of pieces of memory that is being sent round and round, or null if there isn't one.
-  static const dma_descriptor_t* live() {
+  // The pieces of memory that are being sent round and round, in order. The program can change them
+  // at any moment, which breaks the ring, so nothing here follows it for more than MOST steps.
+  struct Ring { const dma_descriptor_t *first, *last; int count; };
+  enum { MOST = 10000 };
+  static bool live(Ring& ring) {
     for (int channel = 0; channel < 5; channel++) {
       const uint32_t next = channel * 0xC0;
       if ((REG_READ(GDMA_OUT_PERI_SEL_CH0_REG + next) & 63) != 5) continue;   // 5 is the display hardware
-      const uint32_t first = REG_READ(GDMA_OUT_LINK_CH0_REG + next) & GDMA_OUTLINK_ADDR_CH0_V;
-      if (!first) continue;
-      // After a change of picture, the old list leads to the new one. So go on until it repeats.
-      const dma_descriptor_t *slow = (const dma_descriptor_t*)(uintptr_t)(0x3FC00000 | first), *fast = slow;
+      const uint32_t start = REG_READ(GDMA_OUT_LINK_CH0_REG + next) & GDMA_OUTLINK_ADDR_CH0_V;
+      if (!start) continue;
+      // After a change of picture, the old ring leads to the new one. So go on until it repeats.
+      const dma_descriptor_t *slow = (const dma_descriptor_t*)(uintptr_t)(0x3FC00000 | start), *fast = slow;
+      int steps = 0;
       do {
         slow = slow->next;
         fast = fast->next ? fast->next->next : nullptr;
-        if (!slow || !fast) return nullptr;
+        if (!slow || !fast || ++steps > MOST) return false;
       } while (slow != fast);
       // start from the lowest in memory, so that it's the same one every time
-      const dma_descriptor_t* lowest = slow;
-      while ((slow = slow->next) != fast) if (slow < lowest) lowest = slow;
-      return lowest;
+      ring = {slow, slow, 0};
+      const dma_descriptor_t* d = slow;
+      do {
+        if (d->next < ring.first || !ring.count) ring.first = d->next, ring.last = d;
+        d = d->next;
+        if (!d || ++ring.count > MOST) return false;
+      } while (d != slow);
+      return true;
     }
-    return nullptr;
+    return false;
   }
 
-  // Send one whole refresh to the panel.
-  void send(const dma_descriptor_t* list, PretendPanel& panel) const {
-    const dma_descriptor_t* d = list;
-    while (d->next != list) d = d->next;
-    send1(d, panel);                              // the panel still holds the end of the last refresh
+  // Send one whole refresh to the panel. Returns false if the picture was changed meanwhile.
+  bool send(const Ring& ring, PretendPanel& panel) const {
+    send1(ring.last, panel);                      // the panel still holds the end of the last refresh
     panel.start();
-    d = list;
-    do { send1(d, panel); d = d->next; } while (d != list);
+    const dma_descriptor_t* d = ring.first;
+    for (int n = ring.count; n; n--) { send1(d, panel); d = d->next; }
     panel.finish();
+    return d == ring.first;
   }
 
   static uint32_t clocksPerSecond() {
@@ -145,8 +153,8 @@ class PanelCable {
 class PanelWatcher {
  public:
   void look() {
-    const dma_descriptor_t* list = PanelCable::live();
-    if (!list) return;
+    PanelCable::Ring ring;
+    if (!PanelCable::live(ring)) return;
     const int missing = cable.connect();
     if (missing != reported) {
       for (int w = 0; w < PanelCable::WIRES; w++)
@@ -155,8 +163,7 @@ class PanelWatcher {
       reported = missing;
     }
     if (missing >> PanelCable::CLK & 1) return;
-    cable.send(list, panel);
-    if (PanelCable::live() != list) return;       // the picture changed while this was looking
+    if (!cable.send(ring, panel)) return;         // it will look again in a moment
     const uint32_t perSecond = PanelCable::clocksPerSecond() / panel.clocks();
     if (perSecond != rate) Serial.printf("Pretend panel: refreshed %u times a second\n", (unsigned)(rate = perSecond));
 
