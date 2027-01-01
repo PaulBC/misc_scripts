@@ -41,13 +41,13 @@ static const char PAGE[] = R"html(<!DOCTYPE html>
   <option value="10">10 steps a second</option><option value="20">20 steps a second</option><option value="40">40 steps a second</option>
 </select></div>
 
-<details id="paste"><summary>Paste a pattern</summary>
+<details id="paste"><summary>Your own rule and pattern</summary>
+<label for="rule">Rule</label>
+<textarea id="rule" rows="3" spellcheck="false" autocapitalize="off" placeholder="B3/S23"></textarea>
+<p>Such as B36/S23 or B2/S/C3, or paste in a whole Golly .rule file with up to five states. If it's blank, this uses the rule named in the pattern, or else Life.</p>
 <label for="pattern">Pattern</label>
 <textarea id="pattern" rows="6" spellcheck="false" autocapitalize="off"></textarea>
 <p>RLE, as Golly copies it, up to 64 by 64. Leave it blank for a random start.</p>
-<label for="rule">Rule</label>
-<textarea id="rule" rows="3" spellcheck="false" autocapitalize="off"></textarea>
-<p>Leave it blank to use the pattern's own rule, or Life if it doesn't name one. Otherwise B36/S23, B2/S/C3, or a whole Golly .rule file with up to five states.</p>
 <button class="main" id="run">Show it</button>
 </details>
 
