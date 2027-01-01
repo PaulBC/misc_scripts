@@ -70,7 +70,7 @@ If you name a file, the states are saved there and used again next time, so it k
 
 If the memory runs out, it stops saving new states and works them out each time. It gets slower, but not wrong. `MAX_MB` sets the limit, 3000 by default.
 
-**Compared with [`approx_dfa/`](../approx_dfa/README.md):** the automata there are finished in advance, with the rare states left out. They are faster to use, but a no from them only means "not settled". Here a no is exact, so one machine does the work of the chain of three.
+**Compared with [`approx_dfa/`](../approx_dfa/README.md):** the automata there are finished in advance, with the rare states left out. They are faster to use, but a no from them only means "not settled". Here a no is exact. The best one there was made by running random seeds through this program and keeping the states used most.
 
 ### `fill`: three kinds of shallow
 

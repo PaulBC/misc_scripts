@@ -45,7 +45,7 @@ if __name__ == '__main__':
         for line in open(name):
             t = line.split()
             if not t: continue
-            if t[:2] == ['#', 'run']: size[int(t[3])] = float(t[7]), float(t[9])
+            if t[:2] == ['#', 'run']: size[t[3], t[5]] = float(t[9]) / float(t[7])     # how many seeds each refused one stands for; depends on the 6-row table
             elif t[:2] == ['#', 'total']: total[t[3], t[5]] = int(t[7]), float(t[13]) * int(t[15])     # the last total of a run counts
             elif t[0] != '#' and len(t) == 2: seeds[min(t[0], t[0][::-1])] = t[1]
     pieces = collections.Counter(); widths = collections.defaultdict(list)
@@ -65,13 +65,13 @@ if __name__ == '__main__':
         print('# piece  rows_needed  crystal?  lowest_forced_live_row  possible_above?  times_found  spot', file=f)
         for p in sorted(pieces, key=lambda p: (known[p][2], not known[p][4], -(known[p][1] or 99), len(p), p)):
             _, k, x, low, above, where = known[p]; print(p, k if k is not None else '?', 'crystal' if x else 'none', low, 'yes' if above else 'no', pieces[p], where, file=f)
-    for w in sorted(size):
-        runs = [v for (a, _), v in total.items() if int(a) == w]; drawn = sum(v[0] for v in runs); refused, all_ = size[w]
-        print(f'\n{w} columns: {drawn:,} seeds drawn in {sum(v[1] for v in runs):.1f} core-hours')
+    for w in sorted({int(a) for a, _ in size}):
+        runs = {k: v for k, v in total.items() if int(k[0]) == w}; drawn = sum(v[0] for v in runs.values()); stand_for = sum(v[0] * size[k] for k, v in runs.items())
+        print(f'\n{w} columns: {drawn:,} seeds drawn in {sum(v[1] for v in runs.values()):.1f} core-hours')
         good = [known[p] for p in widths[w] if known[p][4]]; bad = len(widths[w]) - len(good)
         for name, x in (('hidden crystal', True), ('no crystal', False)):
             for k in sorted({r[1] for r in good if r[2] == x}, key=lambda k: k or 99):
-                n = sum(r[1] == k and r[2] == x for r in good); print(f'   {name}, needs {k} rows: {n}   about 1 in {all_ / refused * drawn / n:.2g} seeds with no crystal in the seed itself' if drawn else f'   {name}, needs {k} rows: {n}')
+                n = sum(r[1] == k and r[2] == x for r in good); print(f'   {name}, needs {k} rows: {n}   about 1 in {stand_for / n:.2g} seeds with no crystal in the seed itself' if drawn else f'   {name}, needs {k} rows: {n}')
         if not any(not r[2] for r in good): print('   no crystal: none yet')
         if bad: print(f'   left out, nothing can be above them: {bad}')
     best = [r for r in known.values() if r[0] in pieces and not r[2] and r[4]]

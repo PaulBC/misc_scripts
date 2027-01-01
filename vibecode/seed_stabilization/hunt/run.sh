@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")"; W=${1:-60}; H=${2:-1}; mkdir -p build results
 CXX=${CXX:-g++}
-[ -s build/six_rows.bin ] || { xz -dc ../approx_dfa/six_rows.bin.xz > build/part; mv build/part build/six_rows.bin; }
+[ build/six_rows.bin -nt ../approx_dfa/six_rows.bin.xz ] || { xz -dc ../approx_dfa/six_rows.bin.xz > build/part; mv build/part build/six_rows.bin; }
 [ -s build/no_crystal.txt ] || { xz -dc no_crystal.txt.xz > build/part; mv build/part build/no_crystal.txt; }
 [ build/hunt -nt hunt.cpp ] || $CXX -std=c++17 -O3 -march=native -fopenmp hunt.cpp -o build/hunt
 ID=$(cat build/id 2>/dev/null || true); [ -n "$ID" ] || { ID=$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n'); echo "$ID" > build/id; }

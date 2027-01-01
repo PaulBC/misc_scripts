@@ -15,7 +15,7 @@ The belief behind most of this work: **only crystals need more than about 10 row
 3. **Random seeds are easy.** They say little about the worst case. Searches that aim for bad cases have found far worse ones every time.
 4. **"No crystal in the seed" isn't enough.** A crystal can first show up in the rows below. Check every pair of rows.
 5. **A wall doesn't guarantee that its two sides can be finished.** Putting it in changes the rows, and a side can become a dead end.
-6. **Coverage of random seeds is a solved problem.** The automata in `finish_dfa/` and `approx_dfa/` settle 99.99% of them at 40 columns. A new method is only interesting if it does something for the hard ones, or proves something.
+6. **Coverage of random seeds is a solved problem.** The automata in `finish_dfa/` and `approx_dfa/` settle 99.999% of them at 40 columns. A new method is only interesting if it does something for the hard ones, or proves something.
 7. **Look before calling something new or untried.** Search this file, the thread, [`wall_census/`](../wall_census/README.md) and PRIOR_WORK. The same ideas have come back several times.
 8. **Check that a "record" can occur in a still life.** Test the row above the seed, and both sides of a home. An 11-row record from an overnight run turned out to be impossible.
 9. **A home is a wall with its cells written down.** Pictures of finished seeds only show that walls exist. What homes add is the claim that you can go on from every one of them.
@@ -45,6 +45,8 @@ The belief behind most of this work: **only crystals need more than about 10 row
 | Follow every set of fillings (subset construction) | Exact up to 4 rows, 21 million states. Explodes after that. Making only the states that are needed works well: see [`solver/`](solver/README.md). |
 | 3 rows, then a tail that repeats every 6 | Callahan's conjecture of December 14. The strong form is **false**: he posted counterexamples on December 22, crystals with a seam. |
 | Limit the average depth, how fast it changes, or how wide a deep spot may be | Fewer slices, but more states, and fewer seeds settled. With fewer ways to go on, the past matters for longer. |
+| Delete slices that another slice can always replace, to shrink the exact 6-row machine | Only 146 of 33,181 can go. But about 2,500, chosen by need, are enough for nearly every random seed. This helps the program that builds a DFA, not the DFA: the smallest exact one depends only on which seeds can be finished. |
+| A lazy DFA with a limited number of states, throwing out the least recently used or the least often used | On random seeds, least often is a little better. On seeds that are related to each other, least recently is much better. Keeping the most used states and then repairing mistakes gave the best [complete automaton](approx_dfa/README.md). |
 | Next row with the fewest live cells | Makes gaps, and usually works. No proof. |
 | Walls close together | Can't be done inside a crystal. For everything else it looks true, but every attempt at a proof grew too big. |
 | A fixed list of homes | The list kept growing. Replaced by using all of them, in `trips/`. |

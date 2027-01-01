@@ -2,7 +2,7 @@
 
 **Any finite seed that contains none of 2,777 banned windows can be finished in 8 rows, whatever its length.** The windows are 3 to 10 columns wide and are listed in `banned_shortest.txt`, and `check.cpp` proves it in under a minute. Blank columns on both sides of the seed count as part of it.
 
-**This is not our best coverage.** The automata settle far more seeds, in fewer rows: at 40 columns, the exact one for 4 rows in [`finish_dfa/`](../finish_dfa/README.md) accepts about 98%, and the approximate one for 6 rows in [`approx_dfa/`](../approx_dfa/README.md) accepts 99.99%. This rule covers 28%. What it offers instead is a short list of windows, a proof that runs in under a minute, and a method that works with homes in place of all fillings, so it may go to more rows more easily. That hasn't been shown yet.
+**This is not our best coverage.** The automata settle far more seeds, in fewer rows: at 40 columns, the exact one for 4 rows in [`finish_dfa/`](../finish_dfa/README.md) accepts about 98%, and the approximate one for 6 rows in [`approx_dfa/`](../approx_dfa/README.md) accepts 99.999%. This rule covers 28%. What it offers instead is a short list of windows, a proof that runs in under a minute, and a method that works with homes in place of all fillings, so it may go to more rows more easily. That hasn't been shown yet.
 
 Among rules that only look at windows, it covers more than the one in [`six_rows/`](../six_rows/README.md), which needs only 6 rows:
 
