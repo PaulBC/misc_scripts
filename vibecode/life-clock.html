@@ -26,9 +26,9 @@
   .main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; }
   .stage { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
   .view { flex: 1; min-height: 0; position: relative; background: var(--board); border-radius: 10px; overflow: hidden; }
-  canvas#board { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; outline-offset: -3px; }
-  canvas#board.draw { cursor: crosshair; }
-  canvas#board.moving { cursor: grabbing; }
+  canvas#board { position: absolute; inset: 0; width: 100%; height: 100%; outline-offset: -3px; }
+  canvas#board.draw { cursor: crosshair; touch-action: none; }
+  canvas#board.draw.moving { cursor: grabbing; }
   .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .side { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; }
@@ -75,7 +75,7 @@
   </header>
   <div class="main">
     <div class="stage">
-      <div class="view"><canvas id="board" tabindex="0" aria-label="Game of Life board. Arrow keys move the view, plus and minus zoom."></canvas></div>
+      <div class="view"><canvas id="board" tabindex="0" aria-label="Game of Life board. While drawing, arrow keys move the view, and plus and minus zoom."></canvas></div>
       <div class="row">
         <button id="play" class="go">Pause</button>
         <button id="step">Step</button>
@@ -84,15 +84,14 @@
         <span class="stats" id="stats"></span>
       </div>
       <div class="row">
-        <button id="pan" aria-pressed="true">Move</button>
         <button id="draw" aria-pressed="false">Draw</button>
         <button id="undo" disabled>Undo</button>
         <button id="clear">Clear</button>
-        <button id="fit">Fit</button>
-        <button id="zoomIn" aria-label="Zoom in">+</button>
-        <button id="zoomOut" aria-label="Zoom out">&minus;</button>
         <button id="paste">Paste RLE</button>
         <button id="copy">Copy RLE</button>
+        <button hidden id="fit">Fit</button>
+        <button hidden id="zoomIn" aria-label="Zoom in">+</button>
+        <button hidden id="zoomOut" aria-label="Zoom out">&minus;</button>
       </div>
     </div>
     <div class="side">
@@ -130,6 +129,7 @@
       <details class="card">
         <summary>Editing it</summary>
         <p>This is an ordinary Game of Life board. Choose <b>Draw</b> and change any cells you like, even while it runs. The time is always read from the cells, so if you break a counter, the clock is really broken, and a part that can't be read shows as a question mark. <b>Now</b> brings back a working clock.</p>
+        <p>While Draw is on you can zoom with the buttons, the scroll wheel or two fingers, and move around with the arrow keys, two fingers or a Shift-drag. Choose Draw again to go back to the whole clock.</p>
         <p>You can also paste any other pattern as RLE, for the standard rule B3/S23, or B3/S23:T64,64 for the torus. Keys: space to pause, period to step, Ctrl+Z to undo.</p>
         <p>The pattern and versions for Golly are in <a href="https://github.com/PaulBC/misc_scripts/tree/main/vibecode/life_clock">life_clock</a>. Its parts were found by Caleb R. Hilton (the gun), Tanner Jacobi (the counters that divide by 3, 4 and 5) and Robert Wainwright (the blocker).</p>
       </details>
@@ -605,7 +605,7 @@
   function fit() {
     let x0 = -1, y0 = -3, x1 = CLOCK.w + 1, y1 = CLOCK.h + 3;
     if (CLOCK.wrap) { x0 = y0 = 1; x1 = CLOCK.w - 1; y1 = CLOCK.h - 1; }      // all of it, with a thin margin
-    else if (!labelled() && life.n) {
+    else if (!isClock() && life.n) {
       x0 = y0 = Infinity; x1 = y1 = -Infinity;
       for (let i = 0; i < life.n; i++) { const x = keyX(life.a[i]), y = keyY(life.a[i]); x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
     }
@@ -634,7 +634,7 @@
   function paint() {
     const r = Math.min(window.devicePixelRatio || 1, 2), z = view.z, labels = labelled();
     g.setTransform(r, 0, 0, r, 0, 0);
-    g.fillStyle = BACK; g.fillRect(0, 0, bw, bh);
+    g.fillStyle = BACK; g.fillRect(0, 0, bw + 1, bh + 1);
     const ox = bw / 2 - view.x * z, oy = bh / 2 - view.y * z;
     // a board that wraps is a panel with a rim; any other goes on for ever
     const [px, py, pw, ph] = CLOCK.wrap ? [ox, oy, CLOCK.w * z, CLOCK.h * z] : [0, 0, bw, bh];
@@ -792,17 +792,17 @@
   }
 
   const fingers = new Map();
-  let tool = 'pan', pinch = null;
+  let editing = false, pinch = null;              // the view moves and zooms only while drawing
   const at = e => { const b = board.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   const endStroke = () => { if (drawing) { drawing = null; restart(); refresh(); } };
   board.addEventListener('pointerdown', e => {
-    if (e.button > 1) return;
+    if (!editing || e.button > 1) return;
     board.setPointerCapture(e.pointerId);
     const p = at(e); fingers.set(e.pointerId, p);
     if (fingers.size === 2) {
       if (drawing) { const fresh = performance.now() - drawing.t < 250; endStroke(); if (fresh) undo(); }
       const [a, b] = [...fingers.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
-    } else if (fingers.size === 1 && tool === 'draw' && e.button === 0) {
+    } else if (fingers.size === 1 && e.button === 0 && !e.shiftKey) {
       const [x, y] = toCell(...p), alive = !hasCell(key(...onBoardAt(x, y)));
       remember(); drawing = { x, y, alive, t: performance.now() }; paintLine(x, y, x, y, alive);
     } else board.classList.add('moving');
@@ -822,19 +822,23 @@
   const lift = e => { fingers.delete(e.pointerId); if (fingers.size < 2) pinch = null; if (!fingers.size) { board.classList.remove('moving'); endStroke(); } };
   board.addEventListener('pointerup', lift);
   board.addEventListener('pointercancel', lift);
-  board.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 20 : 1))) * 0.005), ...at(e)); }, { passive: false });
+  board.addEventListener('wheel', e => { if (!editing) return; e.preventDefault(); zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 20 : 1))) * 0.005), ...at(e)); }, { passive: false });
 
   // ---------------------------------------------------------------- Buttons
   $('speeds').innerHTML = [1, 10, 60, 600, 3600].map(v => `<button data-v="${v}">${v.toLocaleString()}&times;</button>`).join('');
   $('speeds').onclick = e => { const b = e.target.closest('button'); if (b) { speed = +b.dataset.v; playing = true; restart(); refresh(); } };
   const toggle = () => { playing = !playing; restart(); refresh(); };
   const one = () => { playing = false; advance(1); restart(); refresh(); };
-  const useTool = t => { tool = t; board.classList.toggle('draw', t === 'draw'); $('pan').setAttribute('aria-pressed', t === 'pan'); $('draw').setAttribute('aria-pressed', t === 'draw'); };
+  const edit = on => {
+    editing = on; board.classList.toggle('draw', on); $('draw').setAttribute('aria-pressed', on);
+    for (const id of ['fit', 'zoomIn', 'zoomOut']) $(id).hidden = !on;
+    if (!on) { fingers.clear(); pinch = null; board.classList.remove('moving'); endStroke(); fit(); }
+  };
   $('play').onclick = toggle; $('step').onclick = one; $('undo').onclick = undo; $('fit').onclick = fit;
-  $('pan').onclick = () => useTool('pan'); $('draw').onclick = () => useTool('draw');
+  $('draw').onclick = () => edit(!editing);
   $('zoomIn').onclick = () => zoom(1.4); $('zoomOut').onclick = () => zoom(1 / 1.4);
   $('now').onclick = now; $('labels').onchange = () => { dirty = true; };
-  $('clear').onclick = () => { remember(); setCells([], 0); readAfresh(); intact = false; playing = false; useTool('draw'); restart(); refresh(); };
+  $('clear').onclick = () => { remember(); setCells([], 0); readAfresh(); intact = false; playing = false; edit(true); restart(); refresh(); };
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
   $('set').onclick = () => {
@@ -893,9 +897,9 @@
     const onBoard = document.activeElement === board, move = 60 / view.z;
     if (e.key === ' ' && !/^(BUTTON|INPUT|SUMMARY)$/.test(document.activeElement.tagName)) toggle();
     else if (e.key === '.') one();
-    else if (e.key === '+' || e.key === '=') zoom(1.25);
-    else if (e.key === '-') zoom(1 / 1.25);
-    else if (onBoard && /^Arrow/.test(e.key)) {
+    else if (editing && (e.key === '+' || e.key === '=')) zoom(1.25);
+    else if (editing && e.key === '-') zoom(1 / 1.25);
+    else if (editing && onBoard && /^Arrow/.test(e.key)) {
       if (e.key === 'ArrowLeft') view.x -= move; else if (e.key === 'ArrowRight') view.x += move; else if (e.key === 'ArrowUp') view.y -= move; else view.y += move;
       fitted = false; dirty = true;
     } else return;
