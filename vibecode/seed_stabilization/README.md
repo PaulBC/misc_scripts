@@ -10,7 +10,7 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 | [`homes/`](homes/README.md) | **Slices where the past can be forgotten: the original version, with a fixed list.** With 141 of them and crystals left out, no seed of up to 24 columns gets stuck. Not known for longer seeds. Extended in `trips/`. |
 | [`solver/`](solver/README.md) | **Finishes any seed that needs up to about 10 rows, without a SAT solver.** Exact, for any length, and draws the shallowest way. Start here to try a seed of your own. |
 | [`finish_dfa/`](finish_dfa/README.md) | **The exact automaton for "4 rows are enough".** It has 21,367,148 states, and it decides seeds of any length. |
-| [`approx_dfa/`](approx_dfa/README.md) | **Automata for 6 and 7 rows that settle nearly every random seed.** One-sided: a yes means it can be done, a no only means "not settled". The best has 1,124,169 states and accepts 99.999% of random 40-column seeds in 6 rows. |
+| [`approx_dfa/`](approx_dfa/README.md) | **Automata for 6 and 7 rows that settle nearly every random seed.** One-sided: a yes means it can be done, a no only means "not settled". The best has 1,861,169 states and accepts 99.9999% of random 40-column seeds in 6 rows. |
 | [`hard_seeds/`](hard_seeds/README.md) | **What makes a seed need many rows.** Fair samples of hard seeds, a tool that shows what a seed forces, and counterexamples to two simple conjectures. |
 | [`width_limits/`](width_limits/README.md) | **How wide every seed can be finished.** All seeds of up to 25 columns, in at most 9 rows. |
 | [`forcing/`](forcing/README.md) | **What can keep forcing rows for ever.** Only the S-Y crystals, when whole rows are directly forced. Proved for every repeat length. Also what can happen when nothing repeats. |
@@ -46,7 +46,7 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 
 - **Forcing is the main cause of depth.** All 71 seeds in a fair sample that need 7 rows force a live cell in row 4 or 5.
 - **The deeper you go, the more it is crystals.** A crystal run of 8 or more columns is in 6% of the shortest pieces that need more than 4 rows, 29% for 5 rows and 87% for 6 rows.
-- **Almost every random seed can be settled by a fairly small automaton.** One with 1.1 million states in `approx_dfa/` settles 99.999% of random 40-column seeds and 99.996% of 100-column ones, in 6 rows. It has been tested but not verified state by state.
+- **Almost every random seed can be settled by a fairly small automaton.** One with 1.9 million states in `approx_dfa/` settles 99.9999% of random 40-column seeds and 99.999% of 100-column ones, in 6 rows. It has been tested but not verified state by state.
 - **Hard seeds are rare.** About 1 random 40-column seed in 85 needs more than 4 rows, 1 in 24,000 more than 5, and 1 in 4 million more than 6.
 - **Every live home tried in a random seed can reach another one nearby**, in 9 rows or fewer. This is a sample of 5 million. See `trips/`.
 - **Random windows guarantee a wall within 25 columns.** The wall is in rows 5 and 6, and it doesn't matter what is beside the window. See `wall_windows/`.

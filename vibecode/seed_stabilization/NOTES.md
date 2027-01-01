@@ -15,7 +15,7 @@ The belief behind most of this work: **only crystals need more than about 10 row
 3. **Random seeds are easy.** They say little about the worst case. Searches that aim for bad cases have found far worse ones every time.
 4. **"No crystal in the seed" isn't enough.** A crystal can first show up in the rows below. Check every pair of rows.
 5. **A wall doesn't guarantee that its two sides can be finished.** Putting it in changes the rows, and a side can become a dead end.
-6. **Coverage of random seeds is a solved problem.** The automata in `finish_dfa/` and `approx_dfa/` settle 99.999% of them at 40 columns. A new method is only interesting if it does something for the hard ones, or proves something.
+6. **Coverage of random seeds is a solved problem.** The automata in `finish_dfa/` and `approx_dfa/` settle 99.9999% of them at 40 columns. A new method is only interesting if it does something for the hard ones, or proves something.
 7. **Look before calling something new or untried.** Search this file, the thread, [`wall_census/`](../wall_census/README.md) and PRIOR_WORK. The same ideas have come back several times.
 8. **Check that a "record" can occur in a still life.** Test the row above the seed, and both sides of a home. An 11-row record from an overnight run turned out to be impossible.
 9. **A home is a wall with its cells written down.** Pictures of finished seeds only show that walls exist. What homes add is the claim that you can go on from every one of them.
@@ -61,8 +61,8 @@ The belief behind most of this work: **only crystals need more than about 10 row
 - **The edge lemma at every depth.**
 - **Seams.** What can live in the strip between two crystals, and for how long? The seam in the 406-column seed isn't periodic. Callahan's point: a seam that could be repeated for ever, but not ended, would be a **counterexample to finitization**. None has been found.
 - **Hunting** for deep seeds without crystals, in `hunt/`, and for stuck homes, in `trips/`.
-- **A DFA for 7 rows, learned the way the 6-row one was.** It would learn from fair samples of seeds that need more than 6 rows, which `approx_dfa/generate_hard.cpp` draws. Then seeds that need 8 or more could be drawn directly. The hunt now throws away about 430,000 draws for each find.
-- **What explains the seeds that need more than 6 rows?** Each one contains a shortest piece that can't be finished, whatever is beside it. The list is complete up to 20 columns: 410 pieces, in [`shortest_pieces_6.txt`](hard_seeds/shortest_pieces_6.txt). How many hard seeds of 40 columns do those explain, and are the rest a few families or an endless list?
+- **A DFA for 7 rows, learned the way the 6-row one was.** It would learn from fair samples of seeds that need more than 6 rows, which `approx_dfa/generate_hard.cpp` draws. Then seeds that need 8 or more could be drawn directly. The hunt still throws away about 25,000 draws for each find. A small trial on January 1 went badly with few slices: with the 6,731 most useful ones, 1 random seed in 30,000 can't be finished at all, which is worse than the 6-row automaton. With all of them, each seed took about 180 times as long as for 6 rows. Removing mistakes from the 6-row one helped more.
+- **What explains the seeds that need more than 6 rows?** Each one contains a shortest piece that can't be finished, whatever is beside it. The list is complete up to 20 columns: 410 pieces, in [`shortest_pieces_6.txt`](hard_seeds/shortest_pieces_6.txt). How many hard seeds of 40 columns do those explain, and are the rest a few families or an endless list? Crystal-free seeds may come in families too: the 27-column one and a 28-column one found twice later that day, `0202321022010203112110001123`, are alike in most columns and have the same deep part.
 
 ### Noted on January 1, 2027, not being pursued: exact answers up to a fixed length
 
