@@ -11,7 +11,7 @@ Runs cellular automata on a real 64 × 64 LED panel whose edges wrap round. It s
 
 It is written for the **Apollo Automation M-1**, a 64 × 64 panel with an ESP32-S3 controller. Most of it can be tried on a PC first.
 
-**So far it has only run on a PC.** The firmware has been tested against stand-ins for the chip and the panel, but not yet built with the chip's real compiler, run in the emulator, or loaded onto an M-1.
+**It has not been loaded onto an M-1 yet.** It runs in Espressif's emulator, where it gets the time over Wi-Fi and shows the right second.
 
 ## On a PC
 
@@ -31,6 +31,7 @@ That draws the clock in a terminal window, at the computer's own time. The windo
 | `./panel weave --speed 60` | 60 generations a second |
 | `./panel --at 23:59:50` | the clock at another time of day |
 | `./panel --speed 60` | the clock, a minute every second |
+| `python3 pc/view.py ./panel --lines` | the same in a browser, as red LEDs |
 
 And to run the checks:
 
@@ -44,13 +45,13 @@ g++ -O2 -std=c++17 -o test pc/test.cpp
 **[HOWTO.md](HOWTO.md) has every step**, from an empty Linux machine to a clock on the wall. In short:
 
 ```sh
-pio run -e emulator                # build for Espressif's emulator, and run it there
-esp-emu --chip esp32s3 --firmware .pio/build/emulator/firmware.factory.bin
+pio run -e emulator                # build for Espressif's emulator
+python3 pc/view.py                 # run it there, and see it at http://localhost:8064
 
 pio run -e m1_rev6 -t upload       # build and load onto an M-1 (or m1_rev4, which has other pins)
 ```
 
-The emulator build draws on the console, since the emulator has no such panel. Your Wi-Fi goes in `src/private.h`, which git ignores, and everything else you might change is in `src/settings.h`.
+The emulator has no such panel, so that build writes each picture to the console, and `pc/view.py` shows them in a browser. Your Wi-Fi goes in `src/private.h`, which git ignores, and everything else you might change is in `src/settings.h`.
 
 ## New rules and shows
 
@@ -77,8 +78,9 @@ if (!strcmp(name, "weave")) return new BlockShow(critters(), startWeave, random,
 | `src/pattern.h` | The clock and the weave, as RLE. |
 | `src/main.cpp` | The program for the chip: Wi-Fi, the time, the panel. |
 | `src/settings.h` | The show, time zone, brightness, night hours, color. |
-| `src/text.h` | Draws the board as text. |
+| `src/text.h` | The board as text, for a terminal or for `pc/view.py`. |
 | `pc/panel.cpp`, `pc/test.cpp` | The panel in a terminal, and the checks. |
+| `pc/view.py` | Shows either program in a browser. |
 
 The M-1's pins are from [ESPHome](https://github.com/esphome/esphome), and the panel is driven by [ESP32-HUB75-MatrixPanel-DMA](https://github.com/mrcodetastic/ESP32-HUB75-MatrixPanel-DMA).
 

@@ -6,7 +6,7 @@ This is a 64 × 64 panel of red lights running Conway's Game of Life. To most pe
 
 You can see it working before you spend anything. First it runs on your computer, then the real program runs on a simulated chip, and only then do you buy the panel.
 
-> **This is a draft.** Part 1 has been tried. Part 2 is being tried now. Parts 3 to 5 are from the makers' instructions, and nobody has loaded this onto a real panel yet.
+> **This is a draft.** Parts 1 and 2 work: on January 1, 2027, the program ran in the emulator on Ubuntu under Windows, and showed the right time to the second. Parts 3 to 5 are from the makers' instructions, and nobody has loaded this onto a real panel yet.
 
 | | What you do | Cost |
 |---|---|---|
@@ -37,7 +37,7 @@ g++ -O2 -std=c++17 -o panel pc/panel.cpp
 ./panel
 ```
 
-Make the window at least 64 columns wide and 34 rows tall. You should see the clock in red, with the time written below it. The writing is only here, to check your reading. The real one never shows any.
+Make the window at least 64 columns wide and 34 rows tall, or it will scroll in a way that makes you seasick. You should see the clock in red, with the time written below it. The writing is only here, to check your reading. The real one never shows any.
 
 Ctrl-C stops it. To watch it work, run `./panel --speed 60`, which makes a minute pass every second.
 
@@ -66,10 +66,12 @@ Build it and run it:
 
 ```sh
 pio run -e emulator
-esp-emu --chip esp32s3 --firmware .pio/build/emulator/firmware.factory.bin
+python3 pc/view.py
 ```
 
-The first build is slow, since it downloads a compiler. When it runs, you'll see some startup messages, then nothing while it gets the time and catches up, and then the clock. Ctrl-C stops it.
+The first build takes a few minutes, since it downloads a compiler. The second command starts the emulator. Then open **http://localhost:8064** in a browser to see the panel. On Windows, your usual Windows browser works.
+
+The panel is dark while the program gets the time and catches up, and then the clock appears. In the shell you'll see what the chip has to say. Ctrl-C there stops it.
 
 If you see that, the program works. What's left is hardware.
 

@@ -1,9 +1,10 @@
-// Draw the board as text, for a terminal on a PC or for the emulator's console.
-// Each character is two cells, one above the other.
+// The board as text, in two forms.
 #pragma once
+#include <stdio.h>
 #include "cells.h"
 
-// out is called with pieces of text
+// A picture for a terminal window. Each character is two cells, one above the other.
+// out is called with pieces of text.
 template <class Out>
 void drawText(const Cells& c, Out out) {
   static const char* LIT = "255;66;38", *DARK = "40;20;18";
@@ -24,4 +25,19 @@ void drawText(const Cells& c, Out out) {
     }
     out("\x1b[0m\r\n");
   }
+}
+
+// One line for pc/view.py to read: the brightness, then a digit in base 16 for every
+// four cells.
+template <class Out>
+void writeLine(const Cells& c, int brightness, Out out) {
+  static uint8_t four[W * H / 4];
+  static char line[W * H / 4 + 20];
+  memset(four, 0, sizeof four);
+  for (int k = 0; k < c.n; k++) four[c.at[k] / 4] |= 8 >> c.at[k] % 4;
+  int n = snprintf(line, 20, "PANEL %d ", brightness);
+  for (uint8_t f : four) line[n++] = "0123456789abcdef"[f];
+  line[n++] = '\n';
+  line[n] = 0;
+  out(line);
 }

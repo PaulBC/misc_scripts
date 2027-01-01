@@ -6,11 +6,12 @@
 #include "settings.h"
 #include "shows.h"
 
-#ifdef EMULATOR                                   // no panel: draw on the console
+#ifdef EMULATOR                                   // no panel: write each picture to the console for pc/view.py
 #include "text.h"
-static void panelBegin() { Serial.updateBaudRate(2000000); }      // a picture is about 20 KB
-static void panelBrightness(int) {}
-static void panelShow(const Cells& c) { drawText(c, [](const char* s) { Serial.print(s); }); }
+static int level = 0;
+static void panelBegin() { Serial.updateBaudRate(2000000); }
+static void panelBrightness(int b) { level = b; }
+static void panelShow(const Cells& c) { writeLine(c, level, [](const char* s) { Serial.print(s); }); }
 
 #else
 #include <ESP32-HUB75-MatrixPanel-I2S-DMA.h>
@@ -71,8 +72,8 @@ void loop() {
   if (now < 1767225600) now = 0;                  // before 2026 means it hasn't heard yet
   // Wi-Fi gets a turn during a long run
   if (!show->update(millis(), now, [] { delay(1); })) { delay(2); return; }
-  panelShow(show->cells());
   static int brightness = -1;
   const int b = isNight(now) ? NIGHT_BRIGHTNESS : DAY_BRIGHTNESS;
   if (b != brightness) panelBrightness(brightness = b);
+  panelShow(show->cells());
 }
