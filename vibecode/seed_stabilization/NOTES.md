@@ -61,6 +61,25 @@ The belief behind most of this work: **only crystals need more than about 10 row
 - **The edge lemma at every depth.**
 - **Seams.** What can live in the strip between two crystals, and for how long? The seam in the 406-column seed isn't periodic. Callahan's point: a seam that could be repeated for ever, but not ended, would be a **counterexample to finitization**. None has been found.
 - **Hunting** for deep seeds without crystals, in `hunt/`, and for stuck homes, in `trips/`.
+- **A DFA for 7 rows, learned the way the 6-row one was.** It would learn from fair samples of seeds that need more than 6 rows, which `approx_dfa/generate_hard.cpp` draws. Then seeds that need 8 or more could be drawn directly. The hunt now throws away about 430,000 draws for each find.
+- **What explains the seeds that need more than 6 rows?** Each one contains a shortest piece that can't be finished, whatever is beside it. The list is complete up to 20 columns: 410 pieces, in [`shortest_pieces_6.txt`](hard_seeds/shortest_pieces_6.txt). How many hard seeds of 40 columns do those explain, and are the rest a few families or an endless list?
+
+### Noted on January 1, 2027, not being pursued: exact answers up to a fixed length
+
+Callahan asked whether the states for 6 rows explode only after a certain length. They do. These are the sets of slices that come up in the first columns of a seed, before equivalent ones are merged:
+
+| Columns | 3 rows | 4 rows | 5 rows | 6 rows |
+|---|---|---|---|---|
+| 5 | 712 | 764 | 785 | 797 |
+| 10 | 48,305 | 70,134 | 77,727 | 83,243 |
+| 13 | 171,944 | 483,421 | 425,572 | 436,648 |
+| 17 | 333,044 | 3,901,671 | 2,666,135 | |
+| 20 | 380,148 | 11,499,244 | | |
+| Any | 399,306 | over 21 million | | |
+
+Up to 13 columns, 6 rows needs no more states than 4. And a seed can be read **from both ends at once**. Mirror images behave alike, so one table does for both halves, and at the end the two sets are checked for a slice they can share. So every seed of up to 40 columns could be settled exactly with the states for 20 columns. For 6 rows that may be about 10 million. This is a guess from the growth up to 13 columns, and nothing has been built.
+
+It wasn't pursued because `solver/` already settles single seeds exactly, and this says nothing about long seeds. There are about 10^16 seeds of 40 columns that need more than 6 rows (1 in 4 million), so they can be sampled but not listed.
 
 ## Seams between two crystals
 
