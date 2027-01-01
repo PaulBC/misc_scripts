@@ -73,7 +73,7 @@ The first build takes a few minutes, since it downloads a compiler. The second c
 
 The panel is dark while the program gets the time and catches up, and then the clock appears. In the shell you'll see what the chip has to say. Ctrl-C there stops it.
 
-The panel also has a web page of its own, for changing what it shows. Here it's at **http://localhost:8065**. Try the buttons, or draw on the board at the top, and watch the other page. Drawing on the clock breaks it, but the **Life clock** button brings it back.
+The panel also has a web page of its own, for changing what it shows. Here it's at **http://localhost:8065**. Try the buttons, or open **Draw on the panel** and draw, and watch the other page. Drawing on the clock breaks it, but the **Life clock** button brings it back.
 
 If you see that, the program works. What's left is hardware.
 

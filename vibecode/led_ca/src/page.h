@@ -25,7 +25,6 @@ static const char PAGE[] = R"html(<!DOCTYPE html>
   .row select { width: auto; }
   .to { align-self: center; }
   canvas { display: block; width: 100%; aspect-ratio: 1; margin: .6rem 0; border-radius: 6px; touch-action: none; cursor: crosshair; }
-  #tools { margin-bottom: 1.4rem; }
   #inks { flex-basis: 100%; }
   .ink { width: 2.6rem; height: 2.6rem; padding: 0; border-width: 2px; }
   .ink[aria-pressed=true] { border-color: #fff; outline: 2px solid #fff; }
@@ -33,17 +32,12 @@ static const char PAGE[] = R"html(<!DOCTYPE html>
   details { margin: 1rem 0; border-top: 1px solid var(--line); padding-top: .8rem; }
   #pace { margin: 1.2rem 0; }
   summary { cursor: pointer; font-weight: 600; padding: .3rem 0; }
-  #said { position: sticky; top: 0; z-index: 1; box-sizing: border-box; min-height: 3.8rem; margin: .6rem 0; padding: .4rem 0; background: #0f0a0a; color: #c9aea7; }
+  #said { position: sticky; top: 0; z-index: 1; box-sizing: border-box; min-height: 2.3rem; margin: .6rem 0; padding: .4rem 0; background: #0f0a0a; color: #c9aea7; }
+  body:has(#draw[open]) #said { min-height: 3.8rem; }
   #said.wrong { color: #ffc2b2; font-weight: 600; }
 </style>
 <h1>LED CA</h1>
 <div id="said" role="status"></div>
-
-<canvas id="board" aria-label="The panel. Click or drag to draw on it."></canvas>
-<div class="row" id="tools">
-  <div class="row" id="inks" role="group" aria-label="Draw with"></div>
-  <button id="stop">Stop</button><button id="step">Step</button><button id="clear">Clear</button><button id="save">Save</button>
-</div>
 
 <div class="row" id="shows"></div>
 
@@ -52,6 +46,14 @@ static const char PAGE[] = R"html(<!DOCTYPE html>
   <option value="0">Normal</option><option value="1">1 step a second</option><option value="2">2 steps a second</option><option value="5">5 steps a second</option>
   <option value="10">10 steps a second</option><option value="20">20 steps a second</option><option value="40">40 steps a second</option>
 </select></div>
+
+<details id="draw"><summary>Draw on the panel</summary>
+<canvas id="board" aria-label="The panel. Click or drag to draw on it."></canvas>
+<div class="row" id="tools">
+  <div class="row" id="inks" role="group" aria-label="Draw with"></div>
+  <button id="stop">Stop</button><button id="step">Step</button><button id="clear">Clear</button><button id="save">Save</button>
+</div>
+</details>
 
 <details id="paste"><summary>Your own rule and pattern</summary>
 <label for="rule">Rule</label>
@@ -159,6 +161,7 @@ const N = 64, board = $('board'), g = board.getContext('2d'), cells = new Uint8A
 let seen = '', state = '', ink = 1, colors = ['', '', '', '', ''], waiting = new Map(), sending = false, drawing = false;
 
 function paint() {
+  if (!$('draw').open) return;
   const n = board.width = board.height = Math.round(board.clientWidth * Math.min(devicePixelRatio || 1, 2)), z = n / N;
   g.fillStyle = '#0a0606'; g.fillRect(0, 0, n, n);
   for (let c = 0; c < 5; c++) {
@@ -216,7 +219,7 @@ async function flush() {
 }
 (async function follow() {
   for (;;) {
-    try { await flush(); if (!document.hidden) await look(); } catch {}
+    try { await flush(); if ($('draw').open && !document.hidden) await look(); } catch {}
     await new Promise(r => setTimeout(r, 150));
   }
 })();
@@ -246,6 +249,7 @@ $('step').onclick = () => tell({do: 'step'});
 $('clear').onclick = () => tell({do: 'clear'});
 $('save').onclick = async () => { await tell({do: 'save'}); await send(); };
 addEventListener('resize', paint);
+$('draw').ontoggle = paint;
 
 for (const [name, what] of Object.entries(SHOWS)) {
   const b = buttons[name] = document.createElement('button');
