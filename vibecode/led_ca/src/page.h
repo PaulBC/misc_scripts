@@ -152,7 +152,6 @@ async function send(change) {
     const r = await fetch('options', change ? {method: 'POST', headers: {'X-Panel': '1'}, body: new URLSearchParams(change)} : {});
     if (!r.ok) return say(await r.text(), true);
     fill(await r.json());
-    if (change && change.show === 'clock') say('Showing: Life clock. It’s dark while it catches up with the time.');
   } catch { say('The panel isn’t answering. Is it on, and on the same Wi-Fi?', true); }
 }
 
