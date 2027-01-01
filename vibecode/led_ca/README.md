@@ -13,7 +13,7 @@ It is written for the **Apollo Automation M-1**, a 64 × 64 panel with an ESP32-
 
 **So far it has only run on a PC.** The firmware has been tested against stand-ins for the chip and the panel, but not yet built with the chip's real compiler, run in the emulator, or loaded onto an M-1.
 
-## 1. On a PC
+## On a PC
 
 You need a C++ compiler, such as `g++` in Linux, macOS or Cygwin. From this folder:
 
@@ -39,46 +39,18 @@ g++ -O2 -std=c++17 -o test pc/test.cpp
 ./test
 ```
 
-## 2. In the emulator
+## In the emulator and on the panel
 
-[Espressif's emulator](https://github.com/espressif/esp-emulator) runs the real program for the chip, Wi-Fi included. It is for Linux (Windows has it through WSL) and Apple Silicon Macs. This build draws on the console instead of the panel, since the emulator has no such panel.
+**[HOWTO.md](HOWTO.md) has every step**, from an empty Linux machine to a clock on the wall. In short:
 
 ```sh
-# once, in Ubuntu
-sudo apt update && sudo apt install -y git curl g++ python3-venv
-python3 -m venv ~/esp && ~/esp/bin/pip install -U platformio esptool
-curl -fsSL https://raw.githubusercontent.com/espressif/esp-emulator/main/install.sh | sh
+pio run -e emulator                # build for Espressif's emulator, and run it there
+esp-emu --chip esp32s3 --firmware .pio/build/emulator/firmware.factory.bin
 
-# in each new window
-export PATH="$HOME/esp/bin:$HOME/.local/bin:$PATH"
-
-# build it, put the pieces in one file, and run that
-pio run -e emulator
-cd .pio/build/emulator
-esptool --chip esp32s3 merge-bin -o clock.bin 0x0 bootloader.bin 0x8000 partitions.bin 0x10000 firmware.bin
-esp-emu --chip esp32s3 --firmware clock.bin
+pio run -e m1_rev6 -t upload       # build and load onto an M-1 (or m1_rev4, which has other pins)
 ```
 
-The first build downloads the compiler, which takes a while. The emulator makes its own Wi-Fi network called `myssid`, which is what the program looks for unless you tell it otherwise, so leave `src/private.h` out for this.
-
-## 3. On the M-1
-
-Check which version you have. **Rev6 and Rev4 use different pins.**
-
-1. Put your Wi-Fi in a new file, `src/private.h`. Git ignores it.
-
-   ```c
-   #define WIFI_NAME "your network"
-   #define WIFI_PASSWORD "your password"
-   ```
-
-   The chip can only use 2.4 GHz networks.
-2. In `src/settings.h`, pick the show and set your time zone and the brightness.
-3. Plug it in by USB and run `pio run -e m1_rev6 -t upload` (or `m1_rev4`).
-
-This replaces the software that came with it. Apollo has an installer on its website to put that back.
-
-The clock stays dark until it has the time. Then it runs up to a day of Life before it shows anything, which probably takes up to half a minute. The other shows start at once, and use the time only to dim the panel at night.
+The emulator build draws on the console, since the emulator has no such panel. Your Wi-Fi goes in `src/private.h`, which git ignores, and everything else you might change is in `src/settings.h`.
 
 ## New rules and shows
 
