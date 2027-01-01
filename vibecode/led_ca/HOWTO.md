@@ -6,7 +6,7 @@ This is a 64 × 64 panel of red lights running Conway's Game of Life. To most pe
 
 You can see it working before you spend anything. First it runs on your computer, then the real program runs on a simulated chip, and only then do you buy the panel.
 
-> **This is a draft.** Parts 1 and 2 work: on January 1, 2027, the program ran in the emulator on Ubuntu under Windows, and showed the right time to the second. The pretend panel showed the right picture in the emulator, but then stopped, and the fix for that hasn't been tried there yet. Parts 3 to 5 are from the makers' instructions, and nobody has loaded this onto a real panel yet.
+> **This is a draft.** Parts 1 and 2 work: on January 1, 2027, the program ran in the emulator on Ubuntu under Windows, and showed the right time to the second. So does the pretend panel. Parts 3 to 5 are from the makers' instructions, and nobody has loaded this onto a real panel yet.
 
 | | What you do | Cost |
 |---|---|---|

@@ -54,7 +54,7 @@ python3 pc/view.py rev6
 pio run -e m1_rev6 -t upload       # build and load onto an M-1 (or m1_rev4, which has other pins)
 ```
 
-The emulator has no such panel, so the first build writes each picture to the console, and `pc/view.py` shows them in a browser. The second sends them through the panel library to the chip's display hardware, as on an M-1. `src/pretend_panel.h` follows that signal to the pins it goes out on, and works out which lights would be lit, in what color and how brightly. It knows the M-1's wiring and how such panels work, and nothing about the program. It can't show electrical trouble. In that build the library doesn't wait for each new picture to start going out, as it does on the real thing, because in the emulator it waited forever.
+The emulator has no such panel, so the first build writes each picture to the console, and `pc/view.py` shows them in a browser. The second sends them through the panel library to the chip's display hardware, as on an M-1. `src/pretend_panel.h` follows that signal to the pins it goes out on, and works out which lights would be lit, in what color and how brightly. It knows the M-1's wiring and how such panels work, and nothing about the program. It can't show electrical trouble.
 
 Your Wi-Fi goes in `src/private.h`, which git ignores, and everything else you might change is in `src/settings.h`.
 
