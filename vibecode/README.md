@@ -117,6 +117,10 @@ Eleven 7 × 7 Game of Life patterns that tile the plane as a still life, but nev
 
 Clocks, each made from a single Game of Life oscillator. At one generation per second the main ones have period 86,400, with an AM/PM box, and the earlier ones 43,200, or twelve hours. A period-60 glider gun is the second hand, and it drives a chain of pulse dividers whose leftover debris is the digits. It has its own [README](life_clock/README.md), covering how to run the clocks in Golly, how to read them, and how they work. In short: `life-clock-horseshoe-labeled.rle` is the one to start with, a rounded shape with quarter hours and a key; `life-clock-minimal-labeled.rle` is the smallest readable one, 54 × 79. `set-life-clock.lua` asks for a time and advances the pattern to it, and `run-life-clock.lua` keeps it in step with the computer's clock; both run inside Golly and need nothing else installed. `more/` keeps the other versions, `reactions/` has the boat/blinker divide by 2 that came out of the work, and [`search/`](life_clock/search/README.md) has the layout search, labeler and checker (Python with numpy, and C).
 
+## `led_clock/`
+
+The 64 × 64 torus clock as a program for a real LED panel, the Apollo M-1, that sets itself over Wi-Fi. It also runs in a terminal window on a PC. The automaton is a list of live cells with the rule in a table, so other rules are easy to add. Not yet tried on the panel. See its [README](led_clock/README.md).
+
 ## `life_search/`
 
 Four programs that look for reactions in the Game of Life by brute force: objects side by side, pairs of queen bee shuttles, glider streams fired at a pattern, and other ways to catch a reaction. They use a fast engine based on the sorted-list method in ptbsearch's `gen2x2.c`. A test rediscovers what they have found so far, including a divide by 2 for period-30 gliders and a 90° divide by 5. It has its own [README](life_search/README.md).
