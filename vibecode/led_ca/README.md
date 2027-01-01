@@ -1,6 +1,13 @@
-# Life clock for a 64 × 64 LED panel
+# LED CA: a cellular automaton machine
 
-The [torus clock](../life_clock/README.md#on-a-torus) as a program for a real LED panel. It gets the time over Wi-Fi, runs Conway's Life forward to the right generation, and then makes one generation a second. It shows nothing but the cells.
+Runs cellular automata on a real 64 × 64 LED panel whose edges wrap round. It shows nothing but the cells. What it runs is called a show:
+
+| Show | What it is |
+|---|---|
+| `clock` | The [torus clock](../life_clock/README.md#on-a-torus). It gets the time over Wi-Fi, runs Conway's Life forward to the right generation, and then makes one generation a second. |
+| `weave` | Critters: two rows crossing two columns, from the [Critters Explorer](../critters-explorer.html). It repeats after 1,768,304 generations, about 31 hours. |
+| `square` | Critters: a random 16 × 16 square let loose. |
+| `B3/S23`, or any B/S rule without B0 | A random start. Once it only repeats itself, it starts again. |
 
 It is written for the **Apollo Automation M-1**, a 64 × 64 panel with an ESP32-S3 controller. Most of it can be tried on a PC first.
 
@@ -19,10 +26,11 @@ That draws the clock in a terminal window, at the computer's own time. The windo
 
 | Try | For |
 |---|---|
-| `./panel --at 23:59:50` | another time of day |
-| `./panel --speed 60` | a minute every second |
-| `./panel --soup B36/S23` | a random start, with any B/S rule |
-| `./panel --critters` | a random square, with the Critters rule |
+| `./panel weave` | another show |
+| `./panel B36/S23` | a random start with any B/S rule |
+| `./panel weave --speed 60` | 60 generations a second |
+| `./panel --at 23:59:50` | the clock at another time of day |
+| `./panel --speed 60` | the clock, a minute every second |
 
 And to run the checks:
 
@@ -61,14 +69,14 @@ Check which version you have. **Rev6 and Rev4 use different pins.**
    ```
 
    The chip can only use 2.4 GHz networks.
-2. Set your time zone and the brightness in `src/settings.h`.
+2. In `src/settings.h`, pick the show and set your time zone and the brightness.
 3. Plug it in by USB and run `pio run -e m1_rev6 -t upload` (or `m1_rev4`).
 
 This replaces the software that came with it. Apollo has an installer on its website to put that back.
 
-The panel stays dark until it has the time. Then it runs up to a day of Life before it shows anything, which I'd guess takes up to half a minute.
+The clock stays dark until it has the time. Then it runs up to a day of Life before it shows anything, which probably takes up to half a minute. The other shows start at once, and use the time only to dim the panel at night.
 
-## New rules
+## New rules and shows
 
 The board is a list of live cells in row-major order, and a rule is a table.
 
@@ -77,14 +85,22 @@ The board is a list of live cells in row-major order, and a rule is a table.
 
 Entry 0 has to be 0 in both, so that empty space stays empty and the list stays short.
 
+A show is a rule, a way to start and a speed. Most take one line in `makeShow`, at the end of `src/shows.h`:
+
+```cpp
+if (!strcmp(name, "weave")) return new BlockShow(critters(), startWeave, random, speed(16), false);
+```
+
 ## Files
 
 | File | What it is |
 |---|---|
 | `src/cells.h` | The cell list, the two kinds of rule, and the RLE reader. It knows nothing about clocks or panels. |
-| `src/clock.h`, `src/pattern.h` | The clock: its pattern, and which generation shows which time. |
+| `src/shows.h` | The shows, and how each one starts. |
+| `src/clock.h` | Which generation of the clock shows which time. |
+| `src/pattern.h` | The clock and the weave, as RLE. |
 | `src/main.cpp` | The program for the chip: Wi-Fi, the time, the panel. |
-| `src/settings.h` | Time zone, brightness, night hours, color. |
+| `src/settings.h` | The show, time zone, brightness, night hours, color. |
 | `src/text.h` | Draws the board as text. |
 | `pc/panel.cpp`, `pc/test.cpp` | The panel in a terminal, and the checks. |
 

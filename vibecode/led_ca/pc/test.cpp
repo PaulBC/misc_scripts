@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <chrono>
 #include <random>
-#include "../src/clock.h"
+#include "../src/shows.h"
 
 static int failed = 0;
 static void check(const char* what, bool ok) { printf("%s  %s\n", ok ? "ok  " : "FAIL", what); failed += !ok; }
@@ -88,6 +88,30 @@ int main() {
   check("clocks go forward: 1:59:59 to 3:00:00", run(at(3, 0, 0)) == 3601);
   run(at(1, 59, 59));
   check("clocks go back: 1:59:59 to 1:00:00", run(at(1, 0, 0)) == DAY - 3599);
+
+  // The shows
+  static Cells start;
+  readRLE(WEAVE_RLE, start);
+  a = start;
+  uint32_t period = 0;
+  for (uint32_t t = 0; !period && t < 2000000; t++) {
+    step(a, b, blocks, t);
+    std::swap(a, b);
+    if (t % 2 && a == start) period = t + 1;
+  }
+  check("the Critters weave repeats after 1,768,304 generations", period == 1768304);
+  auto number = []() -> uint32_t { static std::mt19937 r(5); return r(); };
+  Show* life = makeShow("B3/S23", number, 1000);
+  int pictures = 0, starts = 0, before = 0;
+  for (uint32_t ms = 0; ms < 600000; ms++) if (life->update(ms, 0, nullptr)) {
+    const int n = life->cells().n;
+    pictures++;
+    if (n > 1000 && before < 500) starts++;       // a fresh soup is about 1,200 cells, and ash is far fewer
+    before = n;
+  }
+  check("a soup runs at its speed without knowing the time", pictures > 599000);
+  check("and starts over when it has settled", starts > 20);
+  check("a name that isn't a show is refused", !makeShow("penrose", number));
   printf("%s\n", failed ? "Something is wrong." : "All good.");
   return failed != 0;
 }

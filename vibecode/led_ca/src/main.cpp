@@ -1,12 +1,10 @@
-// The Life clock on a 64 by 64 LED panel.
-//
-// It stays dark until it knows the time, then runs Life forward to the right
-// generation, and after that makes one generation a second.
+// Cellular automata on a 64 by 64 LED panel. This is the part for the chip: the panel,
+// Wi-Fi and the time. What it shows is chosen in settings.h and made in shows.h.
 #include <Arduino.h>
 #include <WiFi.h>
 #include <time.h>
-#include "clock.h"
 #include "settings.h"
+#include "shows.h"
 
 #ifdef EMULATOR                                   // no panel: draw on the console
 #include "text.h"
@@ -43,13 +41,16 @@ static void panelShow(const Cells& c) {
 }
 #endif
 
-static LifeClock lifeClock;
-static bool showing = false;
-static time_t last = 0;
+static Show* show;
 
 void setup() {
   Serial.begin(115200);
   panelBegin();
+  show = makeShow(SHOW, [] { return esp_random(); }, SPEED);
+  if (!show) {
+    Serial.println("There is no show called " SHOW ". The choices are " SHOW_NAMES ".");
+    show = makeShow("clock", nullptr);
+  }
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_NAME, WIFI_PASSWORD);
@@ -57,25 +58,21 @@ void setup() {
   configTzTime(TIME_ZONE, "pool.ntp.org", "time.google.com");
 }
 
-void loop() {
-  const time_t now = time(nullptr);
-  if (now < 1767225600 || now == last) {          // before 2026 means it hasn't heard yet
-    delay(5);
-    return;
-  }
+static bool isNight(time_t now) {
+  if (!now) return false;
   tm t;
   localtime_r(&now, &t);
-  const int n = lifeClock.behind(t.tm_hour * 3600 + t.tm_min * 60 + t.tm_sec, !showing);
-  for (int i = 1; i <= n; i++) {
-    lifeClock.tick();
-    if (i % 200 == 0) delay(1);                   // let Wi-Fi have a turn
-  }
-  // A long run takes a while, so look at the time again before showing anything
-  if (n > 10) return;
-  last = now;
-  const bool night = NIGHT_STARTS > NIGHT_ENDS ? t.tm_hour >= NIGHT_STARTS || t.tm_hour < NIGHT_ENDS
-                                               : t.tm_hour >= NIGHT_STARTS && t.tm_hour < NIGHT_ENDS;
-  panelShow(lifeClock.cells());
-  if (!showing || t.tm_sec == 0) panelBrightness(night ? NIGHT_BRIGHTNESS : DAY_BRIGHTNESS);
-  showing = true;
+  return NIGHT_STARTS > NIGHT_ENDS ? t.tm_hour >= NIGHT_STARTS || t.tm_hour < NIGHT_ENDS
+                                   : t.tm_hour >= NIGHT_STARTS && t.tm_hour < NIGHT_ENDS;
+}
+
+void loop() {
+  time_t now = time(nullptr);
+  if (now < 1767225600) now = 0;                  // before 2026 means it hasn't heard yet
+  // Wi-Fi gets a turn during a long run
+  if (!show->update(millis(), now, [] { delay(1); })) { delay(2); return; }
+  panelShow(show->cells());
+  static int brightness = -1;
+  const int b = isNight(now) ? NIGHT_BRIGHTNESS : DAY_BRIGHTNESS;
+  if (b != brightness) panelBrightness(brightness = b);
 }

@@ -1,6 +1,7 @@
-// The 64 by 64 torus clock, from ../life_clock/life-clock-torus-p86400.rle
+// Starting patterns, all for a 64 by 64 torus
 #pragma once
 
+// The Life clock, from ../life_clock/life-clock-torus-p86400.rle
 constexpr int CLOCK_START = 11 * 3600 + 50 * 60 + 6;      // generation 0 shows 11:50:06 AM
 
 static const char CLOCK_RLE[] =
@@ -15,3 +16,9 @@ static const char CLOCK_RLE[] =
     "obob2o11bo$10b3o23bo2bo8b3o$13bo22b3o9bo$12b2o22bo2$30b2o2b3o14b2o$15b2o13b2o3b2o10b2o4b"
     "4o$14bo2bo18bo2bo7b2o2b2ob3o$15b2o17bobob2o11bo$33bob2o$33bo4b2o$34b3obo$27b2o7bobo4b3o$"
     "27bo9bo$28b3o$30bo!";
+
+// Critters: two rows crossing two columns, from ../critters-explorer.html. Period 1,768,304.
+static const char WEAVE_RLE[] =
+    "7bo2bo7$24bo2bo28bo$15bo12bobo16bo14bo$15bo12bobo16bo14bo$24bo2bo28bo5$8b2o30b2o8$8b2o$3"
+    "9bo2bo3$39bo2bo$40b2o$7bo2bo$40b2o9$21bo7bo21bo$15bo30bo5bo2bo6bo$15bo30bo5bo2bo6bo$21bo"
+    "7bo21bo5$40b2o$7bo2bo6$8b2o$40b2o4$7bo2bo$8b2o3$40b2o!";

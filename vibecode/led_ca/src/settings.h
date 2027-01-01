@@ -1,8 +1,12 @@
 // Everything you might want to change.
 #pragma once
 
-// Your Wi-Fi. The chip only does 2.4 GHz. Don't commit a real password: put these two
-// lines in src/private.h instead, which git ignores.
+// What to run: "clock", "weave", "square", or a rule such as "B3/S23". See shows.h.
+#define SHOW "clock"
+#define SPEED 0                                   // generations a second, or 0 for its own. The clock ignores it.
+
+// Your Wi-Fi, which only tells it the time. The clock can't start without it. The chip only does
+// 2.4 GHz. Don't commit a real password: put these two lines in src/private.h instead, which git ignores.
 #if __has_include("private.h")
 #include "private.h"
 #endif
