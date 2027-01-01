@@ -44,9 +44,13 @@ g++ -O2 -std=c++17 -o test pc/test.cpp
 [Espressif's emulator](https://github.com/espressif/esp-emulator) runs the real program for the chip, Wi-Fi included. It is for Linux (Windows has it through WSL) and Apple Silicon Macs. This build draws on the console instead of the panel, since the emulator has no such panel.
 
 ```sh
-# once
-pip install -U platformio esptool
+# once, in Ubuntu
+sudo apt update && sudo apt install -y git curl g++ python3-venv
+python3 -m venv ~/esp && ~/esp/bin/pip install -U platformio esptool
 curl -fsSL https://raw.githubusercontent.com/espressif/esp-emulator/main/install.sh | sh
+
+# in each new window
+export PATH="$HOME/esp/bin:$HOME/.local/bin:$PATH"
 
 # build it, put the pieces in one file, and run that
 pio run -e emulator
