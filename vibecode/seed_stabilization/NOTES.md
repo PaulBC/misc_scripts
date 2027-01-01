@@ -56,7 +56,7 @@ The belief behind most of this work: **only crystals need more than about 10 row
 
 ## Ideas still open
 
-- **Cut along a contour** instead of a row. The skew crystal can be cut for free along a slanted line. See [IDEAS](IDEAS.md).
+- **Cut along a contour** instead of a row. Callahan thinks this is the most promising way to a real proof (January 1). The skew crystal can be cut for free along a slanted line. See [IDEAS](IDEAS.md).
 - **Walking around a patch** to find a good cut in the still life it came from. New on December 30, and the most promising so far. See [`cuts/`](cuts/README.md).
 - **The edge lemma at every depth.**
 - **Seams.** What can live in the strip between two crystals, and for how long? The seam in the 406-column seed isn't periodic. Callahan's point: a seam that could be repeated for ever, but not ended, would be a **counterexample to finitization**. None has been found.
@@ -78,6 +78,12 @@ Callahan asked whether the states for 6 rows explode only after a certain length
 | Any | 399,306 | over 21 million | | |
 
 Up to 13 columns, 6 rows needs no more states than 4. And a seed can be read **from both ends at once**. Mirror images behave alike, so one table does for both halves, and at the end the two sets are checked for a slice they can share. So every seed of up to 40 columns could be settled exactly with the states for 20 columns. For 6 rows that may be about 10 million. This is a guess from the growth up to 13 columns, and nothing has been built.
+
+**What it could be good for.** It says exactly which seeds of up to 40 columns are bad: those whose two halves share no slice. That might allow proofs about all of them, such as "every crystal-free seed of up to 40 columns can be finished in 8 rows". Complete results stop at 25 columns now. The difficulty is the number of pairs of states, about 10^14, unless the easy ones can be skipped.
+
+**Going past 20 columns a side.** Merging equivalent states won't help much: it saved 5% for 2 rows and 17% for 3, and each further column costs a factor of about 1.6. Two things might help more: merging states that no right half *of up to 20 columns* can tell apart, and leaving out seeds that are contradicted.
+
+**Forgetting.** If a seed forgot everything more than 20 columns back, the counts would stop growing at 20. For 2 rows they do, and for 3 rows they are at 95%. For 6 rows they are still growing by 63% per column at 13. Crystals aren't the only ones with a long memory: some plain stripes never reset either (see [`resets/`](resets/README.md)). With the complete 3-row automaton, resets could be counted exactly for each length, and the windows that don't reset could be looked at.
 
 It wasn't pursued because `solver/` already settles single seeds exactly, and this says nothing about long seeds. There are about 10^16 seeds of 40 columns that need more than 6 rows (1 in 4 million), so they can be sampled but not listed.
 
