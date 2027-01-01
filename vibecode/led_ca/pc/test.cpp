@@ -104,7 +104,7 @@ int main() {
   std::string wrong;
   Show* life = makeShow("B3/S23", "", "", number, 1000, wrong);
   int pictures = 0, starts = 0, before = 0;
-  for (uint32_t ms = 0; ms < 600000; ms++) if (life->update(ms, 0, nullptr)) {
+  for (uint32_t ms = 0; ms < 600000; ms++) if (life->update(ms, 0)) {
     const int n = life->cells().n;
     pictures++;
     if (n > 1000 && before < 500) starts++;       // a fresh soup is about 1,200 cells, and ash is far fewer

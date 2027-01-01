@@ -14,9 +14,8 @@ class Show {
  public:
   virtual ~Show() {}
   // Called again and again. ms is any steady count of milliseconds. now is the time of
-  // day, or 0 if it isn't known yet. rest is called during long runs, to let other work
-  // happen. Returns true if there is a new picture.
-  virtual bool update(uint32_t ms, time_t now, void (*rest)()) = 0;
+  // day, or 0 if it isn't known yet. Returns true if there is a new picture.
+  virtual bool update(uint32_t ms, time_t now) = 0;
   virtual const Cells& cells() const = 0;
   virtual const uint8_t* colors() const { return nullptr; }          // 1 to 4 for each cell, or null if they're all 1
 };
@@ -24,26 +23,27 @@ class Show {
 // ---- The Life clock, one generation a second, kept in step with the time ----
 class ClockShow : public Show {
  public:
-  bool update(uint32_t, time_t now, void (*rest)()) override {
+  bool update(uint32_t, time_t now) override {
     if (!now || now == last) return false;
     tm t;
     localtime_r(&now, &t);
-    const int n = clock.behind(t.tm_hour * 3600 + t.tm_min * 60 + t.tm_sec, !showing);
-    for (int i = 1; i <= n; i++) {
-      clock.tick();
-      if (i % 200 == 0) rest();
+    const int n = clock.behind(t.tm_hour * 3600 + t.tm_min * 60 + t.tm_sec, !started);
+    if (n > 10) {                                 // a long run. Do some of it, in the dark.
+      for (int i = 0; i < 200 && i < n; i++) clock.tick();
+      return !dark && (dark = true);
     }
-    // A long run takes a while, so look at the time again before showing anything
-    if (n > 10) return false;
+    for (int i = 0; i < n; i++) clock.tick();
     last = now;
-    return showing = true;
+    dark = false;
+    return started = true;
   }
-  const Cells& cells() const override { return clock.cells(); }
+  const Cells& cells() const override { return dark ? none : clock.cells(); }
 
  private:
   LifeClock clock;
+  Cells none;
   time_t last = 0;
-  bool showing = false;
+  bool started = false, dark = false;
 };
 
 // ---- Any rule, from any start, at a steady speed ----
@@ -71,7 +71,7 @@ class AutomatonShow : public Show {
     return wrong;
   }
 
-  bool update(uint32_t ms, time_t, void (*)()) override {
+  bool update(uint32_t ms, time_t) override {
     if (!running) { running = true; due = ms; return true; }
     if (int32_t(ms - due) < wait) return false;
     due = int32_t(ms - due) > 1000 ? ms : due + uint32_t(wait);      // don't rush to make up a long pause

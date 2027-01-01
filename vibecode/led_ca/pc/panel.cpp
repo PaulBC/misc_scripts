@@ -68,7 +68,7 @@ int main(int argc, char** argv) {
   for (;;) {
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
     const time_t now = speed > 0 ? from + time_t(seconds * speed) : from + (time(nullptr) - began);
-    if (show->update(uint32_t(seconds * 1000), now, [] {})) {
+    if (show->update(uint32_t(seconds * 1000), now) && (!once || show->cells().n)) {
       if (lines) writeLine(show->cells(), show->colors(), palette, 60, [](const char* s) { fputs(s, stdout); });
       else drawText(show->cells(), show->colors(), palette, [](const char* s) { fputs(s, stdout); });
       if (!lines && name == "clock") { char text[20]; strftime(text, sizeof text, "%I:%M:%S %p", localtime(&now)); puts(text); }

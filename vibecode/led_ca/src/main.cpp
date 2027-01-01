@@ -55,6 +55,8 @@ static void panelShow(const Cells& c, const uint8_t* colors) {
 }
 #endif
 
+SET_LOOP_TASK_STACK_SIZE(16 * 1024);             // reading a rule from the web page goes deep
+
 static Show* show;
 static Web web;
 static bool redraw = false;                       // the picture is the same, but not how it should look
@@ -125,8 +127,7 @@ void loop() {
   time_t now = time(nullptr);
   if (now < 1767225600) now = 0;                  // before 2026 means it hasn't heard yet
   static Show* shown = nullptr;
-  // Wi-Fi gets a turn during a long run
-  if (show->update(millis(), now, [] { delay(1); })) shown = show;
+  if (show->update(millis(), now)) shown = show;
   else if (!redraw || shown != show) { delay(2); return; }
   redraw = false;
   static int brightness = -1;

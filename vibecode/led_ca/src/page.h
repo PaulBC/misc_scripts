@@ -121,7 +121,7 @@ async function send(change) {
   say('Sending…');
   try {
     const r = await fetch('options', change ? {method: 'POST', headers: {'X-Panel': '1'}, body: new URLSearchParams(change)} : {});
-    if (r.ok) show(await r.json()); else say(await r.text(), true);
+    if (r.ok) { show(await r.json()); if (change && change.show === 'clock') say('Back to the Life clock. It’s dark while it catches up with the time.'); } else say(await r.text(), true);
   } catch { say('The panel isn’t answering. Is it on, and on the same Wi-Fi?', true); }
 }
 for (const [name, [rule, pattern]] of Object.entries(SAMPLES)) {

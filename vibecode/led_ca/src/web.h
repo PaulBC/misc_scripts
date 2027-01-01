@@ -11,6 +11,37 @@
 #include "options.h"
 #include "page.h"
 
+// A browser may open a spare connection that says nothing yet. The library deals with one at a time
+// and would wait five seconds for it, so this only hands over those that have something to say.
+class PatientServer : public WebServer {
+ public:
+  using WebServer::WebServer;
+ protected:
+  NetworkClient& acceptClient() override {
+    if (NetworkClient fresh = _server.accept()) {
+      int slot = 0;                               // an empty one, or else the oldest
+      for (int i = 0; i < 4; i++) {
+        if (!waiting[i]) { slot = i; break; }
+        if (int32_t(since[i] - since[slot]) < 0) slot = i;
+      }
+      waiting[slot] = fresh;
+      since[slot] = millis();
+    }
+    _currentClient = NetworkClient();
+    for (int i = 0; i < 4; i++) {
+      if (!waiting[i]) continue;
+      const bool ready = waiting[i].available();
+      if (ready) _currentClient = waiting[i];
+      if (ready || !waiting[i].connected() || millis() - since[i] > 20000) waiting[i] = NetworkClient();
+      if (ready) break;
+    }
+    return _currentClient;
+  }
+ private:
+  NetworkClient waiting[4];
+  uint32_t since[4] = {};
+};
+
 class Web {
  public:
   // change is given the new options, and returns what is wrong, or nothing
@@ -35,7 +66,7 @@ class Web {
   }
 
  private:
-  WebServer server{80};
+  PatientServer server{80};
   std::string (*change)();
   bool listening = false;
 
