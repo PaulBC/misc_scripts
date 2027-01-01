@@ -6,7 +6,7 @@ This program looks for seeds that need 8 or more rows and have no crystal. [Next
 
 - the whole `seed_stabilization` folder
 - `g++` with OpenMP, and `xz`
-- about 3.5 GB of free memory
+- about 3.2 GB of free memory
 - Python with python-sat (`pip install python-sat`), only to look at the results or draw them
 
 ## Start it
@@ -19,7 +19,7 @@ This program looks for seeds that need 8 or more rows and have no crystal. [Next
 
 If it says permission denied, use `sh run.sh`.
 
-It takes a few seconds to get ready, then prints a line every minute and each find as it comes. On 2 cores, expect a few finds a minute.
+It takes a few seconds to get ready, then prints a line every minute and each find as it comes. On 2 cores, expect around 20 finds a minute.
 
 ## Building it
 
@@ -74,10 +74,12 @@ Red and white are the seed, yellow are the live cells it forces, and green are t
 
 Send the files in `results/`. They are small text files, named with a random code for the machine and the width. To add other people's, put their files in `results/` and run `combine.py` again.
 
-**Please stay with 60 columns**, so that everyone's results can be added together. The narrowest known seeds without a crystal have 31 columns for 8 rows and 44 for 9, so 60 leaves room for both.
+**Please stay with 60 columns**, so that everyone's results can be added together. The narrowest known seeds without a crystal have 27 columns for 8 rows and 44 for 9, so 60 leaves room for both.
 
 ## Speed
 
-Two cores of an ordinary server draw about 19,000 seeds a second at 60 columns. In short tests they came across a find every 10 to 15 seconds: 26 in under 5 minutes. With the 6-row table used before January 2027 it was 3, because that one refused many more easy seeds. Results from both can be put together. About 1 in 10 was free of crystals, going by a single one.
+Two cores of an ordinary server draw about 10,000 seeds a second at 60 columns, and find about 20 a minute. That is with the 6-row table of 1,861,169 states. The one before it, with 1,124,169 states, drew more but found about 4 a minute.
+
+Two hours on a laptop with 4 threads and the older table gave 381 finds on January 1, 2027. Together with a 6-minute run before it, 394 were checked. All but 2 need exactly 8 rows. Those 2 need 9 and have a hidden crystal. 8 have no crystal, so about 1 in 50, and none of those needs 9. Results from different tables can be put together.
 
 *Made by Claude.*

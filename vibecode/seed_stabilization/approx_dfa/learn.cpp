@@ -7,11 +7,14 @@
 // 2. Point every step that leaves the kept states at a weaker kept state: one whose slices are all covered by the real ones.  Of the 12 largest that fit,
 //    take the one from which a random continuation is most likely to survive.  Some ways to finish may be forgotten, but none is invented.
 // 3. Try new random seeds.  For each one refused by mistake, add the states it needed from the first weaker step on.  Repeat for ROUNDS rounds.
+//   ./learn6 OUT ONE_ROW SIX_ROWS from SEEDS [NEW]            carries on from OUT.state with the refused seeds in a file, until NEW states are added (default 100000)
+// Once mistakes are rare, this is much faster than step 3: draw_refused.cpp draws straight from the seeds that OUT refuses.  improve.sh does both in turn.
 // OUT is written after every round, in the format of ../finish_dfa/build_dfa.cpp.  OUT.state is a restart point: with the same OUT, the program carries on from it.
 // The defaults need about 6 GB of memory and 2 1/2 hours on 2 cores.
 #include "../solver/lazy.hpp"
 #include <algorithm>
 #include <chrono>
+#include <fstream>
 #include <omp.h>
 #include <random>
 #include <unordered_map>
@@ -27,7 +30,7 @@ struct Learner {
   int start = 0; vector<Pack> sets; vector<char> cls, acc; vector<array<int, 4>> next; vector<array<char, 4>> weak; vector<array<u64, 4>> aim;      // weak: this step goes to a weaker state; aim: the fingerprint of the real one
   vector<int> size; vector<float> luck; unordered_multimap<u64, int> at; vector<vector<int>> by; vector<vector<uint16_t>> rare; vector<vector<size_t>> rare_at;
 
-  Learner(const string &out, const char *one_row, const char *six_rows) : out(out), one(one_row), six(six_rows), s40(one, 40), s100(one, 100), lazy(4000), S(lazy.S), by(16), rare(16), rare_at(16) {}
+  Learner(const string &out, const char *one_row, const char *six_rows, size_t mb = 4000) : out(out), one(one_row), six(six_rows), s40(one, 40), s100(one, 100), lazy(mb), S(lazy.S), by(16), rare(16), rare_at(16) {}
   double sec() const { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); }
   static string draw(const Sampler &s, int n, mt19937 &g) { string w; int q = 0; for (int k = n; k > 0; k--) w += char(s.draw(k, q, g())); return w; }
   int find(const Set &v, int c) const { auto r = at.equal_range(Lazy::mix(v, c)); if (r.first == r.second) return -1; Pack p = pack(v); for (auto q = r.first; q != r.second; ++q) if (cls[q->second] == c && sets[q->second] == p) return q->second; return -1; }
@@ -95,6 +98,25 @@ struct Learner {
     for (auto &x : todo) if (find(x.first, x.second) < 0) add(x.first, x.second);
     printf("round %d: %ld seeds, %ld refused by mistake (%.4f%%); %zu states, %zu new, %.0fs\n", round, tried, wrong, 100. * wrong / tried, cls.size(), cls.size() - M, sec()); fflush(stdout);
   }
+  void learn_from(const char *file, long most) {      // as learn(), with seeds of digits from a file
+    ifstream in(file); vector<string> seeds; for (string l; getline(in, l);) { for (char &x : l) x -= '0'; seeds.push_back(l + string(2, 0)); } long used = 0, hard = 0; int M = cls.size(); bool stop = false;
+    #pragma omp parallel for schedule(dynamic, 64) reduction(+ : used, hard)
+    for (size_t n = 0; n < seeds.size(); n++) { bool st;
+      #pragma omp atomic read
+      st = stop;
+      if (st) continue;
+      const string &w = seeds[n]; int i = start, first = -1; for (size_t k = 0; k < w.size() && i >= 0; k++) { if (first < 0 && weak[i][(int)w[k]]) first = k; i = next[i][(int)w[k]]; }
+      used++; if (i >= 0 && acc[i]) continue;
+      if (first < 0) { hard++; continue; }
+      vector<pair<Set, int>> path; Set s = S.start, o; int c = 0; for (size_t k = 0; k < w.size() && !s.empty(); k++) { int t = c | w[k] << 4; S.step(s, t, o); c = t >> 2; s.swap(o); if ((int)k >= first) path.push_back({s, c}); }
+      if (s.empty() || !S.accepts(s, c)) { hard++; continue; }
+      #pragma omp critical
+      { for (auto &x : path) if (find(x.first, x.second) < 0) add(x.first, x.second);
+        if ((long)cls.size() - M > most) {
+          #pragma omp atomic write
+          stop = true; } } }
+    printf("  %ld seeds read, %ld really need more than %d rows; %zu states, %zu new, %.0fs\n", used, hard, K, cls.size(), cls.size() - M, sec()); fflush(stdout);
+  }
   void write() const {                 // merges states that behave alike, and leaves out those that can't be reached
     int M = cls.size(), n = 3; vector<int> c(M + 1, 0), o(M + 1), d(M + 1); vector<array<int, 5>> key(M + 1); for (int i = 0; i < M; i++) c[i] = acc[i] ? 2 : 1;      // M is the dead state
     for (;;) { for (int i = 0; i <= M; i++) { o[i] = i; key[i][0] = c[i]; for (int k = 0; k < 4; k++) key[i][k + 1] = i == M || next[i][k] < 0 ? c[M] : c[next[i][k]]; }
@@ -118,6 +140,7 @@ struct Learner {
 };
 int main(int argc, char **argv) {
   if (argc < 4) { puts("usage: learn OUT ONE_ROW SIX_ROWS [SECONDS KEEP ROUNDS]"); return 1; }
+  if (argc > 5 && string(argv[4]) == "from") { Learner L(argv[1], argv[2], argv[3], 100); if (!L.load()) { printf("there is no %s.state\n", argv[1]); return 1; } L.measure_luck(); L.learn_from(argv[5], argc > 6 ? atol(argv[6]) : 100000); L.settle(); return 0; }
   auto arg = [&](int i, int d) { return argc > i ? atoi(argv[i]) : d; }; Learner L(argv[1], argv[2], argv[3]);
   if (!L.load()) { L.load_seeds(arg(4, 300), arg(5, 850000)); L.measure_luck(); L.settle(); } else { L.measure_luck(); L.sort_states(); }
   for (int r = 1; r <= arg(6, 13); r++) { L.learn(r, 420); L.settle(); }

@@ -15,7 +15,7 @@ The belief behind most of this work: **only crystals need more than about 10 row
 3. **Random seeds are easy.** They say little about the worst case. Searches that aim for bad cases have found far worse ones every time.
 4. **"No crystal in the seed" isn't enough.** A crystal can first show up in the rows below. Check every pair of rows.
 5. **A wall doesn't guarantee that its two sides can be finished.** Putting it in changes the rows, and a side can become a dead end.
-6. **Coverage of random seeds is a solved problem.** The automata in `finish_dfa/` and `approx_dfa/` settle 99.999% of them at 40 columns. A new method is only interesting if it does something for the hard ones, or proves something.
+6. **Coverage of random seeds is a solved problem.** The automata in `finish_dfa/` and `approx_dfa/` settle 99.9999% of them at 40 columns. A new method is only interesting if it does something for the hard ones, or proves something.
 7. **Look before calling something new or untried.** Search this file, the thread, [`wall_census/`](../wall_census/README.md) and PRIOR_WORK. The same ideas have come back several times.
 8. **Check that a "record" can occur in a still life.** Test the row above the seed, and both sides of a home. An 11-row record from an overnight run turned out to be impossible.
 9. **A home is a wall with its cells written down.** Pictures of finished seeds only show that walls exist. What homes add is the claim that you can go on from every one of them.
@@ -56,11 +56,36 @@ The belief behind most of this work: **only crystals need more than about 10 row
 
 ## Ideas still open
 
-- **Cut along a contour** instead of a row. The skew crystal can be cut for free along a slanted line. See [IDEAS](IDEAS.md).
+- **Cut along a contour** instead of a row. Callahan thinks this is the most promising way to a real proof (January 1). The skew crystal can be cut for free along a slanted line. See [IDEAS](IDEAS.md).
 - **Walking around a patch** to find a good cut in the still life it came from. New on December 30, and the most promising so far. See [`cuts/`](cuts/README.md).
 - **The edge lemma at every depth.**
 - **Seams.** What can live in the strip between two crystals, and for how long? The seam in the 406-column seed isn't periodic. Callahan's point: a seam that could be repeated for ever, but not ended, would be a **counterexample to finitization**. None has been found.
 - **Hunting** for deep seeds without crystals, in `hunt/`, and for stuck homes, in `trips/`.
+- **A DFA for 7 rows, learned the way the 6-row one was.** It would learn from fair samples of seeds that need more than 6 rows, which `approx_dfa/generate_hard.cpp` draws. Then seeds that need 8 or more could be drawn directly. The hunt still throws away about 25,000 draws for each find. A small trial on January 1 went badly with few slices: with the 6,731 most useful ones, 1 random seed in 30,000 can't be finished at all, which is worse than the 6-row automaton. With all of them, each seed took about 180 times as long as for 6 rows. Removing mistakes from the 6-row one helped more.
+- **What explains the seeds that need more than 6 rows?** Each one contains a shortest piece that can't be finished, whatever is beside it. The list is complete up to 20 columns: 410 pieces, in [`shortest_pieces_6.txt`](hard_seeds/shortest_pieces_6.txt). How many hard seeds of 40 columns do those explain, and are the rest a few families or an endless list? Crystal-free seeds may come in families too: the 27-column one and a 28-column one found twice later that day, `0202321022010203112110001123`, are alike in most columns and have the same deep part.
+
+### Noted on January 1, 2027, not being pursued: exact answers up to a fixed length
+
+Callahan asked whether the states for 6 rows explode only after a certain length. They do. These are the sets of slices that come up in the first columns of a seed, before equivalent ones are merged:
+
+| Columns | 3 rows | 4 rows | 5 rows | 6 rows |
+|---|---|---|---|---|
+| 5 | 712 | 764 | 785 | 797 |
+| 10 | 48,305 | 70,134 | 77,727 | 83,243 |
+| 13 | 171,944 | 483,421 | 425,572 | 436,648 |
+| 17 | 333,044 | 3,901,671 | 2,666,135 | |
+| 20 | 380,148 | 11,499,244 | | |
+| Any | 399,306 | over 21 million | | |
+
+Up to 13 columns, 6 rows needs no more states than 4. And a seed can be read **from both ends at once**. Mirror images behave alike, so one table does for both halves, and at the end the two sets are checked for a slice they can share. So every seed of up to 40 columns could be settled exactly with the states for 20 columns. For 6 rows that may be about 10 million. This is a guess from the growth up to 13 columns, and nothing has been built.
+
+**What it could be good for.** It says exactly which seeds of up to 40 columns are bad: those whose two halves share no slice. That might allow proofs about all of them, such as "every crystal-free seed of up to 40 columns can be finished in 8 rows". Complete results stop at 25 columns now. The difficulty is the number of pairs of states, about 10^14, unless the easy ones can be skipped.
+
+**Going past 20 columns a side.** Merging equivalent states won't help much: it saved 5% for 2 rows and 17% for 3, and each further column costs a factor of about 1.6. Two things might help more: merging states that no right half *of up to 20 columns* can tell apart, and leaving out seeds that are contradicted.
+
+**Forgetting.** If a seed forgot everything more than 20 columns back, the counts would stop growing at 20. For 2 rows they do, and for 3 rows they are at 95%. For 6 rows they are still growing by 63% per column at 13. Crystals aren't the only ones with a long memory: some plain stripes never reset either (see [`resets/`](resets/README.md)). With the complete 3-row automaton, resets could be counted exactly for each length, and the windows that don't reset could be looked at.
+
+It wasn't pursued because `solver/` already settles single seeds exactly, and this says nothing about long seeds. There are about 10^16 seeds of 40 columns that need more than 6 rows (1 in 4 million), so they can be sampled but not listed.
 
 ## Seams between two crystals
 

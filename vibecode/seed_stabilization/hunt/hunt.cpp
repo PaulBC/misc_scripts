@@ -28,10 +28,12 @@ int main(int argc, char **argv) {
   const size_t n = S.size(); vector<int>().swap(H);
   // Q[k][i]: chances of digit 0, of 0 or 1, and of 0 to 2, for state i with k columns to go, in 65536ths.  65535 means certain; r stays below it
   vector<float> now(n), nxt(n); for (size_t i = 0; i < n; i++) if (!f.ok(S[i].f)) { int q = i; for (int k = 0; k < 12 && q >= 0; k++) q = T[q][0]; now[i] = q >= 0; } vector<State>().swap(S);
+  // states are numbered in the order they are reached, so only the first upto[d] of them can come up after d columns; the rest are left out
+  vector<size_t> upto(L + 1, 1); for (int d = 1; d <= L; d++) { upto[d] = upto[d - 1]; for (size_t i = d > 1 ? upto[d - 2] : 0; i < upto[d - 1]; i++) for (int z : T[i]) upto[d] = max(upto[d], (size_t)(z + 1)); }
   vector<vector<array<uint16_t, 3>>> Q(L + 1); double scale = 0, all = 0; { vector<double> x(n), y(n); for (size_t i = 0; i < n; i++) { int q = i; for (int k = 0; k < 12 && q >= 0; k++) q = T[q][0]; x[i] = q >= 0; } for (int k = 0; k < L; k++) { for (size_t i = 0; i < n; i++) { y[i] = 0; for (int z : T[i]) if (z >= 0) y[i] += x[z]; } x.swap(y); } all = x[start]; }
-  for (int k = 1; k <= L; k++) { Q[k].resize(n);
+  for (int k = 1; k <= L; k++) { const size_t m = upto[L - k]; Q[k].resize(m);
     #pragma omp parallel for
-    for (size_t i = 0; i < n; i++) { float w[4], s = 0; for (int x = 0; x < 4; x++) s += w[x] = T[i][x] >= 0 ? now[T[i][x]] : 0; nxt[i] = s / 3.7f; float a = 0; for (int x = 0; x < 3; x++) { a += w[x]; Q[k][i][x] = s > 0 ? (uint16_t)min(65535.f, ceilf(a / s * 65535)) : 0; } if (s > 0) { int last = 3; while (w[last] <= 0) last--; for (int x = last; x < 3; x++) Q[k][i][x] = 65535; } }
+    for (size_t i = 0; i < m; i++) { float w[4], s = 0; for (int x = 0; x < 4; x++) s += w[x] = T[i][x] >= 0 ? now[T[i][x]] : 0; nxt[i] = s / 3.7f; float a = 0; for (int x = 0; x < 3; x++) { a += w[x]; Q[k][i][x] = s > 0 ? (uint16_t)min(65535.f, ceilf(a / s * 65535)) : 0; } if (s > 0) { int last = 3; while (w[last] <= 0) last--; for (int x = last; x < 3; x++) Q[k][i][x] = 65535; } }
     now.swap(nxt); }
   scale = now[start] * pow(3.7, L); vector<float>().swap(nxt); if (scale <= 0) { puts("no such seeds"); return 0; }
   build_slices(); vector<char> ends = can_end();
