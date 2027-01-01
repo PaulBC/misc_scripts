@@ -6,7 +6,7 @@ This is a 64 × 64 panel of red lights running Conway's Game of Life. To most pe
 
 You can see it working before you spend anything. First it runs on your computer, then the real program runs on a simulated chip, and only then do you buy the panel.
 
-> **This is a draft.** Parts 1 and 2 work: on January 1, 2027, the program ran in the emulator on Ubuntu under Windows, and showed the right time to the second. Parts 3 to 5 are from the makers' instructions, and nobody has loaded this onto a real panel yet.
+> **This is a draft.** Parts 1 and 2 work: on January 1, 2027, the program ran in the emulator on Ubuntu under Windows, and showed the right time to the second. The pretend panel has been tested with the real panel library, but not yet in the emulator. Parts 3 to 5 are from the makers' instructions, and nobody has loaded this onto a real panel yet.
 
 | | What you do | Cost |
 |---|---|---|
@@ -73,7 +73,18 @@ The first build takes a few minutes, since it downloads a compiler. The second c
 
 The panel is dark while the program gets the time and catches up, and then the clock appears. In the shell you'll see what the chip has to say. Ctrl-C there stops it.
 
-If you see that, the program works. What's left is hardware.
+### Add a pretend panel
+
+So far the program has handed its picture straight to the browser. The real one goes through a panel library, which turns the picture into signals on 14 wires, and the panel turns them back into light. You can run that part too:
+
+```sh
+pio run -e emulator_rev6
+python3 pc/view.py rev6
+```
+
+It looks the same in the browser, which is the point. But now each light is as bright as the signal makes it, worked out the way a panel does it from the M-1's own wiring. If a wire were swapped or a row were wrong, you would see it. The shell also says whether every wire has a signal, and how many times a second the lights are refreshed.
+
+If you see that, what's left is hardware.
 
 ## 3. Buy the panel
 

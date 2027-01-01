@@ -6,7 +6,7 @@
 #include "settings.h"
 #include "shows.h"
 
-#ifdef EMULATOR                                   // no panel: write each picture to the console for pc/view.py
+#ifdef NO_PANEL                                   // write each picture to the console for pc/view.py
 #include "text.h"
 static int level = 0;
 static void panelBegin() { Serial.updateBaudRate(2000000); }
@@ -15,6 +15,9 @@ static void panelShow(const Cells& c) { writeLine(c, level, [](const char* s) { 
 
 #else
 #include <ESP32-HUB75-MatrixPanel-I2S-DMA.h>
+#ifdef EMULATOR
+#include "pretend_panel.h"
+#endif
 static MatrixPanel_I2S_DMA* panel;
 
 static void panelBegin() {
@@ -33,6 +36,9 @@ static void panelBegin() {
   if (!panel->begin()) Serial.println("The panel didn't start. Is there enough memory?");
   panel->setBrightness8(0);
   panel->clearScreen();
+#ifdef EMULATOR
+  watchPretendPanel();
+#endif
 }
 static void panelBrightness(int b) { panel->setBrightness8(b); }
 static void panelShow(const Cells& c) {

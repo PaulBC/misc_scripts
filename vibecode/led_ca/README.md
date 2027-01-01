@@ -31,7 +31,7 @@ That draws the clock in a terminal window, at the computer's own time. The windo
 | `./panel weave --speed 60` | 60 generations a second |
 | `./panel --at 23:59:50` | the clock at another time of day |
 | `./panel --speed 60` | the clock, a minute every second |
-| `python3 pc/view.py ./panel --lines` | the same in a browser, as red LEDs |
+| `python3 pc/view.py ./panel --lines` | the same in a browser, as LEDs |
 
 And to run the checks:
 
@@ -48,10 +48,15 @@ g++ -O2 -std=c++17 -o test pc/test.cpp
 pio run -e emulator                # build for Espressif's emulator
 python3 pc/view.py                 # run it there, and see it at http://localhost:8064
 
+pio run -e emulator_rev6           # the same, with the real panel library and a pretend panel
+python3 pc/view.py rev6
+
 pio run -e m1_rev6 -t upload       # build and load onto an M-1 (or m1_rev4, which has other pins)
 ```
 
-The emulator has no such panel, so that build writes each picture to the console, and `pc/view.py` shows them in a browser. Your Wi-Fi goes in `src/private.h`, which git ignores, and everything else you might change is in `src/settings.h`.
+The emulator has no such panel, so the first build writes each picture to the console, and `pc/view.py` shows them in a browser. The second sends them through the panel library to the chip's display hardware, as on an M-1. `src/pretend_panel.h` follows that signal to the pins it goes out on, and works out which lights would be lit, in what color and how brightly. It knows the M-1's wiring and how such panels work, and nothing about the program. It can't show electrical trouble, and it has not yet been run in the emulator, only against a stand-in for the chip.
+
+Your Wi-Fi goes in `src/private.h`, which git ignores, and everything else you might change is in `src/settings.h`.
 
 ## New rules and shows
 
@@ -77,6 +82,7 @@ if (!strcmp(name, "weave")) return new BlockShow(critters(), startWeave, random,
 | `src/clock.h` | Which generation of the clock shows which time. |
 | `src/pattern.h` | The clock and the weave, as RLE. |
 | `src/main.cpp` | The program for the chip: Wi-Fi, the time, the panel. |
+| `src/pretend_panel.h` | A panel for the emulator, which decodes the signal on the M-1's wires. |
 | `src/settings.h` | The show, time zone, brightness, night hours, color. |
 | `src/text.h` | The board as text, for a terminal or for `pc/view.py`. |
 | `pc/panel.cpp`, `pc/test.cpp` | The panel in a terminal, and the checks. |
