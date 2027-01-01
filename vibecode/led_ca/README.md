@@ -63,7 +63,7 @@ Your Wi-Fi goes in `src/private.h`, which git ignores, and the rest of what you 
 
 ## Your own rules and patterns
 
-The rule and the pattern are separate. A pattern is RLE, up to 64 × 64, or the word `random`. If you leave the rule blank, it uses the one named in the RLE. A cell is dark or one of four colors, which are states 1 to 4. These all work as rules:
+The rule and the pattern are separate. A pattern is RLE, up to 64 × 64, or the word `random`. If you leave the rule blank, it uses the one named in the RLE, or else Life. A cell is dark or one of four colors, which are states 1 to 4. These all work as rules:
 
 | Rule | What it is |
 |---|---|

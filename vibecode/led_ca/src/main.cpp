@@ -76,8 +76,8 @@ static std::string useOptions() {
   }
 
   static std::string running;                     // which show this is, so as not to start the same one again
-  std::string wanted = option("show") + "\n" + option("speed");
-  if (option("show") == "custom") wanted += "\n" + option("rule") + "\n" + option("pattern");
+  std::string wanted = option("show") + "\n";
+  if (option("show") == "custom") wanted += option("rule") + "\n" + option("pattern");
   if (!show || wanted != running) {
     // There may not be room for two. But the clock is small, and slow to start again.
     if (show && running.compare(0, 6, "clock\n")) { delete show; show = nullptr; running.clear(); }
@@ -89,6 +89,7 @@ static std::string useOptions() {
     running = wanted;
     redraw = false;
   } else redraw = true;
+  show->speed(speed);
   memcpy(palette, colors, sizeof palette);
   setenv("TZ", option("zone").c_str(), 1);
   tzset();

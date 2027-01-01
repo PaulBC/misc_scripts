@@ -263,6 +263,7 @@ inline std::string birthAndSurvival(const std::string& text, AnyRule& out) {
     if (*p == '/') p++;
   }
   if (*p) {
+    if (!strchr("/Cc", p[-1])) return bad;        // such as the 9 in S29
     char* end;
     states = strtol(p, &end, 10);
     if (end == p || *end) return bad;

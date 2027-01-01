@@ -16,6 +16,7 @@ class Show {
   // Called again and again. ms is any steady count of milliseconds. now is the time of
   // day, or 0 if it isn't known yet. Returns true if there is a new picture.
   virtual bool update(uint32_t ms, time_t now) = 0;
+  virtual void speed(float) {}                    // generations a second, or 0 for its own
   virtual const Cells& cells() const = 0;
   virtual const uint8_t* colors() const { return nullptr; }          // 1 to 4 for each cell, or null if they're all 1
 };
@@ -52,12 +53,14 @@ class AutomatonShow : public Show {
   AutomatonShow(uint32_t (*random)()) : random(random) {}
 
   // The pattern is RLE, or "square", or "random", or "random 4" for that many colors. A random one
-  // starts again once it only repeats itself. Returns what is wrong, or nothing.
+  // starts again once it only repeats itself. If there is no rule, it's the one in the RLE, or else
+  // Life. Returns what is wrong, or nothing.
   std::string load(const std::string& ruleText, const std::string& pattern, float perSecond) {
-    const std::string inside = ruleInside(pattern);
-    std::string wrong = readRule(ruleText.find_first_not_of(" \t\r\n") == std::string::npos ? inside : ruleText, rule);
+    std::string chosen = ruleText;
+    if (chosen.find_first_not_of(" \t\r\n") == std::string::npos) chosen = ruleInside(pattern);
+    std::string wrong = readRule(chosen.empty() ? "B3/S23" : chosen, rule);
     if (!wrong.empty()) return wrong;
-    wait = 1000 / (perSecond > 0 ? perSecond : rule.kind == AnyRule::BLOCKS ? 16 : 10);
+    speed(perSecond);
     std::string word = reading::squeeze(pattern);
     square = word == "square";
     again = word.empty() || !word.compare(0, 6, "random");
@@ -85,6 +88,7 @@ class AutomatonShow : public Show {
     }
     return true;
   }
+  void speed(float perSecond) override { wait = 1000 / (perSecond > 0 ? perSecond : rule.kind == AnyRule::BLOCKS ? 16 : 10); }
   const Cells& cells() const override { return now->cells; }
   const uint8_t* colors() const override { return now->color; }
 

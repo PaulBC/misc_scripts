@@ -113,6 +113,7 @@ int main() {
   check("a soup runs at its speed without knowing the time", pictures > 599000);
   check("and starts over when it has settled", starts > 20);
   check("a name that isn't a show is refused", !makeShow("penrose", "", "", number, 0, wrong) && !wrong.empty());
+  for (const char* pattern : {"", "random", "bo$2bo$3o!"}) check("no rule means Life", makeShow("custom", "", pattern, number, 0, wrong) != nullptr);
 
   // Rules and patterns from text
   static Board p, q;
