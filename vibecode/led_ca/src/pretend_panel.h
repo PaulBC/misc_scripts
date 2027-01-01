@@ -5,8 +5,8 @@
 // over. This reads that hardware's registers to find the signal and the pins it goes to, and then
 // does what a panel does with it. It isn't told anything about the picture.
 //
-// What it can't show: electrical trouble, such as a clock too fast for the cable, and the FM6126A
-// chips' wake-up call, which is over before the display hardware starts.
+// What it can't show: electrical trouble, such as a clock too fast for the cable, and the wake-up
+// call that some panels need, which is over before the display hardware starts.
 #pragma once
 #include <Arduino.h>
 #include <hal/dma_types.h>

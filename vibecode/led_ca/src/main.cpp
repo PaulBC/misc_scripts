@@ -34,7 +34,9 @@ static void panelBegin() {
 #error "Say which board this is, as in platformio.ini"
 #endif
   HUB75_I2S_CFG cfg(W, H, 1, pins);
-  cfg.driver = HUB75_I2S_CFG::FM6126A;            // the M-1's panel needs this one's wake-up call
+  // As in Apollo's own firmware for the M-1: plain shift registers, and the clock the usual way up.
+  // If a panel stays dark or its colors are washed out, try cfg.driver = HUB75_I2S_CFG::FM6126A.
+  cfg.clkphase = false;
   cfg.double_buff = true;
   panel = new MatrixPanel_I2S_DMA(cfg);
   if (!panel->begin()) Serial.println("The panel didn't start. Is there enough memory?");

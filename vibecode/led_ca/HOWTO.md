@@ -140,6 +140,7 @@ On Windows, Ubuntu can't see the USB port without extra setup, so build it there
 |---|---|
 | Dark for more than two minutes | Check the Wi-Fi name and password, and that the network is 2.4 GHz. To see whether the panel works at all, choose the Critters weave on the web page. If you can't reach that, set `SHOW` to `"weave"` in `src/settings.h` and load it again. That one doesn't need the time. |
 | Half the panel, or a scramble | Check the revision on the board, and that you built for that one. |
+| Dark, even with the weave, or washed-out colors | The panel may have a different kind of chip on it. There's a note about that in `src/main.cpp`, next to `cfg.clkphase`. |
 | Stray lines | Press the controller firmly onto the panel again. |
 | The wrong hour | Check the time zone on the web page. |
 | You want the original software back | Apollo's [instructions](https://wiki.apolloautomation.com/products/m1/troubleshooting/m1-reflash/) put it back from a web browser. |
