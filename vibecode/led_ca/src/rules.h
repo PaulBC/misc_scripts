@@ -512,3 +512,19 @@ inline std::string readPattern(const std::string& text, const AnyRule& rule, Boa
   if (!out.cells.n) return "The pattern is empty.";
   return "";
 }
+
+// The other way: a whole board as RLE, which readPattern puts back exactly where it was
+inline std::string writePattern(const Board& b, const std::string& ruleName) {
+  std::string s = "x = " + std::to_string(W) + ", y = " + std::to_string(H) + (ruleName.empty() ? "" : ", rule = " + ruleName) + "\n";
+  auto put = [&](int n, char what) { if (n > 1) s += std::to_string(n); if (n > 0) s += what; };
+  int x = 0, y = 0;
+  for (int k = 0, run; k < b.cells.n; k += run) {
+    const int at = b.cells.at[k];
+    if (at / W > y) { put(at / W - y, '$'); y = at / W; x = 0; }
+    for (run = 1; k + run < b.cells.n && b.cells.at[k + run] == at + run && (at + run) / W == y && b.color[k + run] == b.color[k]; run++) {}
+    put(at % W - x, '.');
+    put(run, 'A' + b.color[k] - 1);
+    x = at % W + run;
+  }
+  return s + "!";
+}

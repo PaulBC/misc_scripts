@@ -144,6 +144,31 @@ int main() {
     check((std::string("refused: ") + std::string(bad).substr(0, 20)).c_str(), !readRule(bad, rule).empty());
   readRule("B3/S23", rule);
   for (const char* bad : {"", "65o!", "64$o!", "3?o!", "E!"}) check((std::string("refused as a pattern: ") + bad).c_str(), !readPattern(bad, rule, p).empty());
+
+  // Drawing, and saving what was drawn
+  {
+    AutomatonShow show(number);
+    wrong = show.load("B3/S23", "random 4", 0);
+    static uint8_t plain[W * H], back[W * H];
+    auto spread = [](const Board& b, uint8_t* to) { memset(to, 0, W * H); for (int k = 0; k < b.cells.n; k++) to[b.cells.at[k]] = b.color[k]; };
+    spread(show.board(), plain);
+    same = true;
+    for (int i = 0; i < 200000; i++) {
+      const int at = number() % (W * H), color = number() % STATES;
+      show.draw(at, color);
+      plain[at] = color;
+      if (i % 1000) continue;
+      spread(show.board(), back);
+      same &= !memcmp(plain, back, sizeof plain) && std::is_sorted(show.board().cells.at, show.board().cells.at + show.board().cells.n);
+    }
+    check("200,000 random dots leave the right board", same);
+    AnyRule life;
+    readRule(show.ruleText(), life);
+    check("a saved board comes back the same", readPattern(writePattern(show.board(), "B3/S23"), life, p).empty() && p == show.board());
+    for (int i = 0; i < W * H; i++) show.draw(i, 1);
+    for (int i : {-1, W * H, 99999}) show.draw(i, 1);
+    check("it can be filled, and then cleared", show.board().cells.n == W * H && (show.clear(), !show.board().cells.n));
+  }
   printf("%s\n", failed ? "Something is wrong." : "All good.");
   return failed != 0;
 }

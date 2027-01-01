@@ -10,7 +10,7 @@ Runs cellular automata on a real 64 × 64 LED panel whose edges wrap round. It s
 | `B3/S23`, or any B/S rule without B0 | A random start. Once it only repeats itself, it starts again. |
 | `custom` | Your own rule and pattern, from the web page. |
 
-It has a **web page** of its own, at `http://led-ca.local` for anybody on the same Wi-Fi. There you can pick a show, paste in a rule and a pattern, and change the colors, brightness, speed and time zone. It remembers them after a power cut. There is no password, so don't open it to the internet.
+It has a **web page** of its own, at `http://led-ca.local` for anybody on the same Wi-Fi. It has a live picture of the panel that you can draw on, in any of five states, with buttons to stop it, go one step at a time, clear it, and save what's there. You can also pick a show, paste in a rule and a pattern, and change the colors, brightness, speed and time zone. It remembers them after a power cut. There is no password, so don't open it to the internet.
 
 It is written for the **Apollo Automation M-1**, a 64 × 64 panel with an ESP32-S3 controller. Most of it can be tried on a PC first.
 

@@ -10,12 +10,14 @@
 #include "pattern.h"
 #include "rules.h"
 
+class AutomatonShow;
 class Show {
  public:
   virtual ~Show() {}
   // Called again and again. ms is any steady count of milliseconds. now is the time of
   // day, or 0 if it isn't known yet. Returns true if there is a new picture.
   virtual bool update(uint32_t ms, time_t now) = 0;
+  virtual AutomatonShow* automaton() { return nullptr; }             // itself, if it can be drawn on
   virtual void speed(float) {}                    // generations a second, or 0 for its own
   virtual const Cells& cells() const = 0;
   virtual const uint8_t* colors() const { return nullptr; }          // 1 to 4 for each cell, or null if they're all 1
@@ -61,7 +63,9 @@ class AutomatonShow : public Show {
   std::string load(const std::string& ruleText, const std::string& pattern, float perSecond) {
     std::string chosen = ruleText;
     if (chosen.find_first_not_of(" \t\r\n") == std::string::npos) chosen = ruleInside(pattern);
-    std::string wrong = readRule(chosen.empty() ? "B3/S23" : chosen, rule);
+    if (chosen.empty()) chosen = "B3/S23";
+    std::string wrong = readRule(chosen, rule);
+    ruleText_ = chosen;
     if (!wrong.empty()) return wrong;
     speed(perSecond);
     std::string word = reading::squeeze(pattern);
@@ -78,12 +82,12 @@ class AutomatonShow : public Show {
   }
 
   bool update(uint32_t ms, time_t) override {
-    if (!running) { running = true; due = ms; return true; }
-    if (int32_t(ms - due) < wait) return false;
+    if (!running) { running = true; due = ms; drawn = false; return true; }
+    if (drawn) { drawn = false; return true; }
+    if (stopped || int32_t(ms - due) < wait) return false;
     due = int32_t(ms - due) > 1000 ? ms : due + uint32_t(wait);      // don't rush to make up a long pause
     if (settled && ++held * wait > 5000) { scatter(); return true; }
-    rule.step(*now, *next, generation++);
-    std::swap(now, next);
+    advance();
     if (again && !settled) {
       // Compare with one earlier board, and replace that one less and less often
       settled = *now == marked || generation > longest;
@@ -91,11 +95,42 @@ class AutomatonShow : public Show {
     }
     return true;
   }
+
+  // For the web page: stop and go, one step at a time, and drawing
+  AutomatonShow* automaton() override { return this; }
+  void stop(bool yes) { stopped = yes; }
+  bool isStopped() const { return stopped; }
+  void stepOnce() { stopped = true; advance(); changed(); }
+  void clear() { now->clear(); generation = 0; changed(); }
+  int mostColors() const { return rule.kind == AnyRule::MANY ? rule.states - 1 : rule.kind == AnyRule::TWO ? STATES - 1 : 1; }
+  void draw(int at, int color) {                  // 0 is dark
+    Cells& c = now->cells;
+    if (at < 0 || at >= W * H || color < 0 || color > mostColors()) return;
+    const int k = std::lower_bound(c.at, c.at + c.n, at) - c.at;
+    const bool there = k < c.n && c.at[k] == at;
+    const int after = c.n - k - (there && !color);
+    if (!color && !there) return;
+    if (!color || !there) {                       // close up the gap, or make one
+      const int from = color ? k : k + 1, to = color ? k + 1 : k;
+      memmove(c.at + to, c.at + from, after * sizeof c.at[0]);
+      memmove(now->color + to, now->color + from, after);
+      c.n += color ? 1 : -1;
+    }
+    if (color) { c.at[k] = at; now->color[k] = color; }
+    changed();
+  }
+  const Board& board() const { return *now; }
+  const std::string& ruleText() const { return ruleText_; }
+  // A block rule's blocks are in a different place in odd generations, so only an even one can be saved
+  void makeEven() { if (rule.kind == AnyRule::BLOCKS && generation & 1) { advance(); changed(); } }
+
   void speed(float perSecond) override { wait = 1000 / (perSecond > 0 ? perSecond : rule.kind == AnyRule::BLOCKS ? 16 : 10); }
   const Cells& cells() const override { return now->cells; }
   const uint8_t* colors() const override { return now->color; }
 
  private:
+  void advance() { rule.step(*now, *next, generation++); std::swap(now, next); }
+  void changed() { drawn = true; again = settled = false; }
   void scatter() {
     const int edge = square ? W / 2 - 8 : 0, percent = square ? 50 : 30;
     now->clear();
@@ -110,7 +145,8 @@ class AutomatonShow : public Show {
   AnyRule rule;
   float wait = 100;
   int colors_ = 1;
-  bool again = false, square = false, settled = false, running = false;
+  bool again = false, square = false, settled = false, running = false, stopped = false, drawn = false;
+  std::string ruleText_;
   uint32_t due = 0, generation = 0, held = 0;
   Board one, two, marked;
   Board *now = &one, *next = &two;

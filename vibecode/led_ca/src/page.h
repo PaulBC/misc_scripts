@@ -14,7 +14,7 @@ static const char PAGE[] = R"html(<!DOCTYPE html>
   button, input, textarea, select { box-sizing: border-box; font: inherit; color: inherit; background: #1b1211; border: 1px solid var(--line); border-radius: 6px; padding: .55rem .8rem; }
   button { cursor: pointer; }
   button:hover { border-color: var(--red); }
-  button[aria-pressed=true], button.main { background: var(--red); border-color: var(--red); color: #180604; font-weight: 600; }
+  #shows button[aria-pressed=true], button.main { background: var(--red); border-color: var(--red); color: #180604; font-weight: 600; }
   :focus-visible { outline: 2px solid #ffb39f; outline-offset: 2px; }
   .row { display: flex; flex-wrap: wrap; gap: .5rem; }
   label { display: block; margin: .8rem 0 .2rem; }
@@ -24,14 +24,26 @@ static const char PAGE[] = R"html(<!DOCTYPE html>
   select, #zone { width: 100%; }
   .row select { width: auto; }
   .to { align-self: center; }
+  canvas { display: block; width: 100%; aspect-ratio: 1; margin: .6rem 0; border-radius: 6px; touch-action: none; cursor: crosshair; }
+  #tools { margin-bottom: 1.4rem; }
+  #inks { flex-basis: 100%; }
+  .ink { width: 2.6rem; height: 2.6rem; padding: 0; border-width: 2px; }
+  .ink[aria-pressed=true] { border-color: #fff; outline: 2px solid #fff; }
+  .ink:disabled { opacity: .2; cursor: default; }
   details { margin: 1rem 0; border-top: 1px solid var(--line); padding-top: .8rem; }
   #pace { margin: 1.2rem 0; }
   summary { cursor: pointer; font-weight: 600; padding: .3rem 0; }
-  #said { position: sticky; top: 0; min-height: 1.5rem; margin: .6rem 0; padding: .4rem 0; background: #0f0a0a; color: #c9aea7; }
+  #said { position: sticky; top: 0; z-index: 1; box-sizing: border-box; min-height: 3.8rem; margin: .6rem 0; padding: .4rem 0; background: #0f0a0a; color: #c9aea7; }
   #said.wrong { color: #ffc2b2; font-weight: 600; }
 </style>
 <h1>LED CA</h1>
 <div id="said" role="status"></div>
+
+<canvas id="board" aria-label="The panel. Click or drag to draw on it."></canvas>
+<div class="row" id="tools">
+  <div class="row" id="inks" role="group" aria-label="Draw with"></div>
+  <button id="stop">Stop</button><button id="step">Step</button><button id="clear">Clear</button><button id="save">Save</button>
+</div>
 
 <div class="row" id="shows"></div>
 
@@ -129,6 +141,7 @@ function fill(o) {
   $('zones').value = known ? o.zone : '';
   $('other').hidden = known;
   $('pace').hidden = o.show === 'clock';
+  setColors(o);
   say('Showing: ' + now);
 }
 async function send(change) {
@@ -140,6 +153,100 @@ async function send(change) {
     if (change && change.show === 'clock') say('Showing: Life clock. It’s dark while it catches up with the time.');
   } catch { say('The panel isn’t answering. Is it on, and on the same Wi-Fi?', true); }
 }
+
+// ---- The board: a live picture of the panel that can be drawn on ----
+const N = 64, board = $('board'), g = board.getContext('2d'), cells = new Uint8Array(N * N);
+let seen = '', state = '', ink = 1, colors = ['', '', '', '', ''], waiting = new Map(), sending = false, drawing = false;
+
+function paint() {
+  const n = board.width = board.height = Math.round(board.clientWidth * Math.min(devicePixelRatio || 1, 2)), z = n / N;
+  g.fillStyle = '#0a0606'; g.fillRect(0, 0, n, n);
+  for (let c = 0; c < 5; c++) {
+    g.fillStyle = c ? colors[c] : '#2a1917';
+    g.beginPath();
+    for (let i = 0; i < N * N; i++) if (cells[i] === c) { const x = (i % N + .5) * z, y = ((i >> 6) + .5) * z; g.moveTo(x + .42 * z, y); g.arc(x, y, .42 * z, 0, 7); }
+    g.fill();
+  }
+}
+function setColors(o) {
+  colors = ['#2a1917', o.color1, o.color2, o.color3, o.color4];
+  [...$('inks').children].forEach((b, c) => b.style.background = colors[c]);
+  paint();
+}
+function pick(c) { ink = c; [...$('inks').children].forEach((b, k) => b.setAttribute('aria-pressed', k === c)); }
+for (let c = 0; c < 5; c++) {
+  const b = document.createElement('button');
+  b.className = 'ink';
+  b.setAttribute('aria-label', c ? 'Color ' + c : 'Dark');
+  b.onclick = () => pick(c);
+  $('inks').append(b);
+}
+pick(1);
+
+async function look() {
+  if (drawing || waiting.size || sending) return;
+  const t = await (await fetch('cells?seen=' + seen)).text();
+  if (t === 'same' || drawing || waiting.size || sending) return;
+  const [head, body] = t.split('\n'), [number, now, most] = head.split(' ');
+  let at = 0;
+  for (const [, n, c] of body.matchAll(/(\d*)([.A-D])/g)) { const m = +n || 1; cells.fill(c === '.' ? 0 : c.charCodeAt(0) - 64, at, at + m); at += m; }
+  if (state === 'clock' && now !== 'clock') {
+    buttons['Life clock'].setAttribute('aria-pressed', false);
+    say('You drew on the clock, so now it’s ordinary Life. Press Life clock to get the time back.');
+  }
+  seen = number; state = now;
+  $('stop').textContent = now === 'stop' ? 'Go' : 'Stop';
+  [...$('inks').children].forEach((b, c) => b.disabled = c > most);
+  if (ink > most) pick(1);
+  paint();
+}
+async function tell(change) {
+  sending = true;
+  try {
+    const r = await fetch('cells', {method: 'POST', headers: {'X-Panel': '1'}, body: new URLSearchParams(change)});
+    if (!r.ok) say(await r.text(), true);
+  } catch { say('The panel isn’t answering. Is it on, and on the same Wi-Fi?', true); }
+  sending = false;
+}
+async function flush() {
+  if (!waiting.size || sending) return;
+  const draw = [...waiting].join(' ').replaceAll(',', ' ');
+  waiting.clear();
+  await tell({draw});
+}
+(async function follow() {
+  for (;;) {
+    try { await flush(); if (!document.hidden) await look(); } catch {}
+    await new Promise(r => setTimeout(r, 150));
+  }
+})();
+
+let last, using;
+const where = e => { const b = board.getBoundingClientRect(), f = v => Math.max(0, Math.min(N - 1, Math.floor(v * N / b.width))); return [f(e.clientX - b.left), f(e.clientY - b.top)]; };
+function mark([x, y]) {
+  const n = Math.max(1, Math.abs(x - last[0]), Math.abs(y - last[1]));      // fill in between, if it was a fast drag
+  for (let k = 0; k <= n; k++) {
+    const i = Math.round(last[1] + (y - last[1]) * k / n) * N + Math.round(last[0] + (x - last[0]) * k / n);
+    if (cells[i] !== using) { cells[i] = using; waiting.set(i, using); }
+  }
+  last = [x, y];
+  paint();
+}
+board.onpointerdown = e => {
+  board.setPointerCapture(e.pointerId);
+  drawing = true;
+  last = where(e);
+  using = cells[last[1] * N + last[0]] === ink ? 0 : ink;     // a cell that's already that color goes dark
+  mark(last);
+};
+board.onpointermove = e => { if (drawing) mark(where(e)); };
+board.onpointerup = board.onpointercancel = () => { drawing = false; };
+$('stop').onclick = () => tell({do: state === 'stop' ? 'go' : 'stop'});
+$('step').onclick = () => tell({do: 'step'});
+$('clear').onclick = () => tell({do: 'clear'});
+$('save').onclick = async () => { await tell({do: 'save'}); await send(); };
+addEventListener('resize', paint);
+
 for (const [name, what] of Object.entries(SHOWS)) {
   const b = buttons[name] = document.createElement('button');
   b.textContent = name;

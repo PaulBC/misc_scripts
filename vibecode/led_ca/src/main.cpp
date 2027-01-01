@@ -62,9 +62,13 @@ SET_LOOP_TASK_STACK_SIZE(16 * 1024);             // reading a rule from the web 
 static Show* show;
 static Web web;
 static bool redraw = false;                       // the picture is the same, but not how it should look
+static uint32_t picture = 0;                      // how many pictures there have been
+static std::string running;                       // which show this is, so as not to start the same one again
+static bool wasClock = false;                     // somebody drew on the clock, so now it's ordinary Life
 
-// Do what the options say. Returns what is wrong with them, or nothing.
-static std::string useOptions() {
+// Do what the options say. fresh means start the show again even if it's the same one, unless it's
+// the clock. Returns what is wrong with the options, or nothing.
+static std::string useOptions(bool fresh) {
   for (const char* name : {"day", "night"}) if (number(name) < 0 || number(name) > 255) return "Brightness goes from 0 to 255.";
   for (const char* name : {"nightstarts", "nightends"}) if (number(name) < 0 || number(name) > 23) return "The night's hours go from 0 to 23.";
   const float speed = atof(option("speed").c_str());
@@ -77,36 +81,62 @@ static std::string useOptions() {
     colors[i] = strtoul(c.c_str() + 1, nullptr, 16);
   }
 
-  static std::string running;                     // which show this is, so as not to start the same one again
   std::string wanted = option("show") + "\n";
   if (option("show") == "custom") wanted += option("rule") + "\n" + option("pattern");
-  if (!show || wanted != running) {
+  if (!show || wanted != running || (fresh && show->automaton())) {
     // There may not be room for two. But the clock is small, and slow to start again.
-    if (show && running.compare(0, 6, "clock\n")) { delete show; show = nullptr; running.clear(); }
+    if (show && show->automaton()) { delete show; show = nullptr; running.clear(); }
     std::string wrong;
     Show* next = makeShow(option("show"), option("rule"), option("pattern"), [] { return esp_random(); }, speed, wrong);
     if (!next) return wrong;
     delete show;
     show = next;
     running = wanted;
-    redraw = false;
+    wasClock = redraw = false;
   } else redraw = true;
-  show->speed(speed);
+  if (!wasClock) show->speed(speed);
   memcpy(palette, colors, sizeof palette);
   setenv("TZ", option("zone").c_str(), 1);
   tzset();
   return "";
 }
 
+// Something to draw on. The clock turns into ordinary Life, at the same slow pace.
+static AutomatonShow* edit() {
+  if (show->automaton()) return show->automaton();
+  if (!show->cells().n) return nullptr;
+  static Board b;
+  b.cells = show->cells();
+  memset(b.color, 1, b.cells.n);
+  auto* life = new AutomatonShow([] { return esp_random(); });
+  life->load("B3/S23", writePattern(b, ""), 1);
+  delete show;
+  show = life;
+  wasClock = true;
+  return life;
+}
+
+static void saveBoard() {
+  AutomatonShow* a = show->automaton();
+  a->makeEven();
+  option("rule") = a->ruleText();
+  option("pattern") = writePattern(a->board(), "");
+  option("show") = "custom";
+  if (wasClock) option("speed") = "1";
+  for (Option& o : options) saveOption(o);
+  running = option("show") + "\n" + option("rule") + "\n" + option("pattern");
+  wasClock = false;
+}
+
 void setup() {
   Serial.begin(115200);
   panelBegin();
   loadOptions();
-  const std::string wrong = useOptions();
+  const std::string wrong = useOptions(true);
   if (!wrong.empty()) {
     Serial.printf("%s So this is the clock.\n", wrong.c_str());
     for (Option& o : options) if (!strcmp(o.name, "show")) o.value = "clock";
-    useOptions();
+    useOptions(true);
   }
   if (!show) show = new ClockShow;
   WiFi.mode(WIFI_STA);
@@ -114,7 +144,7 @@ void setup() {
   WiFi.begin(WIFI_NAME, WIFI_PASSWORD);
   // this also asks again every hour or so, and keeps the chip's own clock right
   configTzTime(option("zone").c_str(), "pool.ntp.org", "time.google.com");
-  web.begin(useOptions);
+  web.begin({useOptions, [] { return show; }, edit, saveBoard, [] { return picture; }});
 }
 
 static bool isNight(time_t now) {
@@ -133,6 +163,7 @@ void loop() {
   if (show->update(millis(), now)) shown = show;
   else if (!redraw || shown != show) { delay(2); return; }
   redraw = false;
+  picture++;
   static int brightness = -1;
   const int b = number(isNight(now) ? "night" : "day");
   if (b != brightness) panelBrightness(brightness = b);
