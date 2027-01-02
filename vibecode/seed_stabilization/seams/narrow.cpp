@@ -47,7 +47,7 @@ int main(int c,char**v){W=atoi(v[1]);const int MG=atoi(v[2]);map<array<int,4>,lo
    #pragma omp parallel
    {map<array<int,4>,long long>mv;vector<int>st(40),dp(40);long long wl=0,wlong=0;
    #pragma omp for schedule(dynamic,16) reduction(+:cnt)
-   for(size_t h=0;h<3ull*M;h++){int t=h/M;u x=h%M;u8 m[40];u f[40][4];for(u y=0;y<M;y++){size_t s=h*M+y;if(life[s]!=L)continue;cnt++;int a=lo(t,x,y),b=hi(t,x,y);if(a<MG||b>W-MG||b<=a)continue;int w=b-a;int best=1;
+   for(size_t h=0;h<3ull*M;h++){int t=h/M;u x=h%M;u8 m[40];u f[40][4];for(u y=0;y<M;y++){size_t s=h*M+y;if(life[s]!=L)continue;cnt++;int a=lo(t,x,y),b=hi(t,x,y);if(!L)run[s]=1; /* also just outside the margin, where a last row can end up */ if(a<MG||b>W-MG||b<=a)continue;int w=b-a;int best=1;
      dp[w]=max(dp[w],L+1);
      if(L){masks(row(md(t-1,3),x),row(t,y),m);int tn=(t+1)%3;u sd=side[tn];ways(m,sd,f);struct{int i,j;u x;}sk[64];int sp=0;sk[sp++]={1,int((sd&1)|(sd>>1&1)<<1),0};
       while(sp){auto e=sk[--sp];if(e.i==W+3){u z=e.x;size_t q=((size_t)tn*M+y)*M+z;int Ln=life[q];int a2=lo(tn,y,z),b2=hi(tn,y,z);bool onlong=Ln==L-1;
