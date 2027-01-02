@@ -32,6 +32,8 @@ The belief behind most of this work: **only crystals need more than about 10 row
 | 4 columns past the end of a seed are enough, for the first 10 rows | Proved by computer, any length | [`edges/`](edges/FRINGE.md) |
 | 4 columns are enough at every depth | Open | `edges/` |
 | Every seam of up to 8 columns between two plain skew crystals that can go on for ever can be ended, at any row once it has settled | Proved by computer. The seam only, not the seed above it. | [`seams/`](seams/README.md) |
+| A seam between two plain skew crystals never gets wider, except perhaps in its last row | Proved by computer, any width | [`seams/`](seams/README.md) |
+| A seam that fails does so by row 66 | Settled for middles of up to 11 columns. Beyond that, only known deep seams were followed upward. | [`seams/`](seams/README.md) |
 | Some exactly-4 patches without a crystal have no birth-free cut at any distance | Proved, by an example with 5 live cells | [`cuts/`](cuts/README.md) |
 | Ordinary still lifes have a birth-free cut not far from any patch | Seen in 780 patches, within 10 cells. It grows slowly with the patch. | [`cuts/`](cuts/README.md) |
 | A crystal piece with *s* S blocks is finished by row *s* + 3 | Seen in 1,260 samples | `forcing/` |
@@ -99,6 +101,8 @@ From a search around December 19 of every seam 1 to 13 columns wide between two 
 | Seam width | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 to 11 | 12 to 13 |
 |---|---|---|---|---|---|---|---|---|---|
 | First row that is impossible, at worst | 6 | 8 | 13 | 21 | 31 | 41 | 53 | 65 | 66 |
+
+**Worked out again on January 2, 2027,** with every seed counted at its true width: the worst is 65 at 8 columns, then 64, 59 and 54 at 9, 10 and 11. The deep ones are nearly all the same four seams. See [`seams/`](seams/README.md). The table above counts narrow seams again inside wider ones.
 
 Callahan's explanation for why it levels off: a wide seam has choices left, so it no longer has to break. Some seams can go on for ever by choice. One of 4 columns repeats every 27 rows. Up to 8 columns, all of them can be ended: see [`seams/`](seams/README.md). Not covered by the December search: seams of 14 or more columns, and crystals with Y's.
 
