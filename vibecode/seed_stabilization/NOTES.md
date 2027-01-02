@@ -1,6 +1,6 @@
 # Where things stand
 
-**Read this first**, whether you are a person or an AI assistant picking this up. It says what is known, what was already tried, and what is easy to get wrong. The [README](README.md) describes the folders, the [Glossary](GLOSSARY.md) the terms, and [PRIOR_WORK](PRIOR_WORK.md) who did what. Last updated January 1, 2027.
+**Read this first**, whether you are a person or an AI assistant picking this up. It says what is known, what was already tried, and what is easy to get wrong. The [README](README.md) describes the folders, the [Glossary](GLOSSARY.md) the terms, and [PRIOR_WORK](PRIOR_WORK.md) who did what. Last updated January 2, 2027.
 
 ## The question
 
@@ -31,6 +31,11 @@ The belief behind most of this work: **only crystals need more than about 10 row
 | Up to 16 columns, only the crystal family can't be finished on a cylinder, apart from a comb at 3 columns | Proved by computer | `wall_census/` |
 | 4 columns past the end of a seed are enough, for the first 10 rows | Proved by computer, any length | [`edges/`](edges/FRINGE.md) |
 | 4 columns are enough at every depth | Open | `edges/` |
+| Every seam of up to 8 columns between two plain skew crystals that can go on for ever can be ended, at any row once it has settled | Proved by computer. The seam only, not the seed above it. | [`seams/`](seams/README.md) |
+| A seam between two plain skew crystals never gets wider, except perhaps in its last row | Proved by computer, any width | [`seams/`](seams/README.md) |
+| A seam that fails does so by row 66 | Settled for middles of up to 11 columns. Beyond that, only known deep seams were followed upward. | [`seams/`](seams/README.md) |
+| Some exactly-4 patches without a crystal have no birth-free cut at any distance | Proved, by an example with 5 live cells | [`cuts/`](cuts/README.md) |
+| Ordinary still lifes have a birth-free cut not far from any patch | Seen in 780 patches, within 10 cells. It grows slowly with the patch. | [`cuts/`](cuts/README.md) |
 | A crystal piece with *s* S blocks is finished by row *s* + 3 | Seen in 1,260 samples | `forcing/` |
 | Seeds without a long crystal that need 8, 9 and 10 rows | Examples | `hard_seeds/` |
 | Every straight edge of an exactly-4 pattern whose S-Y chains have at most 1, 2 or 3 skews can be finished in 6, 7 or 8 rows | Proved by computer, any length, corners not covered | [`cuts/`](cuts/README.md) |
@@ -51,15 +56,17 @@ The belief behind most of this work: **only crystals need more than about 10 row
 | Walls close together | Can't be done inside a crystal. For everything else it looks true, but every attempt at a proof grew too big. |
 | A fixed list of homes | The list kept growing. Replaced by using all of them, in `trips/`. |
 | Listing the bad windows | New ones turn up at every width. |
-| Follow every suppressor in an exactly-4 pattern | Makes a slanted box around a crystal, but can grow for ever in other patterns. Most of that growth isn't forced. |
+| Follow every suppressor in an exactly-4 pattern | Makes a slanted box around a crystal, but can grow for ever in other patterns. Most of that growth isn't forced. But if it grows for ever, there is no cut without births. |
 | Always having a next home to go to | Proved for some seeds, in `home_rule/`. Covers far fewer than the automata. |
 
 ## Ideas still open
 
 - **Cut along a contour** instead of a row. Callahan thinks this is the most promising way to a real proof (January 1). The skew crystal can be cut for free along a slanted line. See [IDEAS](IDEAS.md).
 - **Walking around a patch** to find a good cut in the still life it came from. New on December 30, and the most promising so far. See [`cuts/`](cuts/README.md).
+- **Build a still life that no contour can cut.** Is there one in which every loop around some patch has bad spots too close together to repair? Avoiding births alone can fail, and so can avoiding orphans alone. Combine the two examples in `cuts/`, so that a loop has to meet both. If that always fails, the reason may be the start of a proof.
+- **A precise definition of a good contour.** It needs a list of bad spots that can be repaired, and how far apart they must be. Repeating strips of repairs have to be allowed, since the upright ends of crystals need them.
 - **The edge lemma at every depth.**
-- **Seams.** What can live in the strip between two crystals, and for how long? The seam in the 406-column seed isn't periodic. Callahan's point: a seam that could be repeated for ever, but not ended, would be a **counterexample to finitization**. None has been found.
+- **Seams.** What can live in the strip between two crystals, and for how long? The seam in the 406-column seed isn't periodic. Callahan's point: a seam that could be repeated for ever, but not ended, would be a **counterexample to finitization**. There is none up to 8 columns wide between plain skew crystals: see [`seams/`](seams/README.md). Wider seams and crystals with Y's are open.
 - **Hunting** for deep seeds without crystals, in `hunt/`, and for stuck homes, in `trips/`.
 - **A DFA for 7 rows, learned the way the 6-row one was.** It would learn from fair samples of seeds that need more than 6 rows, which `approx_dfa/generate_hard.cpp` draws. Then seeds that need 8 or more could be drawn directly. The hunt still throws away about 25,000 draws for each find. A small trial on January 1 went badly with few slices: with the 6,731 most useful ones, 1 random seed in 30,000 can't be finished at all, which is worse than the 6-row automaton. With all of them, each seed took about 180 times as long as for 6 rows. Removing mistakes from the 6-row one helped more.
 - **What explains the seeds that need more than 6 rows?** Each one contains a shortest piece that can't be finished, whatever is beside it. The list is complete up to 20 columns: 410 pieces, in [`shortest_pieces_6.txt`](hard_seeds/shortest_pieces_6.txt). How many hard seeds of 40 columns do those explain, and are the rest a few families or an endless list? Crystal-free seeds may come in families too: the 27-column one and a 28-column one found twice later that day, `0202321022010203112110001123`, are alike in most columns and have the same deep part. They do: see [`families/`](families/README.md), where the biggest family is worked out. Next: the other shapes, and a rule for the ends.
@@ -95,7 +102,9 @@ From a search around December 19 of every seam 1 to 13 columns wide between two 
 |---|---|---|---|---|---|---|---|---|---|
 | First row that is impossible, at worst | 6 | 8 | 13 | 21 | 31 | 41 | 53 | 65 | 66 |
 
-Callahan's explanation for why it levels off: a wide seam has choices left, so it no longer has to break. Some seams can go on for ever by choice. One of 4 columns repeats every 27 rows. Whether such a seam can always be ended isn't known. Not covered: seams of 14 or more columns, and crystals with Y's.
+**Worked out again on January 2, 2027,** with every seed counted at its true width: the worst is 65 at 8 columns, then 64, 59 and 54 at 9, 10 and 11. The deep ones are nearly all the same four seams. See [`seams/`](seams/README.md). The table above counts narrow seams again inside wider ones.
+
+Callahan's explanation for why it levels off: a wide seam has choices left, so it no longer has to break. Some seams can go on for ever by choice. One of 4 columns repeats every 27 rows. Up to 8 columns, all of them can be ended: see [`seams/`](seams/README.md). Not covered by the December search: seams of 14 or more columns, and crystals with Y's.
 
 ## The thread, post by post
 
@@ -130,7 +139,7 @@ Callahan's explanation for why it levels off: a wide seam has choices left, so i
 | 1 to 3. Show that everything except long crystals can be finished, by checking that one automaton's language is contained in another's | The hard part. A crystal-free seed is known that needs 10 rows, and the exact automata already explode after 4. |
 | 4. The slanted border of a crystal | The free slanted cut, for the plain skew crystal. See [IDEAS](IDEAS.md). |
 | 5. Its vertical border | Nothing that covers it directly |
-| 6. Every fault line between two crystals that face each other | The table of seams above: 1 to 13 columns wide, without Y's |
+| 6. Every fault line between two crystals that face each other | The table of seams above, 1 to 13 columns wide, and [`seams/`](seams/README.md): endless ones of up to 8 columns can be ended. All without Y's. |
 
 He speaks only of the skew crystal, so the plan would have to be extended to the whole S-Y family. Limiting crystal runs in the seed isn't enough either, because a crystal can first show up in the rows below.
 
