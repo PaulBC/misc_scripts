@@ -2,10 +2,10 @@
    Build loop.cpp first. Prints cost, births, weak cells, region size, border needed."""
 import subprocess,time
 from grow import *
-def cut(L,p,m,wb=20,ww=2):
+def cut(L,p,m,wb=20,ww=2,seconds=40):
     R=[r for r,c in p];C=[c for r,c in p];r0,c0=min(R)-m,min(C)-m;H=max(R)+m+1-r0;W=max(C)+m+1-c0
     s=f"{H} {W} {m} {m} {max(R)-min(R)+1} {max(C)-min(C)+1} {wb} {ww}\n"+'\n'.join(''.join('1' if (r+r0,c+c0) in L else '0' for c in range(W)) for r in range(H))
-    o=subprocess.run(['./loop'],input=s,capture_output=True,text=True);l=o.stdout.split('\n')
+    o=subprocess.run(['./loop',str(seconds)],input=s,capture_output=True,text=True);l=o.stdout.split('\n')
     if not l[-3:][0].startswith('cost') and 'cost' not in o.stdout: return None,o.stdout+o.stderr
     i=[k for k,x in enumerate(l) if x.startswith('cost')][0];v=list(map(int,l[i+1].split()));P=list(zip(v[::2],v[1::2]))
     # inside by crossing parity

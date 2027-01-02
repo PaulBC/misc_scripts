@@ -18,6 +18,7 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 | [`families/`](families/README.md) | The biggest family of seeds that need 8 rows and have no crystal, worked out for ends up to about 10 columns: a bad left end, 17 fixed columns, and a bad right end. |
 | [`traps/`](traps/README.md) | **Can anything but a crystal keep walls out for ever?** Nothing else has turned up among all repeating patterns of up to 16 columns. |
 | [`cuts/`](cuts/README.md) | Cutting a patch out of an infinite still life along a good contour, and rows needed along the edges of exactly-4 patterns. |
+| [`seams/`](seams/README.md) | **Seams between two skew crystals.** Every one of up to 8 columns that can go on for ever can also be ended. |
 | [`edges/`](edges/README.md) | **A missing lemma: a filling shouldn't have to spread far sideways.** Proved for the first 10 rows, for seeds of any length: 4 columns past the end of the seed are always enough, and 3 are not. Every depth at once is still open. See [`FRINGE.md`](edges/FRINGE.md). |
 | [`home_rule/`](home_rule/README.md) | **A proof that works by always being able to choose a next home.** Any seed that avoids 2,777 banned windows can be finished in 8 rows. That covers 28% of random 40-column seeds, far fewer than the automata in `finish_dfa/` and `approx_dfa/`. It is here for the method. |
 | [`trips/`](trips/README.md) | **How far it is from one home to the next, using all 4,096 homes.** In random seeds, every one tried reached another close by, in 9 rows or fewer. Only long crystals get stuck. |

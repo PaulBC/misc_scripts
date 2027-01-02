@@ -4,13 +4,13 @@
 // The path runs on cell corners and keeps cells on its left. A node is a corner, a direction and the last 6 turns.
 #include <bits/stdc++.h>
 using namespace std;
-typedef unsigned char u8;int H,W,pr,pc,ph,pw;double WB,WW;
+typedef unsigned char u8;int H,W,pr,pc,ph,pw;double WB,WW,TL=40;
 const int DX[4]={1,0,-1,0},DY[4]={0,-1,0,1}; // E N W S (y down)
 const int CT=729;
 int maskT[CT][4][3][16]; // ctx,dir,newturn,box offset (ox,oy: position of u inside the box, 0..3 each) -> kept mask | -1 bad | 0 none
 float costT[512][512];
 int pop(int x){return __builtin_popcount(x);}
-int main(){ if(scanf("%d %d %d %d %d %d %lf %lf",&H,&W,&pr,&pc,&ph,&pw,&WB,&WW)!=8)return 1;
+int main(int ac,char**av){if(ac>1)TL=atof(av[1]); /* seconds */ if(scanf("%d %d %d %d %d %d %lf %lf",&H,&W,&pr,&pc,&ph,&pw,&WB,&WW)!=8)return 1;
  vector<string>G(H);for(auto&s:G){static char b[4096];if(scanf("%4000s",b)!=1)return 1;s=b;}
  for(int l=0;l<512;l++)for(int k=0;k<512;k++){int o=l&k&~16;int n=pop(o);bool keptlive=(l&k&16)!=0;costT[l][k]=keptlive?(n<2?WW:n>3?WB:0):(n==3?WB:0);}
  // turns: 0 straight,1 left,2 right. ctx digits: most recent turn = lowest digit
@@ -65,7 +65,7 @@ int main(){ if(scanf("%d %d %d %d %d %d %lf %lf",&H,&W,&pr,&pc,&ph,&pw,&WB,&WW)!
  int rounds=0;bool late=false;for(;rounds<60;rounds++){best=1e9;bestPath.clear();
  int xr0=pc+pw,xr1=W-4;priority_queue<Gp>q;auto eval=[&](Gp g){size_t a,b;vector<size_t>p;g.lb=-1;float v=run(g,a,b,&p);if(v>=best)return;if(p[0]==p.back()){best=v;bestPath=p;return;}g.lb=v;q.push(g);};
  eval({-1,xr0,xr1,0,CT});auto T0=chrono::steady_clock::now();
- while(!q.empty()){Gp g=q.top();q.pop();if(g.lb>=best-GAP)break;if(chrono::duration<double>(chrono::steady_clock::now()-T0).count()>40){late=true;break;}
+ while(!q.empty()){Gp g=q.top();q.pop();if(g.lb>=best-GAP)break;if(chrono::duration<double>(chrono::steady_clock::now()-T0).count()>TL){late=true;break;}
   if(g.x1-g.x0>1){int m=(g.x0+g.x1)/2;eval({0,g.x0,m,g.c0,g.c1});eval({0,m,g.x1,g.c0,g.c1});}else{int n=g.c1-g.c0;if(n%3==0){for(int i=0;i<3;i++)eval({0,g.x0,g.x1,g.c0+i*n/3,g.c0+(i+1)*n/3});}else if(n>1){for(int i=g.c0;i<g.c1;i++)eval({0,g.x0,g.x1,i,i+1});}}}
  if(best>=1e9)break;
  // replay, and compare each window with the truth
