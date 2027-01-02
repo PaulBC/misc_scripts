@@ -15,6 +15,7 @@ Experiments on one question about Conway's Game of Life. Take two consecutive ro
 | [`width_limits/`](width_limits/README.md) | **How wide every seed can be finished.** All seeds of up to 25 columns, in at most 9 rows. |
 | [`forcing/`](forcing/README.md) | **What can keep forcing rows for ever.** Only the S-Y crystals, when whole rows are directly forced. Proved for every repeat length. Also what can happen when nothing repeats. |
 | [`hunt/`](hunt/README.md) | **A long-running search for hard seeds without crystals.** Anyone can run it, and results can be added together. |
+| [`families/`](families/README.md) | The biggest family of seeds that need 8 rows and have no crystal, worked out for ends up to about 10 columns: a bad left end, 17 fixed columns, and a bad right end. |
 | [`traps/`](traps/README.md) | **Can anything but a crystal keep walls out for ever?** Nothing else has turned up among all repeating patterns of up to 16 columns. |
 | [`cuts/`](cuts/README.md) | Cutting a patch out of an infinite still life along a good contour, and rows needed along the edges of exactly-4 patterns. |
 | [`edges/`](edges/README.md) | **A missing lemma: a filling shouldn't have to spread far sideways.** Proved for the first 10 rows, for seeds of any length: 4 columns past the end of the seed are always enough, and 3 are not. Every depth at once is still open. See [`FRINGE.md`](edges/FRINGE.md). |
