@@ -1,6 +1,6 @@
 # Where things stand
 
-**Read this first**, whether you are a person or an AI assistant picking this up. It says what is known, what was already tried, and what is easy to get wrong. The [README](README.md) describes the folders, the [Glossary](GLOSSARY.md) the terms, and [PRIOR_WORK](PRIOR_WORK.md) who did what. Last updated December 31, 2026.
+**Read this first**, whether you are a person or an AI assistant picking this up. It says what is known, what was already tried, and what is easy to get wrong. The [README](README.md) describes the folders, the [Glossary](GLOSSARY.md) the terms, and [PRIOR_WORK](PRIOR_WORK.md) who did what. Last updated January 1, 2027.
 
 ## The question
 
@@ -99,7 +99,7 @@ Callahan's explanation for why it levels off: a wide seam has choices left, so i
 
 ## The thread, post by post
 
-[Still life finitization conjecture](https://conwaylife.com/forums/viewtopic.php?t=7589), by Paul Callahan unless it says otherwise. All 28 posts, read on December 30, 2026. The last one then was the one of December 27, with no replies yet. Several posts were added to after their date.
+[Still life finitization conjecture](https://conwaylife.com/forums/viewtopic.php?t=7589), by Paul Callahan unless it says otherwise. The first 28 posts were read on December 30, 2026, and the two of December 31 on January 1, 2027. There were 30 posts then. Several posts were added to after their date.
 
 | Date | What it says |
 |---|---|
@@ -121,6 +121,20 @@ Callahan's explanation for why it levels off: a wide seam has choices left, so i
 | [Dec 25](https://conwaylife.com/forums/viewtopic.php?p=244709#p244709) | Not the Coolout Conjecture, which Schroeppel disproved in 2001. Seeds that need 7 rows: all of the shortest ones up to 20 columns, one that forces almost nothing, and one where either side can be shallow but not both. |
 | [Dec 26](https://conwaylife.com/forums/viewtopic.php?p=244709#p244709) | Added to the post of Dec 25: 179 seeds that need 7 rows and have no crystal, in the seed or in the rows it forces. |
 | [Dec 27](https://conwaylife.com/forums/viewtopic.php?p=245050#p245050) | "Where things stand": how hard seeds are found with automata, what is settled by computer, and why the rest is hard. Crystal-free seeds that need 8, 9 and 10 rows. A search for patterns that force a copy of themselves one or two rows down found only the skew crystal, among the small shifts that could be finished. Part of it was by sampling, and its code isn't in this repository. Added later: a link to `hunt/`, and Callahan's [talk from 2000](https://www.csun.edu/~kme52026/callahan.html), which already states the open problem. He asks for comments, particularly from Törmä. |
+| [Dec 31](https://conwaylife.com/forums/viewtopic.php?p=245514#p245514) | Törmä replies. The 65-row seed shows that his first idea, with automata, won't work as it stands. He proposes a plan in six steps: see below. Callahan agrees, later that day: first try to prove it with skew crystals ruled out, then work out what to do with them. |
+
+### Törmä's plan, next to what we have
+
+| His step | What we have |
+|---|---|
+| 1 to 3. Show that everything except long crystals can be finished, by checking that one automaton's language is contained in another's | The hard part. A crystal-free seed is known that needs 10 rows, and the exact automata already explode after 4. |
+| 4. The slanted border of a crystal | The free slanted cut, for the plain skew crystal. See [IDEAS](IDEAS.md). |
+| 5. Its vertical border | Nothing that covers it directly |
+| 6. Every fault line between two crystals that face each other | The table of seams above: 1 to 13 columns wide, without Y's |
+
+He speaks only of the skew crystal, so the plan would have to be extended to the whole S-Y family. Limiting crystal runs in the seed isn't enough either, because a crystal can first show up in the rows below.
+
+He also suggests strips that run horizontally but follow the border of a crystal when they meet one. That is close to cutting along a contour.
 
 Related: [rbgran's conjectures and Lean proof](https://conwaylife.com/forums/viewtopic.php?t=7622), and Callahan's [2019 posts](https://conwaylife.com/forums/viewtopic.php?p=86665#p86665) on the skew crystal.
 
