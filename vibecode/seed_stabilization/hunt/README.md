@@ -82,4 +82,6 @@ Two cores of an ordinary server draw about 10,000 seeds a second at 60 columns, 
 
 Two hours on a laptop with 4 threads and the older table gave 381 finds on January 1, 2027. Together with a 6-minute run before it, 394 were checked. All but 2 need exactly 8 rows. Those 2 need 9 and have a hidden crystal. 8 have no crystal, so about 1 in 50, and none of those needs 9. Results from different tables can be put together.
 
+A second run that day, 2 hours with the new table, gave 3,006 finds. In all, 42 of the 3,400 have no crystal, and 8 need 9 rows (all with a hidden crystal). The ones without a crystal come in families: see [`families/`](../families/README.md).
+
 *Made by Claude.*
